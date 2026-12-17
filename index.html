@@ -229,14 +229,14 @@
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
 
-    /* Reference Brush Underline in Yellow (#facc15): Sweeps Left -> Right & Fixes */
+    /* Dual Brush Underline: Top Yellow (#facc15), Bottom Small Red (#ef4444) */
     .guest-bird-underline {
       width: 132px;
       height: 16px;
       margin-top: 2px;
       transform: scaleX(0);
       transform-origin: left center;
-      filter: drop-shadow(0 2px 7px rgba(250, 204, 21, 0.45));
+      filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.45));
     }
 
     .guest-bird-underline svg {
@@ -439,24 +439,6 @@
       justify-content: space-between;
     }
 
-    #scene1 .s1-main-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(122, 5, 18, 0.58) 100%);
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    #scene1 .s1-badge { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); z-index: 5; background: #141416; color: #ffffff; font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-    #scene1 .s1-dot { width: 7px; height: 7px; border-radius: 50%; background: #dc142c; }
-    #scene1 .s1-top { position: relative; z-index: 2; padding: 50px 12px 6px; text-align: center; color: #ffffff; font-family: 'Anton', 'Oswald', sans-serif; text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7); }
-    #scene1 .s1-red-tag { display: inline-block; background: #dc142c; color: #ffffff; padding: 2px 9px; border-radius: 4px; margin-top: 4px; font-size: 22px; }
-    #scene1 .s1-center { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 14px; font-family: 'Anton', 'Oswald', sans-serif; }
-    #scene1 .s1-num { font-size: 48px; line-height: 1; color: #ffffff; text-shadow: 0 6px 18px rgba(0, 0, 0, 0.65); }
-    #scene1 .s1-sub-label { font-size: 15px; color: #ffffff; margin-top: 4px; text-transform: uppercase; text-shadow: 0 3px 10px rgba(0, 0, 0, 0.75); }
-    #scene1 .s1-bottom { position: relative; z-index: 2; padding: 8px 12px 18px; text-align: center; font-size: 22px; font-family: 'Anton', 'Oswald', sans-serif; color: #ffffff; background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.65) 100%); }
-
     /* SCENE 2 */
     #scene2 .s2-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 2px 0 10px; transform-style: preserve-3d; }
     #scene2 .s2-carousel-stage { position: relative; width: 100%; height: 90%; display: flex; align-items: flex-start; justify-content: center; transform-style: preserve-3d; }
@@ -466,13 +448,7 @@
     #scene2 .s2-card:nth-child(3) { --pill-color: #38bdf8; }
     #scene2 .s2-card:nth-child(4) { --pill-color: #4ade80; }
     #scene2 .s2-card:nth-child(5) { --pill-color: #c084fc; }
-    #scene2 .s2-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.08) 38%, rgba(0,0,0,0.82) 100%); z-index: 1; pointer-events: none; }
-    #scene2 .s2-card-info { position: relative; z-index: 2; padding: 12px 11px 14px; text-align: left; opacity: 0; transform: translateY(8px); transition: opacity 0.45s ease, transform 0.45s ease; font-family: 'Oswald', sans-serif; }
-    #scene2 .s2-card-title { font-size: 16px; font-weight: 700; line-height: 1.05; color: #ffffff; margin-bottom: 2px; }
-    #scene2 .s2-card-sub { font-size: 10px; color: rgba(255, 255, 255, 0.86); margin-bottom: 9px; }
-    #scene2 .s2-card-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); backdrop-filter: blur(8px); color: #ffffff; font-size: 10px; font-weight: 600; }
     #scene2 .s2-card[data-pos="0"] { transform: translate3d(0, 0, 24px) scale(0.7); transform-origin: center top; opacity: 1; filter: blur(0px) brightness(1); z-index: 5; }
-    #scene2 .s2-card[data-pos="0"] .s2-card-info { opacity: 1; transform: translateY(0); }
     #scene2 .s2-card[data-pos="1"] { transform: translate3d(36%, 0, 6px) scale(0.588); transform-origin: center top; opacity: 0.9; filter: blur(1.5px) brightness(0.8); z-index: 4; }
     #scene2 .s2-card[data-pos="2"] { transform: translate3d(61.6%, 0, -10px) scale(0.476); transform-origin: center top; opacity: 0.6; filter: blur(3px) brightness(0.6); z-index: 3; }
     #scene2 .s2-card[data-pos="-1"] { transform: translate3d(-36%, 0, 6px) scale(0.588); transform-origin: center top; opacity: 0.9; filter: blur(1.5px) brightness(0.8); z-index: 4; }
@@ -537,7 +513,7 @@
     /* SCENE 7 */
     #scene7 .s7-wrap { position: relative; width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: center; transform-style: preserve-3d; }
     #scene7 .s7-card-group { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-start; padding-top: 4px; transform-style: preserve-3d; will-change: transform, opacity; }
-    #scene7 .s7-card { position: absolute; width: 58%; aspect-ratio: 3 / 4; border-radius: 18px; background: #161b26; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.75); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, filter 0.8s ease; will-change: transform, opacity; }
+    #scene7 .s7-card { position: absolute; width: 58%; aspect-ratio: 3 / 4; border-radius: 18px; background: #161b26; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.75); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.5s ease; will-change: transform, opacity; }
     #scene7 .s7-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none; }
 
     /* Floating Landscape Control Bar */
@@ -576,7 +552,7 @@
             <div class="guest-bird-underline" aria-hidden="true">
               <svg viewBox="0 0 140 18" preserveAspectRatio="none">
                 <path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" />
-                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#facc15" />
+                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" />
               </svg>
             </div>
           </div>
@@ -597,10 +573,6 @@
           <div class="s1-main-card">
             <video class="card-bg-video" src="video01.mp4" autoplay loop muted playsinline></video>
             <span class="top-accent-pill"></span>
-            <div class="s1-badge"><span class="s1-dot"></span><span>SCENE 01 &bull; LEFT</span></div>
-            <div class="s1-top"><div style="font-size:24px;line-height:1;">COCA-COLA</div><div class="s1-red-tag">SOLD ONLY 25</div></div>
-            <div class="s1-center"><div class="s1-num">25</div><div class="s1-sub-label">BOTTLES IN ITS FIRST YEAR</div></div>
-            <div class="s1-bottom">A TOTAL FAILURE</div>
           </div>
         </div>
       </section>
@@ -627,7 +599,7 @@
             <div class="guest-bird-underline" aria-hidden="true">
               <svg viewBox="0 0 140 18" preserveAspectRatio="none">
                 <path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" />
-                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#facc15" />
+                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" />
               </svg>
             </div>
           </div>
@@ -670,7 +642,7 @@
             <div class="guest-bird-underline" aria-hidden="true">
               <svg viewBox="0 0 140 18" preserveAspectRatio="none">
                 <path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" />
-                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#facc15" />
+                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" />
               </svg>
             </div>
           </div>
@@ -727,7 +699,7 @@
             <div class="guest-bird-underline" aria-hidden="true">
               <svg viewBox="0 0 140 18" preserveAspectRatio="none">
                 <path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" />
-                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#facc15" />
+                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" />
               </svg>
             </div>
           </div>
@@ -780,7 +752,7 @@
             <div class="guest-bird-underline" aria-hidden="true">
               <svg viewBox="0 0 140 18" preserveAspectRatio="none">
                 <path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" />
-                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#facc15" />
+                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" />
               </svg>
             </div>
           </div>
@@ -828,7 +800,7 @@
             <div class="guest-bird-underline" aria-hidden="true">
               <svg viewBox="0 0 140 18" preserveAspectRatio="none">
                 <path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" />
-                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#facc15" />
+                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" />
               </svg>
             </div>
           </div>
@@ -902,7 +874,7 @@
             <div class="guest-bird-underline" aria-hidden="true">
               <svg viewBox="0 0 140 18" preserveAspectRatio="none">
                 <path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" />
-                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#facc15" />
+                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" />
               </svg>
             </div>
           </div>
@@ -1011,11 +983,11 @@
     })();
 
     const S2_SLIDES = [
-      { title: "Ram Mandir", sub: "Ayodhya, Uttar Pradesh", video: "video01.mp4" },
-      { title: "Ganga Aarti", sub: "Varanasi, Uttar Pradesh", video: "video01.mp4" },
-      { title: "Taj Mahal", sub: "Agra, Uttar Pradesh", video: "video01.mp4" },
-      { title: "Kedarnath", sub: "Uttarakhand", video: "video01.mp4" },
-      { title: "Alappuzha", sub: "Kerala", video: "video01.mp4" }
+      { video: "video01.mp4" },
+      { video: "video01.mp4" },
+      { video: "video01.mp4" },
+      { video: "video01.mp4" },
+      { video: "video01.mp4" }
     ];
 
     const S7_CARDS_DATA = [
@@ -1068,11 +1040,6 @@
       <div class="s2-card" data-idx="${i}">
         <video class="card-bg-video" src="${item.video}" autoplay loop muted playsinline></video>
         <span class="top-accent-pill"></span>
-        <div class="s2-card-info">
-          <div class="s2-card-title">${item.title}</div>
-          <div class="s2-card-sub">${item.sub}</div>
-          <div class="s2-card-btn"><span>Explore Now</span><span>&#8250;</span></div>
-        </div>
       </div>
     `).join("");
     const s2Cards = Array.from(document.querySelectorAll("#s2CarouselStage .s2-card"));
@@ -1148,18 +1115,11 @@
 
     let s7Timers = [];
     function clearS7Timers() { s7Timers.forEach(t => clearTimeout(t)); s7Timers = []; }
-    function getS7InitialTransform(fromSide) {
-      return fromSide === "left"
-        ? "translate3d(-135%, 24px, 90px) rotateY(18deg) rotateZ(-6deg) scale(1.05)"
-        : "translate3d(135%, 24px, 90px) rotateY(-18deg) rotateZ(6deg) scale(1.05)";
-    }
-    function getS7ExitTransform(toSide) {
-      return toSide === "right"
-        ? "translate3d(135%, 16px, 80px) rotateY(16deg) rotateZ(5deg) scale(0.95)"
-        : "translate3d(-135%, 16px, 80px) rotateY(-16deg) rotateZ(-5deg) scale(0.95)";
+    function getS7InitialFromRightTransform() {
+      return "translate3d(135%, 24px, 90px) rotateY(-18deg) rotateZ(6deg) scale(1.05)";
     }
 
-    function buildS7Cards(fromSide) {
+    function buildS7Cards() {
       s7CardGroup.style.transition = "none";
       s7CardGroup.style.transform = "translate3d(0px, 0px, 0px) scale(1)";
       s7CardGroup.style.opacity = "1";
@@ -1170,65 +1130,49 @@
         card.style.setProperty("--pill-color", data.pillColor);
         card.style.zIndex = index + 1;
         card.style.opacity = "0";
-        card.style.transform = getS7InitialTransform(fromSide);
+        card.style.transform = getS7InitialFromRightTransform();
         card.innerHTML = `<span class="top-accent-pill"></span><video src="${data.video}" autoplay loop muted playsinline></video>`;
         s7CardGroup.appendChild(card);
         return card;
       });
     }
 
-    function runS7Phase({ fromSide, toSide, onComplete }) {
-      const cardElements = buildS7Cards(fromSide);
+    function startScene7Sequence() {
+      clearS7Timers();
+      const cardElements = buildS7Cards();
       playVideosInContainer(s7CardGroup);
       void s7CardGroup.offsetWidth;
-      const inInterval = 780, enterDuration = 1100, zoomDelay = 700, zoomDuration = 1600, exitDuration = 1050;
-      const activeX = fromSide === "left" ? -20 : 20;
+
+      const inInterval = 420;
+      const enterDuration = 620;
+      const zoomDelay = 350;
+      const zoomDuration = 900;
+      const activeX = 20;
 
       cardElements.forEach((card, i) => {
         const t = setTimeout(() => {
           if (!isPlaying) return;
-          card.style.transition = `transform ${enterDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, filter 0.75s ease`;
+          card.style.transition = `transform ${enterDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.45s ease`;
           card.style.opacity = "1";
           card.style.filter = "brightness(1)";
           card.style.transform = `translate3d(${activeX}px, 0px, 0px) rotateY(0deg) rotateZ(0deg) scale(1)`;
-          SoundFX.playSwoosh(240 + i * 20);
+          SoundFX.playSwoosh(260 + i * 25);
+
           for (let j = 0; j < i; j++) {
             const depth = i - j;
-            const dirSign = fromSide === "left" ? 1 : -1;
             cardElements[j].style.transform =
-              `translate3d(${activeX + dirSign * depth * 18}px, ${-depth * 10}px, ${-depth * 32}px) rotateY(${-dirSign * depth * 3}deg) rotateZ(${-dirSign * depth * 2}deg) scale(${Math.max(0.74, 1 - depth * 0.05)})`;
+              `translate3d(${activeX - depth * 18}px, ${-depth * 10}px, ${-depth * 32}px) rotateY(${depth * 3}deg) rotateZ(${depth * 2}deg) scale(${Math.max(0.74, 1 - depth * 0.05)})`;
             cardElements[j].style.filter = `brightness(${Math.max(0.35, 1 - depth * 0.15)})`;
           }
+
           if (i === cardElements.length - 1) {
             s7Timers.push(setTimeout(() => {
-              card.style.transition = `transform ${zoomDuration}ms cubic-bezier(0.25, 1, 0.5, 1), opacity 0.65s ease, filter 0.75s ease`;
+              card.style.transition = `transform ${zoomDuration}ms cubic-bezier(0.25, 1, 0.5, 1), opacity 0.45s ease, filter 0.5s ease`;
               card.style.transform = "translate3d(0px, 0px, 36px) scale(1.08)";
             }, zoomDelay));
           }
-        }, i * inInterval + 220);
+        }, i * inInterval + 100);
         s7Timers.push(t);
-      });
-
-      const exitStartTime = (cardElements.length - 1) * inInterval + 220 + zoomDelay + zoomDuration;
-      s7Timers.push(setTimeout(() => {
-        s7CardGroup.style.transition = `transform ${exitDuration}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 0.85s ease`;
-        s7CardGroup.style.transform = getS7ExitTransform(toSide);
-        s7CardGroup.style.opacity = "0";
-        SoundFX.playSwoosh(175);
-      }, exitStartTime));
-      s7Timers.push(setTimeout(() => { if (onComplete) onComplete(); }, exitStartTime + exitDuration));
-    }
-
-    function startScene7Sequence() {
-      clearS7Timers();
-      runS7Phase({
-        fromSide: "right",
-        toSide: "left",
-        onComplete: () => {
-          s7Timers.push(setTimeout(() => {
-            runS7Phase({ fromSide: "left", toSide: "right", onComplete: null });
-          }, 900));
-        }
       });
     }
 
