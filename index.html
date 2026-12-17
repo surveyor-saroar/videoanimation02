@@ -160,7 +160,7 @@
       z-index: 26;
       width: 92%;
       margin-top: 1.5in;
-      margin-bottom: 1in;
+      margin-bottom: 12px;
       text-align: center;
       background: transparent;
       border: none;
@@ -194,7 +194,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .bird-icon-card {
@@ -288,7 +288,6 @@
       }
     }
 
-    /* 12px * 1.15 = 13.8px */
     .normal-title-bottom {
       margin-top: 4px;
       font-family: 'Mina', sans-serif;
@@ -300,13 +299,14 @@
       transform: none;
     }
 
-    /* Isometric Camera Rig for Cards Below Title */
+    /* Isometric Camera Rig Positioned Close Below Title */
     .iso-camera {
       position: relative;
       width: 100%;
       flex: 1;
+      padding-top: 4px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       transform-style: preserve-3d;
       transform: rotateX(27deg) rotateZ(-20deg) translate3d(0, 0, -24px) scale(0.88);
@@ -333,14 +333,14 @@
     }
 
     /* =====================================================================
-       SCENE 1: Centered Card (Each Card Distinct Pill Color)
+       SCENE 1: Taller Centered Card Close to Title
        ===================================================================== */
     #scene1 .s1-side-card {
       --pill-color: #ff4d6d;
       position: absolute;
       left: 7%;
-      top: 52%;
-      transform: translateY(-50%) translateZ(-22px) scale(0.7);
+      top: 48%;
+      transform: translateY(-50%) translateZ(-22px) scaleY(1.16) scaleX(0.72);
       transform-origin: left center;
       width: 34%;
       aspect-ratio: 9 / 15;
@@ -374,9 +374,9 @@
       --pill-color: #ffd166;
       position: relative;
       width: 78%;
-      height: 76%;
-      transform: translateZ(20px) scale(0.7);
-      transform-origin: center center;
+      height: 88%;
+      transform: translateZ(20px) scaleY(1.16) scaleX(0.72);
+      transform-origin: center top;
       background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #dc142c 42%, #7a0512 100%);
       border-radius: 18px;
       box-shadow: -14px 22px 44px rgba(0, 0, 0, 0.68);
@@ -465,25 +465,25 @@
     }
 
     /* =====================================================================
-       SCENE 2: 3D Carousel (Each Card Distinct Pill Color)
+       SCENE 2: Taller 3D Carousel Cards Close to Title
        ===================================================================== */
     #scene2 .s2-wrap {
       width: 100%;
       height: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
-      padding: 6px 0 14px;
+      padding: 2px 0 10px;
       transform-style: preserve-3d;
     }
 
     #scene2 .s2-carousel-stage {
       position: relative;
       width: 100%;
-      flex: 1;
+      height: 92%;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       transform-style: preserve-3d;
     }
@@ -491,7 +491,7 @@
     #scene2 .s2-card {
       position: absolute;
       width: 66%;
-      height: 82%;
+      height: 94%;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: -12px 18px 36px rgba(0, 0, 0, 0.65);
@@ -560,7 +560,8 @@
     }
 
     #scene2 .s2-card[data-pos="0"] {
-      transform: translate3d(0, 0, 24px) scale(0.7);
+      transform: translate3d(0, 0, 24px) scaleY(1.14) scaleX(0.7);
+      transform-origin: center top;
       opacity: 1;
       filter: blur(0px) brightness(1);
       z-index: 5;
@@ -571,28 +572,32 @@
     }
 
     #scene2 .s2-card[data-pos="1"] {
-      transform: translate3d(36%, 0, 6px) scale(0.588);
+      transform: translate3d(36%, 0, 6px) scaleY(0.96) scaleX(0.588);
+      transform-origin: center top;
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
     #scene2 .s2-card[data-pos="2"] {
-      transform: translate3d(61.6%, 0, -10px) scale(0.476);
+      transform: translate3d(61.6%, 0, -10px) scaleY(0.78) scaleX(0.476);
+      transform-origin: center top;
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
     #scene2 .s2-card[data-pos="-1"] {
-      transform: translate3d(-36%, 0, 6px) scale(0.588);
+      transform: translate3d(-36%, 0, 6px) scaleY(0.96) scaleX(0.588);
+      transform-origin: center top;
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
     #scene2 .s2-card[data-pos="-2"] {
-      transform: translate3d(-61.6%, 0, -10px) scale(0.476);
+      transform: translate3d(-61.6%, 0, -10px) scaleY(0.78) scaleX(0.476);
+      transform-origin: center top;
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
@@ -607,7 +612,7 @@
     }
 
     /* =====================================================================
-       SCENE 3: Path Trail Card
+       SCENE 3: Taller Path Trail Card Close to Title
        ===================================================================== */
     #scene3 .s3-wrap {
       width: 100%;
@@ -615,8 +620,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
+      justify-content: flex-start;
+      gap: 10px;
       transform-style: preserve-3d;
     }
 
@@ -624,9 +629,9 @@
       --pill-color: #ffd166;
       position: relative;
       width: 78%;
-      height: 76%;
-      transform: translateZ(18px) scale(0.7);
-      transform-origin: center center;
+      height: 84%;
+      transform: translateZ(18px) scaleY(1.16) scaleX(0.72);
+      transform-origin: center top;
       border-radius: 16px;
       overflow: hidden;
       background: #f3f4f6;
@@ -718,15 +723,15 @@
     }
 
     /* =====================================================================
-       SCENE 4: Nov 2026 Calendar + "THE"
+       SCENE 4: Taller Nov 2026 Calendar + "THE" Close to Title
        ===================================================================== */
     #scene4 .s4-card {
       --pill-color: #38bdf8;
       position: relative;
       width: 82%;
-      height: 78%;
-      transform: translateZ(18px) scale(0.7);
-      transform-origin: center center;
+      height: 88%;
+      transform: translateZ(18px) scaleY(1.16) scaleX(0.72);
+      transform-origin: center top;
       border-radius: 18px;
       overflow: hidden;
       background: #e9ecef;
@@ -836,15 +841,15 @@
     }
 
     /* =====================================================================
-       SCENE 5: 5th Scene Card
+       SCENE 5: Taller 5th Scene Card Close to Title
        ===================================================================== */
     #scene5 .s5-card {
       --pill-color: #fb7185;
       position: relative;
       width: 80%;
-      height: 76%;
-      transform: translateZ(20px) scale(0.7);
-      transform-origin: center center;
+      height: 88%;
+      transform: translateZ(20px) scaleY(1.16) scaleX(0.72);
+      transform-origin: center top;
       border-radius: 18px;
       overflow: hidden;
       background: linear-gradient(160deg, #dc142c 0%, #5c040e 100%);
@@ -883,15 +888,15 @@
     }
 
     /* =====================================================================
-       SCENE 6: Design Process Timeline
+       SCENE 6: Taller Design Process Timeline Card Close to Title
        ===================================================================== */
     #scene6 .s6-card {
       --pill-color: #facc15;
       position: relative;
       width: 86%;
-      height: 74%;
-      transform: translateZ(22px) scale(0.72);
-      transform-origin: center center;
+      height: 86%;
+      transform: translateZ(22px) scaleY(1.16) scaleX(0.74);
+      transform-origin: center top;
       border-radius: 18px;
       overflow: hidden;
       background-color: #e42313;
@@ -1085,14 +1090,14 @@
     }
 
     /* =====================================================================
-       SCENE 7: Two-Phase Smart Stack Side Cards (Text-Free Cards)
+       SCENE 7: Taller Two-Phase Smart Stack Cards Close to Title (Text-Free)
        ===================================================================== */
     #scene7 .s7-wrap {
       position: relative;
       width: 100%;
       height: 100%;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       transform-style: preserve-3d;
     }
@@ -1103,7 +1108,8 @@
       height: 100%;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start;
+      padding-top: 8px;
       transform-style: preserve-3d;
       will-change: transform, opacity;
     }
@@ -1111,7 +1117,7 @@
     #scene7 .s7-card {
       position: absolute;
       width: 58%;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 2 / 3.4;
       border-radius: 18px;
       background: #161b26;
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -1924,10 +1930,10 @@
       if (!cam) return;
       const wave = Math.sin(progress * Math.PI);
       const panX = (progress - 0.5) * 20;
-      const panY = (0.5 - progress) * 12;
+      const panY = (0.5 - progress) * 8;
       const rotX = 25 + wave * 6;
       const rotZ = -20 + progress * 10;
-      const scale = 0.86 + wave * 0.06;
+      const scale = 0.87 + wave * 0.05;
       cam.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, ${(wave * 18).toFixed(1)}px) scale(${scale.toFixed(3)})`;
     }
 
