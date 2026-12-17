@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9:16 Borderless Isometric 5-Scene Animation</title>
+  <title>9:16 Borderless Isometric 6-Scene Animation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -347,7 +347,6 @@
       font-weight: 600;
     }
 
-    /* সবগুলো কার্ড উপরের কার্ডটির সাথে একদম সমান্তরালে (Y=0, rotateY=0deg) */
     #scene2 .s2-card[data-pos="0"] {
       transform: translate3d(0, 0, 24px) scale(0.7);
       opacity: 1;
@@ -643,7 +642,7 @@
     }
 
     /* =====================================================================
-       SCENE 5: 5th Scene Finale Card (30% Smaller)
+       SCENE 5: 5th Scene Card (30% Smaller)
        ===================================================================== */
     #scene5 .s5-card {
       position: relative;
@@ -685,6 +684,208 @@
       font-size: 12px;
       letter-spacing: 0.8px;
       color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* =====================================================================
+       SCENE 6 (Final): Design Process Timeline (based on video_1.mp4)
+       ===================================================================== */
+    #scene6 .s6-card {
+      position: relative;
+      width: 86%;
+      height: 58%;
+      transform: translateZ(22px) scale(0.72);
+      transform-origin: center center;
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: #e42313;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 36px 36px;
+      box-shadow: -14px 22px 46px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 14px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    #scene6 .s6-badge {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 10px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Horizontal white timeline line with animated fill + nodes */
+    #scene6 .s6-timeline {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding: 0 12px;
+    }
+
+    #scene6 .s6-track {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    #scene6 .s6-track-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #scene6 .s6-node {
+      position: relative;
+      z-index: 2;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transition: transform 0.35s ease, background 0.35s ease;
+    }
+
+    #scene6 .s6-node.active {
+      background: #ffffff;
+      transform: scale(1.4);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Stage area for the 4 timeline cards */
+    #scene6 .s6-stage {
+      position: relative;
+      width: 100%;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s6-step-item {
+      position: absolute;
+      opacity: 0;
+      transform: translateY(16px) scale(0.88);
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s6-step-item.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .s6-white-box {
+      width: 96px;
+      height: 118px;
+      background: #ffffff;
+      color: #16181d;
+      border-radius: 10px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1.15;
+    }
+
+    .s6-stacked-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .s6-sketch-box {
+      width: 96px;
+      height: 96px;
+      background: #fffdfb;
+      border-radius: 8px;
+      border: 2px solid #2b2d31;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .s6-sketch-box div {
+      border: 1px dashed #6b7280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #4b5563;
+      font-weight: 700;
+    }
+
+    .s6-mood-card {
+      width: 196px;
+      height: 102px;
+      background: #f5d8b8;
+      color: #2b1d12;
+      border-radius: 12px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s6-mood-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .s6-swatches {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .s6-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .s6-ai-icon {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      background: #ff9a00;
+      border: 4px solid #330000;
+      color: #330000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
     }
 
     /* Floating Landscape Control Bar */
@@ -737,7 +938,7 @@
     .time-label {
       font-size: 11px;
       color: #e5e7eb;
-      min-width: 52px;
+      min-width: 56px;
       text-align: right;
     }
   </style>
@@ -841,9 +1042,71 @@
       <section class="iso-scene" id="scene5" data-dir="diag">
         <div class="iso-camera" data-camera>
           <div class="s5-card">
-            <div class="s5-tag">SCENE 05 &bull; FINALE</div>
+            <div class="s5-tag">SCENE 05 &bull; HIGHLIGHT</div>
             <div class="s5-title">FROM 25 TO MILLIONS</div>
             <div class="s5-sub">ISOMETRIC 9:16 MOTION REEL</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 6 (Final): Design Process Timeline (video_1.mp4) -->
+      <section class="iso-scene" id="scene6" data-dir="right">
+        <div class="iso-camera" data-camera>
+          <div class="s6-card">
+            <div class="s6-badge">SCENE 06 &bull; WORKFLOW</div>
+
+            <div class="s6-timeline">
+              <div class="s6-track">
+                <div class="s6-track-fill" id="s6TrackFill"></div>
+              </div>
+              <span class="s6-node active" data-s6node="0"></span>
+              <span class="s6-node" data-s6node="1"></span>
+              <span class="s6-node" data-s6node="2"></span>
+              <span class="s6-node" data-s6node="3"></span>
+            </div>
+
+            <div class="s6-stage">
+              <!-- Step 1: DESIGN BRIEF -->
+              <div class="s6-step-item active" data-s6step="0">
+                <div class="s6-white-box">DESIGN<br>BRIEF</div>
+              </div>
+
+              <!-- Step 2: INSPIRATION + SKETCH -->
+              <div class="s6-step-item" data-s6step="1">
+                <div class="s6-stacked-wrap">
+                  <div class="s6-white-box" style="width:82px;height:102px;font-size:10px;transform:rotate(-8deg);">
+                    INSPIRATION
+                  </div>
+                  <div class="s6-sketch-box">
+                    <div>CUP</div>
+                    <div>TYPE</div>
+                    <div>GRID</div>
+                    <div>SKETCH</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 3: MOODBOARD -->
+              <div class="s6-step-item" data-s6step="2">
+                <div class="s6-mood-card">
+                  <div class="s6-mood-top">
+                    <span>CRUSHED</span>
+                    <span style="font-family:Georgia,serif;font-style:italic;color:#6f4518;">coffee</span>
+                  </div>
+                  <div class="s6-swatches">
+                    <span class="s6-swatch" style="background:#1c1917;"></span>
+                    <span class="s6-swatch" style="background:#a47148;"></span>
+                    <span class="s6-swatch" style="background:#d4a373;"></span>
+                    <span style="font-size:10px;font-weight:700;margin-left:auto;">BRAND BOARD</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 4: Adobe Illustrator Ai Icon -->
+              <div class="s6-step-item" data-s6step="3">
+                <div class="s6-ai-icon">Ai</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -857,7 +1120,7 @@
       <div class="progress-wrap">
         <div class="progress-bar" id="progressBar"></div>
       </div>
-      <div class="time-label" id="timeLabel">0.0s / 20.6s</div>
+      <div class="time-label" id="timeLabel">0.0s / 28.4s</div>
     </div>
   </div>
 
@@ -946,7 +1209,8 @@
       document.getElementById("scene2"),
       document.getElementById("scene3"),
       document.getElementById("scene4"),
-      document.getElementById("scene5")
+      document.getElementById("scene5"),
+      document.getElementById("scene6")
     ];
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
 
@@ -962,6 +1226,10 @@
     const s4CalPhase = document.getElementById("s4CalPhase");
     const s4ThePhase = document.getElementById("s4ThePhase");
     const s4CalendarGrid = document.getElementById("s4CalendarGrid");
+
+    const s6TrackFill = document.getElementById("s6TrackFill");
+    const s6Nodes = Array.from(document.querySelectorAll("[data-s6node]"));
+    const s6Steps = Array.from(document.querySelectorAll("[data-s6step]"));
 
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
@@ -1058,7 +1326,8 @@
     s3UndoBtn.addEventListener("click", () => { s3Points.pop(); triggerS3Trail(); });
     s3ClearBtn.addEventListener("click", () => { s3Points = []; triggerS3Trail(); });
 
-    const SCENE_DURATIONS = [3800, 5600, 4400, 3600, 3200];
+    // 6 scenes total (Scene 6 matches video_1.mp4 ~7.8s)
+    const SCENE_DURATIONS = [3800, 5600, 4400, 3600, 3200, 7800]; // Total = 28.4s
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
     let currentScene = 0;
@@ -1067,6 +1336,7 @@
     let isPlaying = true;
     let lastTime = null;
     let s4ThePlayed = false;
+    let s6StepIdx = -1;
 
     let s2ActiveIdx = 0;
     let s2Timer = 0;
@@ -1084,6 +1354,21 @@
         else if (diff === -2) card.setAttribute("data-pos", "-2");
         else card.setAttribute("data-pos", "hidden");
       });
+    }
+
+    function updateS6Timeline(stepIndex, playTickSound = true) {
+      if (stepIndex === s6StepIdx) return;
+      s6StepIdx = stepIndex;
+
+      const fillPct = (stepIndex / (s6Steps.length - 1)) * 100;
+      s6TrackFill.style.width = `${fillPct}%`;
+
+      s6Nodes.forEach((node, i) => node.classList.toggle("active", i <= stepIndex));
+      s6Steps.forEach((step, i) => step.classList.toggle("active", i === stepIndex));
+
+      if (playTickSound) {
+        SoundFX.playTick(480 + stepIndex * 70, 0.06);
+      }
     }
 
     function applyIsometricCamera(sceneIndex, progress) {
@@ -1111,7 +1396,8 @@
           [240, 480],
           [160, 350],
           [320, 520],
-          [210, 460]
+          [210, 460],
+          [260, 540]
         ];
         const [f1, f2] = freqs[idx] || [200, 420];
         SoundFX.playWhoosh(f1, f2, 0.24);
@@ -1126,6 +1412,9 @@
       } else if (idx === 3) {
         s4CalPhase.classList.add("active");
         s4ThePhase.classList.remove("active");
+      } else if (idx === 5) {
+        s6StepIdx = -1;
+        updateS6Timeline(0, false);
       }
       applyIsometricCamera(idx, 0);
     }
@@ -1181,6 +1470,11 @@
             s4ThePhase.classList.add("active");
             SoundFX.playWhoosh(260, 560, 0.18);
           }
+        }
+
+        if (currentScene === 5) {
+          const stepIdx = Math.min(3, Math.floor((elapsedInScene / dur) * 4));
+          updateS6Timeline(stepIdx, true);
         }
 
         if (elapsedInScene >= dur) {
