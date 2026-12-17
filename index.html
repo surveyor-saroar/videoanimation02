@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9:19 Animation in Fullscreen Landscape</title>
+  <title>9:19 Combined 4-Scene Motion Code</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -67,7 +67,7 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
     }
 
     .scene-screen.is-active {
@@ -81,12 +81,10 @@
        ===================================================================== */
     #scene1Screen {
       display: flex;
-      align-items: center;     /* উপর ও নিচের সেন্টারে */
-      justify-content: center; /* বাম ও ডানের সেন্টারে */
-      position: relative;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* 30% smaller side card (0.7 scale) */
     #scene1Screen .s1-side-card {
       position: absolute;
       left: 4%;
@@ -121,7 +119,6 @@
       opacity: 0.92;
     }
 
-    /* Main Card: Centered & 30% smaller (0.7 scale) */
     #scene1Screen .s1-main-card {
       position: relative;
       width: 78%;
@@ -237,7 +234,7 @@
     }
 
     /* =====================================================================
-       SCENE 2: Second Video 3D Carousel (Same BG + 30% Smaller Cards)
+       SCENE 2: 3D Carousel (Same BG + 30% Smaller Cards)
        ===================================================================== */
     #scene2Screen {
       display: flex;
@@ -286,7 +283,6 @@
       overflow: hidden;
     }
 
-    /* Cards scaled down by 30% (0.7) */
     #scene2Screen .s2-card {
       position: absolute;
       width: 66%;
@@ -354,7 +350,6 @@
       font-weight: 600;
     }
 
-    /* 30% smaller carousel positions (0.7 factor applied) */
     #scene2Screen .s2-card[data-pos="0"] {
       transform: translateX(0) scale(0.7) translateZ(30px);
       opacity: 1;
@@ -410,18 +405,276 @@
       z-index: 4;
     }
 
+    /* =====================================================================
+       SCENE 3: Path Trail Animation over Still/Passage Card (30% Smaller)
+       ===================================================================== */
+    #scene3Screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px;
+      gap: 10px;
+    }
+
+    #scene3Screen .s3-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ffd166;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* 30% smaller path card inside 9:19 */
+    #scene3Screen .s3-path-card {
+      position: relative;
+      width: 78%;
+      height: 62%;
+      transform: scale(0.7);
+      transform-origin: center center;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f3f4f6;
+      color: #16181d;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      cursor: crosshair;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 14px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    #scene3Screen .s3-passage {
+      font-size: 12px;
+      line-height: 1.42;
+      font-weight: 500;
+      color: #1f242b;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #scene3Screen .s3-highlight-bar {
+      background: #ffd426;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    #scene3Screen .s3-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .s3-trail-glow {
+      fill: none;
+      stroke: #ff2a3c;
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.35;
+      filter: blur(4px);
+    }
+
+    .s3-trail-line {
+      fill: none;
+      stroke: #ff2a3c;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 6px rgba(255, 42, 60, 0.9));
+    }
+
+    .s3-marker {
+      fill: #ffffff;
+      stroke: #ff2a3c;
+      stroke-width: 3;
+      filter: drop-shadow(0 0 8px #ff2a3c);
+    }
+
+    .s3-mini-tools {
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .s3-mini-tools button {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+
+    .s3-mini-tools button:hover {
+      background: #dc142c;
+      border-color: #dc142c;
+    }
+
+    /* =====================================================================
+       SCENE 4: New Video Scene (Nov 2026 Calendar 18-19 + Bold "THE")
+       ===================================================================== */
+    #scene4Screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+
+    /* 30% smaller calendar/title card */
+    #scene4Screen .s4-card {
+      position: relative;
+      width: 82%;
+      height: 64%;
+      transform: scale(0.7);
+      transform-origin: center center;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #e9ecef;
+      color: #181a1f;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .s4-phase {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s4-phase.active {
+      opacity: 1;
+    }
+
+    .s4-cal-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 12px 16px 8px;
+    }
+
+    .s4-month {
+      font-size: 28px;
+      font-weight: 700;
+      color: #141619;
+      letter-spacing: -0.5px;
+    }
+
+    .s4-year {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    .s4-days-row, .s4-dates-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 0 12px;
+      text-align: center;
+    }
+
+    .s4-days-row {
+      font-size: 9px;
+      font-weight: 600;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    .s4-dates-grid {
+      gap: 6px 2px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .s4-date-cell {
+      padding: 5px 0;
+      border-radius: 999px;
+    }
+
+    .s4-date-cell.muted {
+      color: #9ca3af;
+    }
+
+    .s4-date-cell.range-highlight {
+      background: #3b3f46;
+      color: #ffffff;
+      border-radius: 0;
+    }
+
+    .s4-date-cell.range-start {
+      border-top-left-radius: 999px;
+      border-bottom-left-radius: 999px;
+    }
+
+    .s4-date-cell.range-end {
+      border-top-right-radius: 999px;
+      border-bottom-right-radius: 999px;
+    }
+
+    .s4-the-phase {
+      background: #2b2d31;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s4-the-word {
+      font-family: 'Inter', sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      transform: scale(0.85);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .s4-phase.active .s4-the-word {
+      transform: scale(1);
+    }
+
     /* Floating Landscape Control Bar */
     .controls {
       position: fixed;
       bottom: 14px;
       right: 18px;
-      background: rgba(20, 20, 22, 0.88);
+      background: rgba(20, 20, 22, 0.9);
       backdrop-filter: blur(10px);
       padding: 8px 12px;
       border-radius: 14px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       z-index: 30;
       border: 1px solid rgba(255, 255, 255, 0.12);
       font-family: 'Oswald', sans-serif;
@@ -432,7 +685,7 @@
       color: #ffffff;
       border: none;
       border-radius: 7px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       font-family: inherit;
       font-size: 11px;
       font-weight: 600;
@@ -444,7 +697,7 @@
     }
 
     .progress-wrap {
-      width: 90px;
+      width: 85px;
       height: 5px;
       background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
@@ -461,20 +714,19 @@
     .time-label {
       font-size: 11px;
       color: #e5e7eb;
-      min-width: 52px;
+      min-width: 54px;
       text-align: right;
     }
   </style>
 </head>
 <body>
 
-  <!-- Fullscreen Landscape Viewport -->
   <div class="landscape-screen" id="landscapeScreen">
 
-    <!-- Strictly 9:19 Animation Box -->
+    <!-- Strictly 9:19 Animation Container -->
     <div class="anim-9x19">
 
-      <!-- SCENE 1: Centered Card (30% Smaller) -->
+      <!-- SCENE 1: First Video Card Animation (30% Smaller, Centered) -->
       <section class="scene-screen is-active" id="scene1Screen">
         <div class="s1-side-card">
           <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
@@ -515,22 +767,72 @@
         <div class="s2-footer">3D DEPTH &bull; AUTO SLIDE</div>
       </section>
 
+      <!-- SCENE 3: Path Trail Workspace & Animation (30% Smaller Card) -->
+      <section class="scene-screen" id="scene3Screen">
+        <div class="s3-label">SCENE 03 &bull; CLICK TO DRAW PATH</div>
+
+        <div class="s3-path-card" id="s3PathCard" title="Click inside to add path points">
+          <div class="s3-passage">
+            At first glance, a room is just a room.<br>
+            <span class="s3-highlight-bar">Four walls. A little furniture.</span><br>
+            But what if you've only seen one version of it? A place to rest can become a place to create.
+          </div>
+
+          <svg class="s3-svg" id="s3Svg" viewBox="0 0 300 420" preserveAspectRatio="none">
+            <path id="s3GlowPath" class="s3-trail-glow" d="" />
+            <path id="s3MainPath" class="s3-trail-line" d="" />
+            <circle id="s3Marker" class="s3-marker" cx="0" cy="0" r="6" opacity="0" />
+          </svg>
+        </div>
+
+        <div class="s3-mini-tools">
+          <button id="s3ReplayBtn" type="button">PATH REPLAY</button>
+          <button id="s3UndoBtn" type="button">UNDO</button>
+          <button id="s3ClearBtn" type="button">CLEAR</button>
+        </div>
+      </section>
+
+      <!-- SCENE 4: New Video Scene (Nov 2026 Calendar 18-19 + Bold "THE") -->
+      <section class="scene-screen" id="scene4Screen">
+        <div class="s4-card">
+          <!-- Sub-phase 4A: Nov 2026 Calendar with 18-19 highlight -->
+          <div class="s4-phase active" id="s4CalPhase">
+            <div class="s4-cal-header">
+              <span class="s4-month">Nov</span>
+              <span class="s4-year">2026</span>
+            </div>
+            <div class="s4-days-row">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+            <div class="s4-dates-grid" id="s4CalendarGrid"></div>
+          </div>
+
+          <!-- Sub-phase 4B: Bold "THE" reveal -->
+          <div class="s4-phase" id="s4ThePhase">
+            <div class="s4-the-phase">
+              <div class="s4-the-word">THE</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
 
-    <!-- Controls -->
+    <!-- Landscape Control Bar -->
     <div class="controls">
-      <button id="togglePlayBtn">PAUSE</button>
-      <button id="restartBtn" class="secondary">REPLAY</button>
-      <button id="fullscreenBtn" class="secondary">FULLSCREEN</button>
+      <button id="togglePlayBtn" type="button">PAUSE</button>
+      <button id="restartBtn" class="secondary" type="button">REPLAY</button>
+      <button id="fullscreenBtn" class="secondary" type="button">FULLSCREEN</button>
       <div class="progress-wrap">
         <div class="progress-bar" id="progressBar"></div>
       </div>
-      <div class="time-label" id="timeLabel">0.0s / 10.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 17.5s</div>
     </div>
 
   </div>
 
   <script>
+    // Scene 2 Carousel items
     const S2_SLIDES = [
       {
         title: "Ram Mandir",
@@ -559,15 +861,33 @@
       }
     ];
 
-    const scene1Screen = document.getElementById("scene1Screen");
-    const scene2Screen = document.getElementById("scene2Screen");
+    const sceneScreens = [
+      document.getElementById("scene1Screen"),
+      document.getElementById("scene2Screen"),
+      document.getElementById("scene3Screen"),
+      document.getElementById("scene4Screen")
+    ];
+
     const s2CarouselStage = document.getElementById("s2CarouselStage");
+    const s3PathCard = document.getElementById("s3PathCard");
+    const s3GlowPath = document.getElementById("s3GlowPath");
+    const s3MainPath = document.getElementById("s3MainPath");
+    const s3Marker = document.getElementById("s3Marker");
+    const s3ReplayBtn = document.getElementById("s3ReplayBtn");
+    const s3UndoBtn = document.getElementById("s3UndoBtn");
+    const s3ClearBtn = document.getElementById("s3ClearBtn");
+
+    const s4CalPhase = document.getElementById("s4CalPhase");
+    const s4ThePhase = document.getElementById("s4ThePhase");
+    const s4CalendarGrid = document.getElementById("s4CalendarGrid");
+
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const restartBtn = document.getElementById("restartBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
 
+    // Populate Scene 2 Carousel
     s2CarouselStage.innerHTML = S2_SLIDES.map((item, i) => `
       <div class="s2-card" data-idx="${i}" style="background-image: ${item.image};">
         <div class="s2-card-info">
@@ -583,26 +903,112 @@
 
     const s2Cards = Array.from(document.querySelectorAll("#s2CarouselStage .s2-card"));
 
-    const SCENE_1_DURATION = 3500;
-    const SCENE_2_DURATION = 6500;
-    const TOTAL_DURATION = SCENE_1_DURATION + SCENE_2_DURATION;
+    // Populate Scene 4 Nov 2026 Calendar Grid (matching video_1.mp4)
+    const calCells = [
+      { text: "26", muted: true }, { text: "27", muted: true }, { text: "28", muted: true },
+      { text: "29", muted: true }, { text: "30", muted: true }, { text: "31", muted: true },
+      { text: "1" }, { text: "2" }, { text: "3" }, { text: "4" }, { text: "5" }, { text: "6" }, { text: "7" },
+      { text: "8" }, { text: "9" }, { text: "10" }, { text: "11" }, { text: "12" }, { text: "13" }, { text: "14" },
+      { text: "15" }, { text: "16" }, { text: "17" },
+      { text: "18", range: true, start: true }, { text: "19", range: true, end: true },
+      { text: "20" }, { text: "21" },
+      { text: "22" }, { text: "23" }, { text: "24" }, { text: "25" }, { text: "26" }, { text: "27" }, { text: "28" },
+      { text: "29" }, { text: "30" },
+      { text: "1", muted: true }, { text: "2", muted: true }, { text: "3", muted: true }, { text: "4", muted: true }, { text: "5", muted: true }
+    ];
 
-    let activeScene = 1;
+    s4CalendarGrid.innerHTML = calCells.map(c => {
+      let cls = "s4-date-cell";
+      if (c.muted) cls += " muted";
+      if (c.range) cls += " range-highlight";
+      if (c.start) cls += " range-start";
+      if (c.end) cls += " range-end";
+      return `<div class="${cls}">${c.text}</div>`;
+    }).join("");
+
+    // Scene 3 Path Trail state (editable by user clicks)
+    let s3Points = [
+      { x: 35, y: 155 },
+      { x: 115, y: 170 },
+      { x: 195, y: 150 },
+      { x: 265, y: 185 }
+    ];
+    let s3TrailProgress = 0;
+    let s3TrailPlaying = false;
+    const S3_TRAIL_DURATION = 2200;
+
+    function buildSmoothSvgPath(pts) {
+      if (pts.length === 0) return "";
+      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+      let d = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2;
+        const my = (pts[i].y + pts[i + 1].y) / 2;
+        d += ` Q ${pts[i].x} ${pts[i].y}, ${mx} ${my}`;
+      }
+      const last = pts[pts.length - 1];
+      d += ` L ${last.x} ${last.y}`;
+      return d;
+    }
+
+    function triggerS3Trail() {
+      const d = buildSmoothSvgPath(s3Points);
+      s3GlowPath.setAttribute("d", d);
+      s3MainPath.setAttribute("d", d);
+
+      if (s3Points.length < 2) {
+        s3Marker.setAttribute("opacity", "0");
+        s3TrailPlaying = false;
+        return;
+      }
+
+      const len = s3MainPath.getTotalLength();
+      s3MainPath.style.strokeDasharray = len;
+      s3MainPath.style.strokeDashoffset = len;
+      s3GlowPath.style.strokeDasharray = len;
+      s3GlowPath.style.strokeDashoffset = len;
+      s3TrailProgress = 0;
+      s3TrailPlaying = true;
+      s3Marker.setAttribute("opacity", "1");
+    }
+
+    s3PathCard.addEventListener("click", (e) => {
+      const rect = s3PathCard.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 300;
+      const y = ((e.clientY - rect.top) / rect.height) * 420;
+      s3Points.push({ x, y });
+      triggerS3Trail();
+    });
+
+    s3ReplayBtn.addEventListener("click", triggerS3Trail);
+    s3UndoBtn.addEventListener("click", () => {
+      s3Points.pop();
+      triggerS3Trail();
+    });
+    s3ClearBtn.addEventListener("click", () => {
+      s3Points = [];
+      triggerS3Trail();
+    });
+
+    // Durations per scene (ms)
+    const SCENE_DURATIONS = [3500, 6000, 4500, 3500]; // Total = 17.5s
+    const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
+
+    let currentSceneIdx = 0;
     let elapsedInScene = 0;
     let totalElapsed = 0;
     let isPlaying = true;
     let lastTime = null;
 
     let s2ActiveIdx = 0;
-    let s2SlideTimer = 0;
-    const S2_SLIDE_INTERVAL = 1250;
+    let s2Timer = 0;
+    const S2_INTERVAL = 1200;
 
     function renderS2Positions(centerIdx) {
       const total = s2Cards.length;
       s2Cards.forEach((card, i) => {
         let diff = (i - centerIdx + total) % total;
         if (diff > total / 2) diff -= total;
-
         if (diff === 0) card.setAttribute("data-pos", "0");
         else if (diff === 1) card.setAttribute("data-pos", "1");
         else if (diff === 2) card.setAttribute("data-pos", "2");
@@ -612,23 +1018,27 @@
       });
     }
 
-    function switchToScene(sceneNum) {
-      activeScene = sceneNum;
+    function applyScene(idx) {
+      currentSceneIdx = idx;
       elapsedInScene = 0;
 
-      if (sceneNum === 1) {
-        scene2Screen.classList.remove("is-active");
-        scene1Screen.classList.remove("is-active");
-        void scene1Screen.offsetWidth;
-        scene1Screen.classList.add("is-active");
-      } else {
-        scene1Screen.classList.remove("is-active");
-        scene2Screen.classList.remove("is-active");
-        void scene2Screen.offsetWidth;
-        scene2Screen.classList.add("is-active");
+      sceneScreens.forEach((sec, i) => {
+        sec.classList.remove("is-active");
+        if (i === idx) {
+          void sec.offsetWidth;
+          sec.classList.add("is-active");
+        }
+      });
+
+      if (idx === 1) {
         s2ActiveIdx = 0;
-        s2SlideTimer = 0;
-        renderS2Positions(s2ActiveIdx);
+        s2Timer = 0;
+        renderS2Positions(0);
+      } else if (idx === 2) {
+        triggerS3Trail();
+      } else if (idx === 3) {
+        s4CalPhase.classList.add("active");
+        s4ThePhase.classList.remove("active");
       }
     }
 
@@ -649,20 +1059,45 @@
         elapsedInScene += dt;
         totalElapsed += dt;
 
-        if (activeScene === 1) {
-          if (elapsedInScene >= SCENE_1_DURATION) {
-            switchToScene(2);
-          }
-        } else {
-          s2SlideTimer += dt;
-          if (s2SlideTimer >= S2_SLIDE_INTERVAL) {
-            s2SlideTimer = 0;
+        // Scene 2 carousel rotation
+        if (currentSceneIdx === 1) {
+          s2Timer += dt;
+          if (s2Timer >= S2_INTERVAL) {
+            s2Timer = 0;
             s2ActiveIdx = (s2ActiveIdx + 1) % s2Cards.length;
             renderS2Positions(s2ActiveIdx);
           }
-          if (elapsedInScene >= SCENE_2_DURATION) {
+        }
+
+        // Scene 3 path animation
+        if (currentSceneIdx === 2 && s3TrailPlaying && s3Points.length >= 2) {
+          s3TrailProgress += dt / S3_TRAIL_DURATION;
+          const t = Math.min(1, s3TrailProgress);
+          const len = s3MainPath.getTotalLength();
+          const curLen = len * t;
+          s3MainPath.style.strokeDashoffset = len - curLen;
+          s3GlowPath.style.strokeDashoffset = len - curLen;
+          const pt = s3MainPath.getPointAtLength(curLen);
+          s3Marker.setAttribute("cx", pt.x);
+          s3Marker.setAttribute("cy", pt.y);
+          if (t >= 1) s3TrailPlaying = false;
+        }
+
+        // Scene 4 sub-phase switch (Calendar -> "THE")
+        if (currentSceneIdx === 3) {
+          if (elapsedInScene >= 2000) {
+            s4CalPhase.classList.remove("active");
+            s4ThePhase.classList.add("active");
+          }
+        }
+
+        if (elapsedInScene >= SCENE_DURATIONS[currentSceneIdx]) {
+          const next = currentSceneIdx + 1;
+          if (next >= SCENE_DURATIONS.length) {
             totalElapsed = 0;
-            switchToScene(1);
+            applyScene(0);
+          } else {
+            applyScene(next);
           }
         }
 
@@ -683,7 +1118,7 @@
       isPlaying = true;
       togglePlayBtn.textContent = "PAUSE";
       lastTime = performance.now();
-      switchToScene(1);
+      applyScene(0);
       updateProgress();
     });
 
@@ -696,6 +1131,7 @@
     });
 
     renderS2Positions(0);
+    applyScene(0);
     updateProgress();
     requestAnimationFrame(loop);
   </script>
