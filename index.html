@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9:19 Independent Scenes — Scene 1 & Scene 2</title>
+  <title>9:19 Animation in Fullscreen Landscape</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -14,32 +14,51 @@
       padding: 0;
     }
 
-    body {
-      min-height: 100vh;
-      background: #141518;
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #111214;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.78) 100%),
+        url('background.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       font-family: 'Anton', 'Oswald', Impact, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow-x: hidden;
-      padding: 16px 10px 76px;
       color: #ffffff;
     }
 
-    /* Strictly 9:19 Vertical Container */
-    .frame-9x19 {
+    /* Fullscreen Landscape Viewport */
+    .landscape-screen {
       position: relative;
-      width: min(360px, 92vw);
-      aspect-ratio: 9 / 19;
-      border-radius: 26px;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
-      border: 2px solid rgba(255, 255, 255, 0.14);
-      background: #0e1114;
     }
 
-    /* Independent Scene Wrapper */
+    /* Strictly 9:19 Animation Container inside Landscape Screen */
+    .anim-9x19 {
+      position: relative;
+      height: min(86vh, 760px);
+      aspect-ratio: 9 / 19;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      background-color: #121316;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.78) 100%),
+        url('background.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Independent Scene Screens sharing the same background */
     .scene-screen {
       position: absolute;
       inset: 0;
@@ -58,25 +77,27 @@
     }
 
     /* =====================================================================
-       SCENE 1 ONLY: First Video Card Motion (Gray Tone + 25% Top-Trimmed Card)
+       SCENE 1: Centered Card + 30% Smaller Cards
        ===================================================================== */
     #scene1Screen {
-      background: radial-gradient(circle at 50% 20%, #d6d9de 0%, #aeb3bb 45%, #737880 100%);
       display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 10%;
+      align-items: center;     /* উপর ও নিচের সেন্টারে */
+      justify-content: center; /* বাম ও ডানের সেন্টারে */
+      position: relative;
     }
 
+    /* 30% smaller side card (0.7 scale) */
     #scene1Screen .s1-side-card {
       position: absolute;
-      left: -10%;
-      top: 38%;
-      width: 40%;
+      left: 4%;
+      top: 52%;
+      transform: translateY(-50%) scale(0.7);
+      transform-origin: left center;
+      width: 34%;
       aspect-ratio: 9 / 15;
-      background: linear-gradient(180deg, #ff7b89 0%, #e11d2a 100%);
-      border-radius: 14px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      background: linear-gradient(180deg, #ff7b89 0%, #c91226 100%);
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
       overflow: hidden;
       z-index: 1;
       display: flex;
@@ -84,34 +105,35 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 10px;
+      padding: 8px;
     }
 
     #scene1Screen .s1-side-title {
-      font-size: 13px;
+      font-size: 12px;
       line-height: 1.05;
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     #scene1Screen .s1-side-sub {
       font-family: 'Oswald', sans-serif;
-      font-size: 10px;
+      font-size: 9px;
       opacity: 0.92;
     }
 
-    /* Main card trimmed 25% from top (88% -> 66%) */
+    /* Main Card: Centered & 30% smaller (0.7 scale) */
     #scene1Screen .s1-main-card {
       position: relative;
       width: 78%;
       height: 66%;
-      margin-left: 16%;
+      transform: scale(0.7);
+      transform-origin: center center;
       background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #dc142c 42%, #7a0512 100%);
       border-radius: 18px;
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
       overflow: hidden;
       z-index: 2;
-      border: 1px solid rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.75);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -163,7 +185,7 @@
       padding: 2px 9px;
       border-radius: 4px;
       margin-top: 4px;
-      font-size: clamp(20px, 5.4vw, 28px);
+      font-size: 22px;
     }
 
     #scene1Screen .s1-center {
@@ -184,7 +206,7 @@
     }
 
     #scene1Screen .s1-sub-label {
-      font-size: clamp(13px, 3.6vw, 17px);
+      font-size: 15px;
       color: #ffffff;
       margin-top: 4px;
       text-transform: uppercase;
@@ -193,7 +215,7 @@
     #scene1Screen .s1-bottom {
       padding: 8px 12px 18px;
       text-align: center;
-      font-size: clamp(18px, 4.8vw, 25px);
+      font-size: 22px;
       color: #ffffff;
       background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
     }
@@ -215,43 +237,42 @@
     }
 
     /* =====================================================================
-       SCENE 2 ONLY: Second Video 3D Carousel (Separate BG & Separate Design)
+       SCENE 2: Second Video 3D Carousel (Same BG + 30% Smaller Cards)
        ===================================================================== */
     #scene2Screen {
-      background: radial-gradient(circle at 50% 35%, #264653 0%, #16262e 58%, #091014 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 46px 0 38px;
+      padding: 36px 0 30px;
     }
 
     #scene2Screen .s2-header {
       text-align: center;
-      padding: 0 18px;
+      padding: 0 14px;
       z-index: 4;
     }
 
     #scene2Screen .s2-tag {
       display: inline-block;
       font-family: 'Oswald', sans-serif;
-      font-size: 11px;
-      letter-spacing: 1.8px;
+      font-size: 10px;
+      letter-spacing: 1.6px;
       text-transform: uppercase;
       color: #f4a261;
       background: rgba(244, 162, 97, 0.14);
       border: 1px solid rgba(244, 162, 97, 0.35);
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     #scene2Screen .s2-heading {
-      font-size: 27px;
-      letter-spacing: 0.8px;
+      font-size: 22px;
+      letter-spacing: 0.7px;
       line-height: 1.05;
       color: #ffffff;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
     }
 
     #scene2Screen .s2-carousel-stage {
@@ -261,18 +282,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1000px;
+      perspective: 900px;
       overflow: hidden;
     }
 
+    /* Cards scaled down by 30% (0.7) */
     #scene2Screen .s2-card {
       position: absolute;
-      width: 68%;
-      height: 76%;
-      border-radius: 20px;
+      width: 66%;
+      height: 74%;
+      border-radius: 16px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.42);
-      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65);
       background-size: cover;
       background-position: center;
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
@@ -295,26 +317,26 @@
     #scene2Screen .s2-card-info {
       position: relative;
       z-index: 2;
-      padding: 16px 14px 18px;
+      padding: 12px 11px 14px;
       text-align: left;
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(8px);
       transition: opacity 0.45s ease, transform 0.45s ease;
       font-family: 'Oswald', sans-serif;
     }
 
     #scene2Screen .s2-card-title {
-      font-size: 22px;
+      font-size: 16px;
       font-weight: 700;
       line-height: 1.05;
       color: #ffffff;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     #scene2Screen .s2-card-sub {
-      font-size: 12px;
+      font-size: 10px;
       color: rgba(255, 255, 255, 0.86);
-      margin-bottom: 12px;
+      margin-bottom: 9px;
     }
 
     #scene2Screen .s2-card-btn {
@@ -322,18 +344,19 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 8px 14px;
+      padding: 6px 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 600;
     }
 
+    /* 30% smaller carousel positions (0.7 factor applied) */
     #scene2Screen .s2-card[data-pos="0"] {
-      transform: translateX(0) scale(1) translateZ(40px);
+      transform: translateX(0) scale(0.7) translateZ(30px);
       opacity: 1;
       filter: blur(0px) brightness(1);
       z-index: 5;
@@ -344,35 +367,35 @@
     }
 
     #scene2Screen .s2-card[data-pos="1"] {
-      transform: translateX(52%) scale(0.84) rotateY(-12deg);
+      transform: translateX(36%) scale(0.588) rotateY(-12deg);
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
     #scene2Screen .s2-card[data-pos="2"] {
-      transform: translateX(88%) scale(0.68) rotateY(-18deg);
+      transform: translateX(61.6%) scale(0.476) rotateY(-18deg);
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
     #scene2Screen .s2-card[data-pos="-1"] {
-      transform: translateX(-52%) scale(0.84) rotateY(12deg);
+      transform: translateX(-36%) scale(0.588) rotateY(12deg);
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
     #scene2Screen .s2-card[data-pos="-2"] {
-      transform: translateX(-88%) scale(0.68) rotateY(18deg);
+      transform: translateX(-61.6%) scale(0.476) rotateY(18deg);
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
     #scene2Screen .s2-card[data-pos="hidden"] {
-      transform: translateX(0) scale(0.55);
+      transform: translateX(0) scale(0.385);
       opacity: 0;
       filter: blur(4px);
       z-index: 1;
@@ -381,26 +404,26 @@
 
     #scene2Screen .s2-footer {
       font-family: 'Oswald', sans-serif;
-      font-size: 12px;
-      letter-spacing: 2px;
-      color: rgba(255, 255, 255, 0.7);
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      color: rgba(255, 255, 255, 0.72);
       z-index: 4;
     }
 
-    /* Playback Bar */
+    /* Floating Landscape Control Bar */
     .controls {
       position: fixed;
       bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(20, 20, 22, 0.92);
+      right: 18px;
+      background: rgba(20, 20, 22, 0.88);
       backdrop-filter: blur(10px);
-      padding: 10px 16px;
-      border-radius: 16px;
+      padding: 8px 12px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       z-index: 30;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       font-family: 'Oswald', sans-serif;
     }
 
@@ -408,10 +431,10 @@
       background: #dc142c;
       color: #ffffff;
       border: none;
-      border-radius: 8px;
-      padding: 7px 14px;
+      border-radius: 7px;
+      padding: 5px 10px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -421,8 +444,8 @@
     }
 
     .progress-wrap {
-      width: 120px;
-      height: 6px;
+      width: 90px;
+      height: 5px;
       background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
       overflow: hidden;
@@ -436,73 +459,78 @@
     }
 
     .time-label {
-      font-size: 12px;
+      font-size: 11px;
       color: #e5e7eb;
-      min-width: 60px;
+      min-width: 52px;
       text-align: right;
     }
   </style>
 </head>
 <body>
 
-  <!-- 9:19 Frame with Two Completely Separate Scenes -->
-  <div class="frame-9x19">
+  <!-- Fullscreen Landscape Viewport -->
+  <div class="landscape-screen" id="landscapeScreen">
 
-    <!-- SCENE 1: First Video Animation (Independent) -->
-    <section class="scene-screen is-active" id="scene1Screen">
-      <div class="s1-side-card">
-        <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
-        <div class="s1-side-sub">FIRST YEAR</div>
-      </div>
+    <!-- Strictly 9:19 Animation Box -->
+    <div class="anim-9x19">
 
-      <div class="s1-main-card">
-        <div class="s1-badge">
-          <span class="s1-dot"></span>
-          <span>SCENE 01</span>
+      <!-- SCENE 1: Centered Card (30% Smaller) -->
+      <section class="scene-screen is-active" id="scene1Screen">
+        <div class="s1-side-card">
+          <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
+          <div class="s1-side-sub">FIRST YEAR</div>
         </div>
 
-        <div class="s1-top s1-anim">
-          <div style="font-size:clamp(22px,6vw,30px);line-height:1;">COCA-COLA</div>
-          <div class="s1-red-tag">SOLD ONLY 25</div>
+        <div class="s1-main-card">
+          <div class="s1-badge">
+            <span class="s1-dot"></span>
+            <span>SCENE 01</span>
+          </div>
+
+          <div class="s1-top s1-anim">
+            <div style="font-size:24px;line-height:1;">COCA-COLA</div>
+            <div class="s1-red-tag">SOLD ONLY 25</div>
+          </div>
+
+          <div class="s1-center s1-anim s1-delay-1">
+            <div class="s1-num">25</div>
+            <div class="s1-sub-label">BOTTLES IN ITS FIRST YEAR</div>
+          </div>
+
+          <div class="s1-bottom s1-anim s1-delay-2">
+            A TOTAL FAILURE
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: 3D Carousel (Same BG + 30% Smaller Cards) -->
+      <section class="scene-screen" id="scene2Screen">
+        <div class="s2-header">
+          <div class="s2-tag">SCENE 02 &bull; 3D CAROUSEL</div>
+          <div class="s2-heading">SLIDESHOW <span style="color:#f4a261;">MOTION</span></div>
         </div>
 
-        <div class="s1-center s1-anim s1-delay-1">
-          <div class="s1-num">25</div>
-          <div class="s1-sub-label">BOTTLES IN ITS FIRST YEAR</div>
-        </div>
+        <div class="s2-carousel-stage" id="s2CarouselStage"></div>
 
-        <div class="s1-bottom s1-anim s1-delay-2">
-          A TOTAL FAILURE
-        </div>
-      </div>
-    </section>
+        <div class="s2-footer">3D DEPTH &bull; AUTO SLIDE</div>
+      </section>
 
-    <!-- SCENE 2: Second Video Carousel Animation (Completely Separate Design & BG) -->
-    <section class="scene-screen" id="scene2Screen">
-      <div class="s2-header">
-        <div class="s2-tag">SCENE 02 &bull; 3D CAROUSEL</div>
-        <div class="s2-heading">SLIDESHOW <span style="color:#f4a261;">MOTION</span></div>
-      </div>
-
-      <div class="s2-carousel-stage" id="s2CarouselStage"></div>
-
-      <div class="s2-footer">3D DEPTH &bull; AUTO SLIDE</div>
-    </section>
-
-  </div>
-
-  <!-- Controls -->
-  <div class="controls">
-    <button id="togglePlayBtn">PAUSE</button>
-    <button id="restartBtn" class="secondary">REPLAY</button>
-    <div class="progress-wrap">
-      <div class="progress-bar" id="progressBar"></div>
     </div>
-    <div class="time-label" id="timeLabel">0.0s / 10.0s</div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button id="togglePlayBtn">PAUSE</button>
+      <button id="restartBtn" class="secondary">REPLAY</button>
+      <button id="fullscreenBtn" class="secondary">FULLSCREEN</button>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="time-label" id="timeLabel">0.0s / 10.0s</div>
+    </div>
+
   </div>
 
   <script>
-    // সিন ২-এর আলাদা ক্যারোসেল আইটেম (নিজের ছবি দিতে image-এ "url('file.jpg')" দিন)
     const S2_SLIDES = [
       {
         title: "Ram Mandir",
@@ -538,8 +566,8 @@
     const timeLabel = document.getElementById("timeLabel");
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const restartBtn = document.getElementById("restartBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
 
-    // Build Scene 2 Carousel Cards
     s2CarouselStage.innerHTML = S2_SLIDES.map((item, i) => `
       <div class="s2-card" data-idx="${i}" style="background-image: ${item.image};">
         <div class="s2-card-info">
@@ -555,12 +583,11 @@
 
     const s2Cards = Array.from(document.querySelectorAll("#s2CarouselStage .s2-card"));
 
-    // Scene timings (ms): Scene 1 = 3.5s, Scene 2 = 6.5s -> Total = 10.0s
     const SCENE_1_DURATION = 3500;
     const SCENE_2_DURATION = 6500;
     const TOTAL_DURATION = SCENE_1_DURATION + SCENE_2_DURATION;
 
-    let activeScene = 1; // 1 or 2
+    let activeScene = 1;
     let elapsedInScene = 0;
     let totalElapsed = 0;
     let isPlaying = true;
@@ -658,6 +685,14 @@
       lastTime = performance.now();
       switchToScene(1);
       updateProgress();
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
     });
 
     renderS2Positions(0);
