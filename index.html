@@ -233,7 +233,7 @@
     }
 
     /* =====================================================================
-       SCENE 2: 3D Carousel (30% Smaller Cards)
+       SCENE 2: 3D Carousel (Parallel Aligned Cards)
        ===================================================================== */
     #scene2 .s2-wrap {
       width: 100%;
@@ -347,6 +347,7 @@
       font-weight: 600;
     }
 
+    /* সবগুলো কার্ড উপরের কার্ডটির সাথে একদম সমান্তরালে (Y=0, rotateY=0deg) */
     #scene2 .s2-card[data-pos="0"] {
       transform: translate3d(0, 0, 24px) scale(0.7);
       opacity: 1;
@@ -359,28 +360,28 @@
     }
 
     #scene2 .s2-card[data-pos="1"] {
-      transform: translate3d(36%, -3%, 6px) scale(0.588) rotateY(-10deg);
+      transform: translate3d(36%, 0, 6px) scale(0.588);
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
     #scene2 .s2-card[data-pos="2"] {
-      transform: translate3d(61.6%, -6%, -10px) scale(0.476) rotateY(-15deg);
+      transform: translate3d(61.6%, 0, -10px) scale(0.476);
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
     #scene2 .s2-card[data-pos="-1"] {
-      transform: translate3d(-36%, 3%, 6px) scale(0.588) rotateY(10deg);
+      transform: translate3d(-36%, 0, 6px) scale(0.588);
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
     #scene2 .s2-card[data-pos="-2"] {
-      transform: translate3d(-61.6%, 6%, -10px) scale(0.476) rotateY(15deg);
+      transform: translate3d(-61.6%, 0, -10px) scale(0.476);
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
@@ -856,12 +857,11 @@
       <div class="progress-wrap">
         <div class="progress-bar" id="progressBar"></div>
       </div>
-      <div class="time-label" id="timeLabel">0.0s / 21.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 20.6s</div>
     </div>
   </div>
 
   <script>
-    // Built-in Web Audio API Sound Synthesizer (no external audio file needed)
     const SoundFX = (() => {
       let ctx = null;
       let enabled = true;
@@ -1058,8 +1058,7 @@
     s3UndoBtn.addEventListener("click", () => { s3Points.pop(); triggerS3Trail(); });
     s3ClearBtn.addEventListener("click", () => { s3Points = []; triggerS3Trail(); });
 
-    // 5 scenes total (ms)
-    const SCENE_DURATIONS = [3800, 5600, 4400, 3600, 3200]; // Total = 20.6s
+    const SCENE_DURATIONS = [3800, 5600, 4400, 3600, 3200];
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
     let currentScene = 0;
@@ -1087,7 +1086,6 @@
       });
     }
 
-    // Gentler isometric tilt (25deg..31deg)
     function applyIsometricCamera(sceneIndex, progress) {
       const cam = cameraEls[sceneIndex];
       if (!cam) return;
