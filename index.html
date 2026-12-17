@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9:16 Borderless Isometric Camera Scenes</title>
+  <title>9:16 Borderless Isometric 5-Scene Animation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
       overflow: hidden;
       background-color: #111214;
       background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.78) 100%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.72) 100%),
         url('background.png');
       background-size: cover;
       background-position: center;
@@ -37,26 +37,21 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      background: transparent;
     }
 
-    /* Strictly 9:16 Borderless Animation Canvas */
+    /* Strictly 9:16 Borderless Animation Canvas sharing exact background */
     .canvas-9x16 {
       position: relative;
       height: 100vh;
       aspect-ratio: 9 / 16;
       overflow: hidden;
-      background-color: #121316;
-      background-image:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.78) 100%),
-        url('background.png');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
+      background: transparent;
       perspective: 1400px;
       transform-style: preserve-3d;
     }
 
-    /* Scene Layer with Isometric Camera Action */
+    /* Scene Layer with Directional Entry + Isometric Camera */
     .iso-scene {
       position: absolute;
       inset: 0;
@@ -69,16 +64,36 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.45s ease,
+                  visibility 0.45s ease;
+    }
+
+    /* Directional Transitions per Scene */
+    .iso-scene[data-dir="left"] {
+      transform: translate3d(-110%, 0, 0);
+    }
+    .iso-scene[data-dir="right"] {
+      transform: translate3d(110%, 0, 0);
+    }
+    .iso-scene[data-dir="bottom"] {
+      transform: translate3d(0, 110%, 0);
+    }
+    .iso-scene[data-dir="top"] {
+      transform: translate3d(0, -110%, 0);
+    }
+    .iso-scene[data-dir="diag"] {
+      transform: translate3d(-75%, 65%, 0);
     }
 
     .iso-scene.is-active {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+      transform: translate3d(0, 0, 0);
     }
 
-    /* Isometric Camera Rig (3D Pan + Tilt + Dolly Zoom) */
+    /* Isometric Camera Rig (Reduced tilt for balanced 3D) */
     .iso-camera {
       position: relative;
       width: 100%;
@@ -87,24 +102,24 @@
       align-items: center;
       justify-content: center;
       transform-style: preserve-3d;
-      transform: rotateX(42deg) rotateZ(-26deg) translate3d(0, 0, -40px) scale(0.86);
-      transition: transform 0.1s linear;
+      transform: rotateX(27deg) rotateZ(-20deg) translate3d(0, 0, -24px) scale(0.88);
+      will-change: transform;
     }
 
     /* =====================================================================
-       SCENE 1: Centered Card (30% Smaller) + Isometric Camera
+       SCENE 1: Centered Card (30% Smaller)
        ===================================================================== */
     #scene1 .s1-side-card {
       position: absolute;
       left: 7%;
       top: 52%;
-      transform: translateY(-50%) translateZ(-28px) scale(0.7);
+      transform: translateY(-50%) translateZ(-22px) scale(0.7);
       transform-origin: left center;
       width: 34%;
       aspect-ratio: 9 / 15;
       background: linear-gradient(180deg, #ff7b89 0%, #c91226 100%);
       border-radius: 12px;
-      box-shadow: -14px 18px 34px rgba(0, 0, 0, 0.65);
+      box-shadow: -12px 16px 30px rgba(0, 0, 0, 0.6);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -131,11 +146,11 @@
       position: relative;
       width: 78%;
       height: 66%;
-      transform: translateZ(24px) scale(0.7);
+      transform: translateZ(20px) scale(0.7);
       transform-origin: center center;
       background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #dc142c 42%, #7a0512 100%);
       border-radius: 18px;
-      box-shadow: -18px 26px 48px rgba(0, 0, 0, 0.72);
+      box-shadow: -14px 22px 44px rgba(0, 0, 0, 0.68);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -218,7 +233,7 @@
     }
 
     /* =====================================================================
-       SCENE 2: 3D Carousel (30% Smaller Cards) + Isometric Camera
+       SCENE 2: 3D Carousel (30% Smaller Cards)
        ===================================================================== */
     #scene2 .s2-wrap {
       width: 100%;
@@ -234,7 +249,7 @@
     #scene2 .s2-header {
       text-align: center;
       padding: 0 14px;
-      transform: translateZ(20px);
+      transform: translateZ(18px);
     }
 
     #scene2 .s2-tag {
@@ -273,7 +288,7 @@
       height: 74%;
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: -14px 20px 38px rgba(0, 0, 0, 0.7);
+      box-shadow: -12px 18px 36px rgba(0, 0, 0, 0.65);
       background-size: cover;
       background-position: center;
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
@@ -332,9 +347,8 @@
       font-weight: 600;
     }
 
-    /* 30% smaller isometric positions */
     #scene2 .s2-card[data-pos="0"] {
-      transform: translate3d(0, 0, 28px) scale(0.7);
+      transform: translate3d(0, 0, 24px) scale(0.7);
       opacity: 1;
       filter: blur(0px) brightness(1);
       z-index: 5;
@@ -345,35 +359,35 @@
     }
 
     #scene2 .s2-card[data-pos="1"] {
-      transform: translate3d(36%, -4%, 8px) scale(0.588) rotateY(-12deg);
+      transform: translate3d(36%, -3%, 6px) scale(0.588) rotateY(-10deg);
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
     #scene2 .s2-card[data-pos="2"] {
-      transform: translate3d(61.6%, -8%, -12px) scale(0.476) rotateY(-18deg);
+      transform: translate3d(61.6%, -6%, -10px) scale(0.476) rotateY(-15deg);
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
     #scene2 .s2-card[data-pos="-1"] {
-      transform: translate3d(-36%, 4%, 8px) scale(0.588) rotateY(12deg);
+      transform: translate3d(-36%, 3%, 6px) scale(0.588) rotateY(10deg);
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
     #scene2 .s2-card[data-pos="-2"] {
-      transform: translate3d(-61.6%, 8%, -12px) scale(0.476) rotateY(18deg);
+      transform: translate3d(-61.6%, 6%, -10px) scale(0.476) rotateY(15deg);
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
     #scene2 .s2-card[data-pos="hidden"] {
-      transform: translate3d(0, 0, -30px) scale(0.385);
+      transform: translate3d(0, 0, -24px) scale(0.385);
       opacity: 0;
       filter: blur(4px);
       z-index: 1;
@@ -385,11 +399,11 @@
       font-size: 11px;
       letter-spacing: 1.8px;
       color: rgba(255, 255, 255, 0.72);
-      transform: translateZ(16px);
+      transform: translateZ(14px);
     }
 
     /* =====================================================================
-       SCENE 3: Path Trail Card (30% Smaller) + Isometric Camera
+       SCENE 3: Path Trail Card (30% Smaller)
        ===================================================================== */
     #scene3 .s3-wrap {
       width: 100%;
@@ -411,20 +425,20 @@
       background: rgba(0, 0, 0, 0.45);
       padding: 4px 12px;
       border-radius: 999px;
-      transform: translateZ(24px);
+      transform: translateZ(20px);
     }
 
     #scene3 .s3-path-card {
       position: relative;
       width: 78%;
       height: 62%;
-      transform: translateZ(20px) scale(0.7);
+      transform: translateZ(18px) scale(0.7);
       transform-origin: center center;
       border-radius: 16px;
       overflow: hidden;
       background: #f3f4f6;
       color: #16181d;
-      box-shadow: -16px 24px 46px rgba(0, 0, 0, 0.7);
+      box-shadow: -14px 20px 42px rgba(0, 0, 0, 0.68);
       cursor: crosshair;
       user-select: none;
       display: flex;
@@ -492,7 +506,7 @@
       gap: 6px;
       z-index: 10;
       font-family: 'Oswald', sans-serif;
-      transform: translateZ(26px);
+      transform: translateZ(22px);
     }
 
     .s3-mini-tools button {
@@ -511,19 +525,19 @@
     }
 
     /* =====================================================================
-       SCENE 4: Nov 2026 Calendar + "THE" (30% Smaller) + Isometric Camera
+       SCENE 4: Nov 2026 Calendar + "THE" (30% Smaller)
        ===================================================================== */
     #scene4 .s4-card {
       position: relative;
       width: 82%;
       height: 64%;
-      transform: translateZ(22px) scale(0.7);
+      transform: translateZ(18px) scale(0.7);
       transform-origin: center center;
       border-radius: 18px;
       overflow: hidden;
       background: #e9ecef;
       color: #181a1f;
-      box-shadow: -16px 24px 48px rgba(0, 0, 0, 0.72);
+      box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.68);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -627,12 +641,57 @@
       color: #ffffff;
     }
 
+    /* =====================================================================
+       SCENE 5: 5th Scene Finale Card (30% Smaller)
+       ===================================================================== */
+    #scene5 .s5-card {
+      position: relative;
+      width: 80%;
+      height: 62%;
+      transform: translateZ(20px) scale(0.7);
+      transform-origin: center center;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #dc142c 0%, #5c040e 100%);
+      box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+    }
+
+    #scene5 .s5-tag {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #ffe082;
+      margin-bottom: 8px;
+    }
+
+    #scene5 .s5-title {
+      font-size: 28px;
+      line-height: 1.02;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    #scene5 .s5-sub {
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
     /* Floating Landscape Control Bar */
     .controls {
       position: fixed;
       bottom: 14px;
       right: 18px;
-      background: rgba(20, 20, 22, 0.88);
+      background: rgba(20, 20, 22, 0.85);
       backdrop-filter: blur(10px);
       padding: 8px 12px;
       border-radius: 12px;
@@ -660,7 +719,7 @@
     }
 
     .progress-wrap {
-      width: 80px;
+      width: 78px;
       height: 5px;
       background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
@@ -688,8 +747,8 @@
     <!-- Strictly 9:16 Borderless Animation Canvas -->
     <div class="canvas-9x16">
 
-      <!-- SCENE 1 -->
-      <section class="iso-scene is-active" id="scene1">
+      <!-- SCENE 1: From Left -->
+      <section class="iso-scene is-active" id="scene1" data-dir="left">
         <div class="iso-camera" data-camera>
           <div class="s1-side-card">
             <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
@@ -699,7 +758,7 @@
           <div class="s1-main-card">
             <div class="s1-badge">
               <span class="s1-dot"></span>
-              <span>ISO SCENE 01</span>
+              <span>SCENE 01 &bull; LEFT</span>
             </div>
             <div class="s1-top">
               <div style="font-size:24px;line-height:1;">COCA-COLA</div>
@@ -714,12 +773,12 @@
         </div>
       </section>
 
-      <!-- SCENE 2 -->
-      <section class="iso-scene" id="scene2">
+      <!-- SCENE 2: From Right -->
+      <section class="iso-scene" id="scene2" data-dir="right">
         <div class="iso-camera" data-camera>
           <div class="s2-wrap">
             <div class="s2-header">
-              <div class="s2-tag">ISO SCENE 02 &bull; 3D CAROUSEL</div>
+              <div class="s2-tag">SCENE 02 &bull; RIGHT</div>
               <div class="s2-heading">SLIDESHOW <span style="color:#f4a261;">MOTION</span></div>
             </div>
             <div class="s2-carousel-stage" id="s2CarouselStage"></div>
@@ -728,11 +787,11 @@
         </div>
       </section>
 
-      <!-- SCENE 3 -->
-      <section class="iso-scene" id="scene3">
+      <!-- SCENE 3: From Bottom -->
+      <section class="iso-scene" id="scene3" data-dir="bottom">
         <div class="iso-camera" data-camera>
           <div class="s3-wrap">
-            <div class="s3-label">ISO SCENE 03 &bull; CLICK TO DRAW PATH</div>
+            <div class="s3-label">SCENE 03 &bull; BOTTOM &bull; PATH TRAIL</div>
             <div class="s3-path-card" id="s3PathCard">
               <div class="s3-passage">
                 At first glance, a room is just a room.<br>
@@ -754,8 +813,8 @@
         </div>
       </section>
 
-      <!-- SCENE 4 -->
-      <section class="iso-scene" id="scene4">
+      <!-- SCENE 4: From Top -->
+      <section class="iso-scene" id="scene4" data-dir="top">
         <div class="iso-camera" data-camera>
           <div class="s4-card">
             <div class="s4-phase active" id="s4CalPhase">
@@ -777,20 +836,103 @@
         </div>
       </section>
 
+      <!-- SCENE 5: Diagonal Entry -->
+      <section class="iso-scene" id="scene5" data-dir="diag">
+        <div class="iso-camera" data-camera>
+          <div class="s5-card">
+            <div class="s5-tag">SCENE 05 &bull; FINALE</div>
+            <div class="s5-title">FROM 25 TO MILLIONS</div>
+            <div class="s5-sub">ISOMETRIC 9:16 MOTION REEL</div>
+          </div>
+        </div>
+      </section>
+
     </div>
 
     <div class="controls">
       <button id="togglePlayBtn" type="button">PAUSE</button>
+      <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
-      <button id="fullscreenBtn" class="secondary" type="button">FULLSCREEN</button>
       <div class="progress-wrap">
         <div class="progress-bar" id="progressBar"></div>
       </div>
-      <div class="time-label" id="timeLabel">0.0s / 18.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 21.0s</div>
     </div>
   </div>
 
   <script>
+    // Built-in Web Audio API Sound Synthesizer (no external audio file needed)
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playWhoosh(startFreq = 190, endFreq = 420, duration = 0.22) {
+        const audioCtx = ensureCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + duration * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playTick(freq = 560, duration = 0.06) {
+        const audioCtx = ensureCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.05, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      function setEnabled(val) {
+        enabled = val;
+        if (enabled) ensureCtx();
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      return { playWhoosh, playTick, setEnabled, isEnabled };
+    })();
+
     const S2_SLIDES = [
       { title: "Ram Mandir", sub: "Ayodhya, Uttar Pradesh", image: "linear-gradient(155deg, #f3a655 0%, #c45b2c 50%, #4e1f14 100%)" },
       { title: "Ganga Aarti", sub: "Varanasi, Uttar Pradesh", image: "linear-gradient(155deg, #ff7e5f 0%, #b73b50 52%, #2c1630 100%)" },
@@ -803,7 +945,8 @@
       document.getElementById("scene1"),
       document.getElementById("scene2"),
       document.getElementById("scene3"),
-      document.getElementById("scene4")
+      document.getElementById("scene4"),
+      document.getElementById("scene5")
     ];
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
 
@@ -823,8 +966,8 @@
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
     const togglePlayBtn = document.getElementById("togglePlayBtn");
+    const soundBtn = document.getElementById("soundBtn");
     const restartBtn = document.getElementById("restartBtn");
-    const fullscreenBtn = document.getElementById("fullscreenBtn");
 
     s2CarouselStage.innerHTML = S2_SLIDES.map((item, i) => `
       <div class="s2-card" data-idx="${i}" style="background-image: ${item.image};">
@@ -900,6 +1043,7 @@
       s3TrailProgress = 0;
       s3TrailPlaying = true;
       s3Marker.setAttribute("opacity", "1");
+      SoundFX.playTick(680, 0.05);
     }
 
     s3PathCard.addEventListener("click", (e) => {
@@ -914,7 +1058,8 @@
     s3UndoBtn.addEventListener("click", () => { s3Points.pop(); triggerS3Trail(); });
     s3ClearBtn.addEventListener("click", () => { s3Points = []; triggerS3Trail(); });
 
-    const SCENE_DURATIONS = [4000, 6000, 4500, 3500];
+    // 5 scenes total (ms)
+    const SCENE_DURATIONS = [3800, 5600, 4400, 3600, 3200]; // Total = 20.6s
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
     let currentScene = 0;
@@ -922,10 +1067,11 @@
     let totalElapsed = 0;
     let isPlaying = true;
     let lastTime = null;
+    let s4ThePlayed = false;
 
     let s2ActiveIdx = 0;
     let s2Timer = 0;
-    const S2_INTERVAL = 1200;
+    const S2_INTERVAL = 1100;
 
     function renderS2Positions(centerIdx) {
       const total = s2Cards.length;
@@ -941,23 +1087,37 @@
       });
     }
 
-    // Dynamic Isometric Camera Action per scene (0..1 progress)
+    // Gentler isometric tilt (25deg..31deg)
     function applyIsometricCamera(sceneIndex, progress) {
       const cam = cameraEls[sceneIndex];
       if (!cam) return;
       const wave = Math.sin(progress * Math.PI);
-      const panX = (progress - 0.5) * 28;
-      const panY = (0.5 - progress) * 18;
-      const rotX = 38 + wave * 8;
-      const rotZ = -28 + progress * 14;
-      const scale = 0.84 + wave * 0.08;
-      cam.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, ${(wave * 24).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+      const panX = (progress - 0.5) * 20;
+      const panY = (0.5 - progress) * 12;
+      const rotX = 25 + wave * 6;
+      const rotZ = -20 + progress * 10;
+      const scale = 0.86 + wave * 0.06;
+      cam.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, ${(wave * 18).toFixed(1)}px) scale(${scale.toFixed(3)})`;
     }
 
-    function applyScene(idx) {
+    function applyScene(idx, playSound = true) {
       currentScene = idx;
       elapsedInScene = 0;
+      s4ThePlayed = false;
+
       sceneEls.forEach((sec, i) => sec.classList.toggle("is-active", i === idx));
+
+      if (playSound) {
+        const freqs = [
+          [180, 390],
+          [240, 480],
+          [160, 350],
+          [320, 520],
+          [210, 460]
+        ];
+        const [f1, f2] = freqs[idx] || [200, 420];
+        SoundFX.playWhoosh(f1, f2, 0.24);
+      }
 
       if (idx === 1) {
         s2ActiveIdx = 0;
@@ -999,6 +1159,7 @@
             s2Timer = 0;
             s2ActiveIdx = (s2ActiveIdx + 1) % s2Cards.length;
             renderS2Positions(s2ActiveIdx);
+            SoundFX.playTick(520, 0.05);
           }
         }
 
@@ -1016,9 +1177,11 @@
         }
 
         if (currentScene === 3) {
-          if (elapsedInScene >= 2000) {
+          if (elapsedInScene >= 1800 && !s4ThePlayed) {
+            s4ThePlayed = true;
             s4CalPhase.classList.remove("active");
             s4ThePhase.classList.add("active");
+            SoundFX.playWhoosh(260, 560, 0.18);
           }
         }
 
@@ -1026,9 +1189,9 @@
           const next = currentScene + 1;
           if (next >= SCENE_DURATIONS.length) {
             totalElapsed = 0;
-            applyScene(0);
+            applyScene(0, true);
           } else {
-            applyScene(next);
+            applyScene(next, true);
           }
         }
 
@@ -1044,25 +1207,24 @@
       lastTime = performance.now();
     });
 
+    soundBtn.addEventListener("click", () => {
+      const nextState = !SoundFX.isEnabled();
+      SoundFX.setEnabled(nextState);
+      soundBtn.textContent = nextState ? "SOUND ON" : "MUTED";
+      if (nextState) SoundFX.playTick(640, 0.06);
+    });
+
     restartBtn.addEventListener("click", () => {
       totalElapsed = 0;
       isPlaying = true;
       togglePlayBtn.textContent = "PAUSE";
       lastTime = performance.now();
-      applyScene(0);
+      applyScene(0, true);
       updateProgress();
     });
 
-    fullscreenBtn.addEventListener("click", () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    });
-
     renderS2Positions(0);
-    applyScene(0);
+    applyScene(0, false);
     updateProgress();
     requestAnimationFrame(loop);
   </script>
