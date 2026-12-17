@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9:19 Combined 4-Scene Motion Code</title>
+  <title>9:16 Borderless Isometric Camera Scenes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -29,8 +29,7 @@
       color: #ffffff;
     }
 
-    /* Fullscreen Landscape Viewport */
-    .landscape-screen {
+    .landscape-stage {
       position: relative;
       width: 100vw;
       height: 100vh;
@@ -40,15 +39,12 @@
       overflow: hidden;
     }
 
-    /* Strictly 9:19 Animation Container inside Landscape Screen */
-    .anim-9x19 {
+    /* Strictly 9:16 Borderless Animation Canvas */
+    .canvas-9x16 {
       position: relative;
-      height: min(86vh, 760px);
-      aspect-ratio: 9 / 19;
-      border-radius: 22px;
+      height: 100vh;
+      aspect-ratio: 9 / 16;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       background-color: #121316;
       background-image:
         radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.78) 100%),
@@ -56,10 +52,12 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
+      perspective: 1400px;
+      transform-style: preserve-3d;
     }
 
-    /* Independent Scene Screens sharing the same background */
-    .scene-screen {
+    /* Scene Layer with Isometric Camera Action */
+    .iso-scene {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -67,37 +65,47 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
 
-    .scene-screen.is-active {
+    .iso-scene.is-active {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
     }
 
-    /* =====================================================================
-       SCENE 1: Centered Card + 30% Smaller Cards
-       ===================================================================== */
-    #scene1Screen {
+    /* Isometric Camera Rig (3D Pan + Tilt + Dolly Zoom) */
+    .iso-camera {
+      position: relative;
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
+      transform-style: preserve-3d;
+      transform: rotateX(42deg) rotateZ(-26deg) translate3d(0, 0, -40px) scale(0.86);
+      transition: transform 0.1s linear;
     }
 
-    #scene1Screen .s1-side-card {
+    /* =====================================================================
+       SCENE 1: Centered Card (30% Smaller) + Isometric Camera
+       ===================================================================== */
+    #scene1 .s1-side-card {
       position: absolute;
-      left: 4%;
+      left: 7%;
       top: 52%;
-      transform: translateY(-50%) scale(0.7);
+      transform: translateY(-50%) translateZ(-28px) scale(0.7);
       transform-origin: left center;
       width: 34%;
       aspect-ratio: 9 / 15;
       background: linear-gradient(180deg, #ff7b89 0%, #c91226 100%);
       border-radius: 12px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: -14px 18px 34px rgba(0, 0, 0, 0.65);
       overflow: hidden;
-      z-index: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -106,37 +114,35 @@
       padding: 8px;
     }
 
-    #scene1Screen .s1-side-title {
+    #scene1 .s1-side-title {
       font-size: 12px;
       line-height: 1.05;
       text-transform: uppercase;
       margin-bottom: 4px;
     }
 
-    #scene1Screen .s1-side-sub {
+    #scene1 .s1-side-sub {
       font-family: 'Oswald', sans-serif;
       font-size: 9px;
       opacity: 0.92;
     }
 
-    #scene1Screen .s1-main-card {
+    #scene1 .s1-main-card {
       position: relative;
       width: 78%;
       height: 66%;
-      transform: scale(0.7);
+      transform: translateZ(24px) scale(0.7);
       transform-origin: center center;
       background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #dc142c 42%, #7a0512 100%);
       border-radius: 18px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: -18px 26px 48px rgba(0, 0, 0, 0.72);
       overflow: hidden;
-      z-index: 2;
-      border: 1px solid rgba(255, 255, 255, 0.75);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    #scene1Screen .s1-badge {
+    #scene1 .s1-badge {
       position: absolute;
       top: 12px;
       left: 50%;
@@ -156,26 +162,20 @@
       white-space: nowrap;
     }
 
-    #scene1Screen .s1-dot {
+    #scene1 .s1-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: #dc142c;
-      animation: s1Pulse 1.2s infinite;
     }
 
-    @keyframes s1Pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.65; }
-    }
-
-    #scene1Screen .s1-top {
+    #scene1 .s1-top {
       padding: 44px 12px 6px;
       text-align: center;
       color: #111111;
     }
 
-    #scene1Screen .s1-red-tag {
+    #scene1 .s1-red-tag {
       display: inline-block;
       background: #dc142c;
       color: #ffffff;
@@ -185,7 +185,7 @@
       font-size: 22px;
     }
 
-    #scene1Screen .s1-center {
+    #scene1 .s1-center {
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -195,21 +195,21 @@
       padding: 8px 14px;
     }
 
-    #scene1Screen .s1-num {
+    #scene1 .s1-num {
       font-size: 48px;
       line-height: 1;
       color: #ffffff;
       text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
 
-    #scene1Screen .s1-sub-label {
+    #scene1 .s1-sub-label {
       font-size: 15px;
       color: #ffffff;
       margin-top: 4px;
       text-transform: uppercase;
     }
 
-    #scene1Screen .s1-bottom {
+    #scene1 .s1-bottom {
       padding: 8px 12px 18px;
       text-align: center;
       font-size: 22px;
@@ -217,80 +217,63 @@
       background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
     }
 
-    .s1-anim {
-      opacity: 0;
-      transform: translateY(18px) scale(0.94);
-    }
-
-    #scene1Screen.is-active .s1-anim {
-      animation: s1Pop 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
-    }
-
-    #scene1Screen.is-active .s1-delay-1 { animation-delay: 0.14s; }
-    #scene1Screen.is-active .s1-delay-2 { animation-delay: 0.28s; }
-
-    @keyframes s1Pop {
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
     /* =====================================================================
-       SCENE 2: 3D Carousel (Same BG + 30% Smaller Cards)
+       SCENE 2: 3D Carousel (30% Smaller Cards) + Isometric Camera
        ===================================================================== */
-    #scene2Screen {
+    #scene2 .s2-wrap {
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 36px 0 30px;
+      padding: 42px 0 34px;
+      transform-style: preserve-3d;
     }
 
-    #scene2Screen .s2-header {
+    #scene2 .s2-header {
       text-align: center;
       padding: 0 14px;
-      z-index: 4;
+      transform: translateZ(20px);
     }
 
-    #scene2Screen .s2-tag {
+    #scene2 .s2-tag {
       display: inline-block;
       font-family: 'Oswald', sans-serif;
       font-size: 10px;
       letter-spacing: 1.6px;
       text-transform: uppercase;
       color: #f4a261;
-      background: rgba(244, 162, 97, 0.14);
-      border: 1px solid rgba(244, 162, 97, 0.35);
+      background: rgba(244, 162, 97, 0.16);
       padding: 3px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
     }
 
-    #scene2Screen .s2-heading {
+    #scene2 .s2-heading {
       font-size: 22px;
       letter-spacing: 0.7px;
       line-height: 1.05;
       color: #ffffff;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
     }
 
-    #scene2Screen .s2-carousel-stage {
+    #scene2 .s2-carousel-stage {
       position: relative;
       width: 100%;
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 900px;
-      overflow: hidden;
+      transform-style: preserve-3d;
     }
 
-    #scene2Screen .s2-card {
+    #scene2 .s2-card {
       position: absolute;
       width: 66%;
       height: 74%;
       border-radius: 16px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.42);
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65);
+      box-shadow: -14px 20px 38px rgba(0, 0, 0, 0.7);
       background-size: cover;
       background-position: center;
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
@@ -302,7 +285,7 @@
       will-change: transform, opacity, filter;
     }
 
-    #scene2Screen .s2-card::before {
+    #scene2 .s2-card::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -310,7 +293,7 @@
       z-index: 1;
     }
 
-    #scene2Screen .s2-card-info {
+    #scene2 .s2-card-info {
       position: relative;
       z-index: 2;
       padding: 12px 11px 14px;
@@ -321,7 +304,7 @@
       font-family: 'Oswald', sans-serif;
     }
 
-    #scene2Screen .s2-card-title {
+    #scene2 .s2-card-title {
       font-size: 16px;
       font-weight: 700;
       line-height: 1.05;
@@ -329,13 +312,13 @@
       margin-bottom: 2px;
     }
 
-    #scene2Screen .s2-card-sub {
+    #scene2 .s2-card-sub {
       font-size: 10px;
       color: rgba(255, 255, 255, 0.86);
       margin-bottom: 9px;
     }
 
-    #scene2Screen .s2-card-btn {
+    #scene2 .s2-card-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -344,80 +327,82 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
       font-size: 10px;
       font-weight: 600;
     }
 
-    #scene2Screen .s2-card[data-pos="0"] {
-      transform: translateX(0) scale(0.7) translateZ(30px);
+    /* 30% smaller isometric positions */
+    #scene2 .s2-card[data-pos="0"] {
+      transform: translate3d(0, 0, 28px) scale(0.7);
       opacity: 1;
       filter: blur(0px) brightness(1);
       z-index: 5;
     }
-    #scene2Screen .s2-card[data-pos="0"] .s2-card-info {
+    #scene2 .s2-card[data-pos="0"] .s2-card-info {
       opacity: 1;
       transform: translateY(0);
     }
 
-    #scene2Screen .s2-card[data-pos="1"] {
-      transform: translateX(36%) scale(0.588) rotateY(-12deg);
+    #scene2 .s2-card[data-pos="1"] {
+      transform: translate3d(36%, -4%, 8px) scale(0.588) rotateY(-12deg);
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
-    #scene2Screen .s2-card[data-pos="2"] {
-      transform: translateX(61.6%) scale(0.476) rotateY(-18deg);
+    #scene2 .s2-card[data-pos="2"] {
+      transform: translate3d(61.6%, -8%, -12px) scale(0.476) rotateY(-18deg);
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
-    #scene2Screen .s2-card[data-pos="-1"] {
-      transform: translateX(-36%) scale(0.588) rotateY(12deg);
+    #scene2 .s2-card[data-pos="-1"] {
+      transform: translate3d(-36%, 4%, 8px) scale(0.588) rotateY(12deg);
       opacity: 0.9;
       filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
-    #scene2Screen .s2-card[data-pos="-2"] {
-      transform: translateX(-61.6%) scale(0.476) rotateY(18deg);
+    #scene2 .s2-card[data-pos="-2"] {
+      transform: translate3d(-61.6%, 8%, -12px) scale(0.476) rotateY(18deg);
       opacity: 0.6;
       filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
-    #scene2Screen .s2-card[data-pos="hidden"] {
-      transform: translateX(0) scale(0.385);
+    #scene2 .s2-card[data-pos="hidden"] {
+      transform: translate3d(0, 0, -30px) scale(0.385);
       opacity: 0;
       filter: blur(4px);
       z-index: 1;
       pointer-events: none;
     }
 
-    #scene2Screen .s2-footer {
+    #scene2 .s2-footer {
       font-family: 'Oswald', sans-serif;
       font-size: 11px;
       letter-spacing: 1.8px;
       color: rgba(255, 255, 255, 0.72);
-      z-index: 4;
+      transform: translateZ(16px);
     }
 
     /* =====================================================================
-       SCENE 3: Path Trail Animation over Still/Passage Card (30% Smaller)
+       SCENE 3: Path Trail Card (30% Smaller) + Isometric Camera
        ===================================================================== */
-    #scene3Screen {
+    #scene3 .s3-wrap {
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 12px;
       gap: 10px;
+      transform-style: preserve-3d;
     }
 
-    #scene3Screen .s3-label {
+    #scene3 .s3-label {
       font-family: 'Oswald', sans-serif;
       font-size: 11px;
       letter-spacing: 1.5px;
@@ -426,22 +411,20 @@
       background: rgba(0, 0, 0, 0.45);
       padding: 4px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      transform: translateZ(24px);
     }
 
-    /* 30% smaller path card inside 9:19 */
-    #scene3Screen .s3-path-card {
+    #scene3 .s3-path-card {
       position: relative;
       width: 78%;
       height: 62%;
-      transform: scale(0.7);
+      transform: translateZ(20px) scale(0.7);
       transform-origin: center center;
       border-radius: 16px;
       overflow: hidden;
       background: #f3f4f6;
       color: #16181d;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: -16px 24px 46px rgba(0, 0, 0, 0.7);
       cursor: crosshair;
       user-select: none;
       display: flex;
@@ -451,7 +434,7 @@
       font-family: 'Inter', sans-serif;
     }
 
-    #scene3Screen .s3-passage {
+    #scene3 .s3-passage {
       font-size: 12px;
       line-height: 1.42;
       font-weight: 500;
@@ -461,7 +444,7 @@
       pointer-events: none;
     }
 
-    #scene3Screen .s3-highlight-bar {
+    #scene3 .s3-highlight-bar {
       background: #ffd426;
       padding: 1px 4px;
       border-radius: 3px;
@@ -469,7 +452,7 @@
       color: #111;
     }
 
-    #scene3Screen .s3-svg {
+    #scene3 .s3-svg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -507,16 +490,17 @@
     .s3-mini-tools {
       display: flex;
       gap: 6px;
-      z-index: 5;
+      z-index: 10;
       font-family: 'Oswald', sans-serif;
+      transform: translateZ(26px);
     }
 
     .s3-mini-tools button {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: none;
       border-radius: 7px;
-      padding: 4px 9px;
+      padding: 5px 10px;
       font-size: 10px;
       letter-spacing: 0.6px;
       cursor: pointer;
@@ -524,33 +508,22 @@
 
     .s3-mini-tools button:hover {
       background: #dc142c;
-      border-color: #dc142c;
     }
 
     /* =====================================================================
-       SCENE 4: New Video Scene (Nov 2026 Calendar 18-19 + Bold "THE")
+       SCENE 4: Nov 2026 Calendar + "THE" (30% Smaller) + Isometric Camera
        ===================================================================== */
-    #scene4Screen {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 12px;
-    }
-
-    /* 30% smaller calendar/title card */
-    #scene4Screen .s4-card {
+    #scene4 .s4-card {
       position: relative;
       width: 82%;
       height: 64%;
-      transform: scale(0.7);
+      transform: translateZ(22px) scale(0.7);
       transform-origin: center center;
       border-radius: 18px;
       overflow: hidden;
       background: #e9ecef;
       color: #181a1f;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: -16px 24px 48px rgba(0, 0, 0, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -584,7 +557,6 @@
       font-size: 28px;
       font-weight: 700;
       color: #141619;
-      letter-spacing: -0.5px;
     }
 
     .s4-year {
@@ -617,7 +589,6 @@
 
     .s4-date-cell {
       padding: 5px 0;
-      border-radius: 999px;
     }
 
     .s4-date-cell.muted {
@@ -627,7 +598,6 @@
     .s4-date-cell.range-highlight {
       background: #3b3f46;
       color: #ffffff;
-      border-radius: 0;
     }
 
     .s4-date-cell.range-start {
@@ -655,12 +625,6 @@
       font-weight: 800;
       letter-spacing: 1px;
       color: #ffffff;
-      transform: scale(0.85);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .s4-phase.active .s4-the-word {
-      transform: scale(1);
     }
 
     /* Floating Landscape Control Bar */
@@ -668,15 +632,14 @@
       position: fixed;
       bottom: 14px;
       right: 18px;
-      background: rgba(20, 20, 22, 0.9);
+      background: rgba(20, 20, 22, 0.88);
       backdrop-filter: blur(10px);
       padding: 8px 12px;
-      border-radius: 14px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       gap: 7px;
       z-index: 30;
-      border: 1px solid rgba(255, 255, 255, 0.12);
       font-family: 'Oswald', sans-serif;
     }
 
@@ -684,7 +647,7 @@
       background: #dc142c;
       color: #ffffff;
       border: none;
-      border-radius: 7px;
+      border-radius: 6px;
       padding: 5px 9px;
       font-family: inherit;
       font-size: 11px;
@@ -697,7 +660,7 @@
     }
 
     .progress-wrap {
-      width: 85px;
+      width: 80px;
       height: 5px;
       background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
@@ -714,103 +677,101 @@
     .time-label {
       font-size: 11px;
       color: #e5e7eb;
-      min-width: 54px;
+      min-width: 52px;
       text-align: right;
     }
   </style>
 </head>
 <body>
 
-  <div class="landscape-screen" id="landscapeScreen">
+  <div class="landscape-stage">
+    <!-- Strictly 9:16 Borderless Animation Canvas -->
+    <div class="canvas-9x16">
 
-    <!-- Strictly 9:19 Animation Container -->
-    <div class="anim-9x19">
-
-      <!-- SCENE 1: First Video Card Animation (30% Smaller, Centered) -->
-      <section class="scene-screen is-active" id="scene1Screen">
-        <div class="s1-side-card">
-          <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
-          <div class="s1-side-sub">FIRST YEAR</div>
-        </div>
-
-        <div class="s1-main-card">
-          <div class="s1-badge">
-            <span class="s1-dot"></span>
-            <span>SCENE 01</span>
+      <!-- SCENE 1 -->
+      <section class="iso-scene is-active" id="scene1">
+        <div class="iso-camera" data-camera>
+          <div class="s1-side-card">
+            <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
+            <div class="s1-side-sub">FIRST YEAR</div>
           </div>
 
-          <div class="s1-top s1-anim">
-            <div style="font-size:24px;line-height:1;">COCA-COLA</div>
-            <div class="s1-red-tag">SOLD ONLY 25</div>
-          </div>
-
-          <div class="s1-center s1-anim s1-delay-1">
-            <div class="s1-num">25</div>
-            <div class="s1-sub-label">BOTTLES IN ITS FIRST YEAR</div>
-          </div>
-
-          <div class="s1-bottom s1-anim s1-delay-2">
-            A TOTAL FAILURE
-          </div>
-        </div>
-      </section>
-
-      <!-- SCENE 2: 3D Carousel (Same BG + 30% Smaller Cards) -->
-      <section class="scene-screen" id="scene2Screen">
-        <div class="s2-header">
-          <div class="s2-tag">SCENE 02 &bull; 3D CAROUSEL</div>
-          <div class="s2-heading">SLIDESHOW <span style="color:#f4a261;">MOTION</span></div>
-        </div>
-
-        <div class="s2-carousel-stage" id="s2CarouselStage"></div>
-
-        <div class="s2-footer">3D DEPTH &bull; AUTO SLIDE</div>
-      </section>
-
-      <!-- SCENE 3: Path Trail Workspace & Animation (30% Smaller Card) -->
-      <section class="scene-screen" id="scene3Screen">
-        <div class="s3-label">SCENE 03 &bull; CLICK TO DRAW PATH</div>
-
-        <div class="s3-path-card" id="s3PathCard" title="Click inside to add path points">
-          <div class="s3-passage">
-            At first glance, a room is just a room.<br>
-            <span class="s3-highlight-bar">Four walls. A little furniture.</span><br>
-            But what if you've only seen one version of it? A place to rest can become a place to create.
-          </div>
-
-          <svg class="s3-svg" id="s3Svg" viewBox="0 0 300 420" preserveAspectRatio="none">
-            <path id="s3GlowPath" class="s3-trail-glow" d="" />
-            <path id="s3MainPath" class="s3-trail-line" d="" />
-            <circle id="s3Marker" class="s3-marker" cx="0" cy="0" r="6" opacity="0" />
-          </svg>
-        </div>
-
-        <div class="s3-mini-tools">
-          <button id="s3ReplayBtn" type="button">PATH REPLAY</button>
-          <button id="s3UndoBtn" type="button">UNDO</button>
-          <button id="s3ClearBtn" type="button">CLEAR</button>
-        </div>
-      </section>
-
-      <!-- SCENE 4: New Video Scene (Nov 2026 Calendar 18-19 + Bold "THE") -->
-      <section class="scene-screen" id="scene4Screen">
-        <div class="s4-card">
-          <!-- Sub-phase 4A: Nov 2026 Calendar with 18-19 highlight -->
-          <div class="s4-phase active" id="s4CalPhase">
-            <div class="s4-cal-header">
-              <span class="s4-month">Nov</span>
-              <span class="s4-year">2026</span>
+          <div class="s1-main-card">
+            <div class="s1-badge">
+              <span class="s1-dot"></span>
+              <span>ISO SCENE 01</span>
             </div>
-            <div class="s4-days-row">
-              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            <div class="s1-top">
+              <div style="font-size:24px;line-height:1;">COCA-COLA</div>
+              <div class="s1-red-tag">SOLD ONLY 25</div>
             </div>
-            <div class="s4-dates-grid" id="s4CalendarGrid"></div>
+            <div class="s1-center">
+              <div class="s1-num">25</div>
+              <div class="s1-sub-label">BOTTLES IN ITS FIRST YEAR</div>
+            </div>
+            <div class="s1-bottom">A TOTAL FAILURE</div>
           </div>
+        </div>
+      </section>
 
-          <!-- Sub-phase 4B: Bold "THE" reveal -->
-          <div class="s4-phase" id="s4ThePhase">
-            <div class="s4-the-phase">
-              <div class="s4-the-word">THE</div>
+      <!-- SCENE 2 -->
+      <section class="iso-scene" id="scene2">
+        <div class="iso-camera" data-camera>
+          <div class="s2-wrap">
+            <div class="s2-header">
+              <div class="s2-tag">ISO SCENE 02 &bull; 3D CAROUSEL</div>
+              <div class="s2-heading">SLIDESHOW <span style="color:#f4a261;">MOTION</span></div>
+            </div>
+            <div class="s2-carousel-stage" id="s2CarouselStage"></div>
+            <div class="s2-footer">ISOMETRIC &bull; AUTO SLIDE</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3 -->
+      <section class="iso-scene" id="scene3">
+        <div class="iso-camera" data-camera>
+          <div class="s3-wrap">
+            <div class="s3-label">ISO SCENE 03 &bull; CLICK TO DRAW PATH</div>
+            <div class="s3-path-card" id="s3PathCard">
+              <div class="s3-passage">
+                At first glance, a room is just a room.<br>
+                <span class="s3-highlight-bar">Four walls. A little furniture.</span><br>
+                But what if you've only seen one version of it? A place to rest can become a place to create.
+              </div>
+              <svg class="s3-svg" viewBox="0 0 300 420" preserveAspectRatio="none">
+                <path id="s3GlowPath" class="s3-trail-glow" d="" />
+                <path id="s3MainPath" class="s3-trail-line" d="" />
+                <circle id="s3Marker" class="s3-marker" cx="0" cy="0" r="6" opacity="0" />
+              </svg>
+            </div>
+            <div class="s3-mini-tools">
+              <button id="s3ReplayBtn" type="button">PATH REPLAY</button>
+              <button id="s3UndoBtn" type="button">UNDO</button>
+              <button id="s3ClearBtn" type="button">CLEAR</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4 -->
+      <section class="iso-scene" id="scene4">
+        <div class="iso-camera" data-camera>
+          <div class="s4-card">
+            <div class="s4-phase active" id="s4CalPhase">
+              <div class="s4-cal-header">
+                <span class="s4-month">Nov</span>
+                <span class="s4-year">2026</span>
+              </div>
+              <div class="s4-days-row">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div class="s4-dates-grid" id="s4CalendarGrid"></div>
+            </div>
+            <div class="s4-phase" id="s4ThePhase">
+              <div class="s4-the-phase">
+                <div class="s4-the-word">THE</div>
+              </div>
             </div>
           </div>
         </div>
@@ -818,7 +779,6 @@
 
     </div>
 
-    <!-- Landscape Control Bar -->
     <div class="controls">
       <button id="togglePlayBtn" type="button">PAUSE</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
@@ -826,47 +786,26 @@
       <div class="progress-wrap">
         <div class="progress-bar" id="progressBar"></div>
       </div>
-      <div class="time-label" id="timeLabel">0.0s / 17.5s</div>
+      <div class="time-label" id="timeLabel">0.0s / 18.0s</div>
     </div>
-
   </div>
 
   <script>
-    // Scene 2 Carousel items
     const S2_SLIDES = [
-      {
-        title: "Ram Mandir",
-        sub: "Ayodhya, Uttar Pradesh",
-        image: "linear-gradient(155deg, #f3a655 0%, #c45b2c 50%, #4e1f14 100%)"
-      },
-      {
-        title: "Ganga Aarti",
-        sub: "Varanasi, Uttar Pradesh",
-        image: "linear-gradient(155deg, #ff7e5f 0%, #b73b50 52%, #2c1630 100%)"
-      },
-      {
-        title: "Taj Mahal",
-        sub: "Agra, Uttar Pradesh",
-        image: "linear-gradient(155deg, #e0a7b8 0%, #7d5b73 50%, #2d2638 100%)"
-      },
-      {
-        title: "Kedarnath",
-        sub: "Uttarakhand",
-        image: "linear-gradient(155deg, #6488a3 0%, #2b4353 55%, #121c24 100%)"
-      },
-      {
-        title: "Alappuzha",
-        sub: "Kerala",
-        image: "linear-gradient(155deg, #88c46b 0%, #2e6b3f 55%, #112b1b 100%)"
-      }
+      { title: "Ram Mandir", sub: "Ayodhya, Uttar Pradesh", image: "linear-gradient(155deg, #f3a655 0%, #c45b2c 50%, #4e1f14 100%)" },
+      { title: "Ganga Aarti", sub: "Varanasi, Uttar Pradesh", image: "linear-gradient(155deg, #ff7e5f 0%, #b73b50 52%, #2c1630 100%)" },
+      { title: "Taj Mahal", sub: "Agra, Uttar Pradesh", image: "linear-gradient(155deg, #e0a7b8 0%, #7d5b73 50%, #2d2638 100%)" },
+      { title: "Kedarnath", sub: "Uttarakhand", image: "linear-gradient(155deg, #6488a3 0%, #2b4353 55%, #121c24 100%)" },
+      { title: "Alappuzha", sub: "Kerala", image: "linear-gradient(155deg, #88c46b 0%, #2e6b3f 55%, #112b1b 100%)" }
     ];
 
-    const sceneScreens = [
-      document.getElementById("scene1Screen"),
-      document.getElementById("scene2Screen"),
-      document.getElementById("scene3Screen"),
-      document.getElementById("scene4Screen")
+    const sceneEls = [
+      document.getElementById("scene1"),
+      document.getElementById("scene2"),
+      document.getElementById("scene3"),
+      document.getElementById("scene4")
     ];
+    const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
 
     const s2CarouselStage = document.getElementById("s2CarouselStage");
     const s3PathCard = document.getElementById("s3PathCard");
@@ -887,23 +826,17 @@
     const restartBtn = document.getElementById("restartBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
 
-    // Populate Scene 2 Carousel
     s2CarouselStage.innerHTML = S2_SLIDES.map((item, i) => `
       <div class="s2-card" data-idx="${i}" style="background-image: ${item.image};">
         <div class="s2-card-info">
           <div class="s2-card-title">${item.title}</div>
           <div class="s2-card-sub">${item.sub}</div>
-          <div class="s2-card-btn">
-            <span>Explore Now</span>
-            <span>&#8250;</span>
-          </div>
+          <div class="s2-card-btn"><span>Explore Now</span><span>&#8250;</span></div>
         </div>
       </div>
     `).join("");
-
     const s2Cards = Array.from(document.querySelectorAll("#s2CarouselStage .s2-card"));
 
-    // Populate Scene 4 Nov 2026 Calendar Grid (matching video_1.mp4)
     const calCells = [
       { text: "26", muted: true }, { text: "27", muted: true }, { text: "28", muted: true },
       { text: "29", muted: true }, { text: "30", muted: true }, { text: "31", muted: true },
@@ -926,7 +859,6 @@
       return `<div class="${cls}">${c.text}</div>`;
     }).join("");
 
-    // Scene 3 Path Trail state (editable by user clicks)
     let s3Points = [
       { x: 35, y: 155 },
       { x: 115, y: 170 },
@@ -955,13 +887,11 @@
       const d = buildSmoothSvgPath(s3Points);
       s3GlowPath.setAttribute("d", d);
       s3MainPath.setAttribute("d", d);
-
       if (s3Points.length < 2) {
         s3Marker.setAttribute("opacity", "0");
         s3TrailPlaying = false;
         return;
       }
-
       const len = s3MainPath.getTotalLength();
       s3MainPath.style.strokeDasharray = len;
       s3MainPath.style.strokeDashoffset = len;
@@ -981,20 +911,13 @@
     });
 
     s3ReplayBtn.addEventListener("click", triggerS3Trail);
-    s3UndoBtn.addEventListener("click", () => {
-      s3Points.pop();
-      triggerS3Trail();
-    });
-    s3ClearBtn.addEventListener("click", () => {
-      s3Points = [];
-      triggerS3Trail();
-    });
+    s3UndoBtn.addEventListener("click", () => { s3Points.pop(); triggerS3Trail(); });
+    s3ClearBtn.addEventListener("click", () => { s3Points = []; triggerS3Trail(); });
 
-    // Durations per scene (ms)
-    const SCENE_DURATIONS = [3500, 6000, 4500, 3500]; // Total = 17.5s
+    const SCENE_DURATIONS = [4000, 6000, 4500, 3500];
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
-    let currentSceneIdx = 0;
+    let currentScene = 0;
     let elapsedInScene = 0;
     let totalElapsed = 0;
     let isPlaying = true;
@@ -1018,17 +941,23 @@
       });
     }
 
-    function applyScene(idx) {
-      currentSceneIdx = idx;
-      elapsedInScene = 0;
+    // Dynamic Isometric Camera Action per scene (0..1 progress)
+    function applyIsometricCamera(sceneIndex, progress) {
+      const cam = cameraEls[sceneIndex];
+      if (!cam) return;
+      const wave = Math.sin(progress * Math.PI);
+      const panX = (progress - 0.5) * 28;
+      const panY = (0.5 - progress) * 18;
+      const rotX = 38 + wave * 8;
+      const rotZ = -28 + progress * 14;
+      const scale = 0.84 + wave * 0.08;
+      cam.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, ${(wave * 24).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+    }
 
-      sceneScreens.forEach((sec, i) => {
-        sec.classList.remove("is-active");
-        if (i === idx) {
-          void sec.offsetWidth;
-          sec.classList.add("is-active");
-        }
-      });
+    function applyScene(idx) {
+      currentScene = idx;
+      elapsedInScene = 0;
+      sceneEls.forEach((sec, i) => sec.classList.toggle("is-active", i === idx));
 
       if (idx === 1) {
         s2ActiveIdx = 0;
@@ -1040,6 +969,7 @@
         s4CalPhase.classList.add("active");
         s4ThePhase.classList.remove("active");
       }
+      applyIsometricCamera(idx, 0);
     }
 
     function updateProgress() {
@@ -1059,8 +989,11 @@
         elapsedInScene += dt;
         totalElapsed += dt;
 
-        // Scene 2 carousel rotation
-        if (currentSceneIdx === 1) {
+        const dur = SCENE_DURATIONS[currentScene];
+        const sceneProg = Math.min(1, elapsedInScene / dur);
+        applyIsometricCamera(currentScene, sceneProg);
+
+        if (currentScene === 1) {
           s2Timer += dt;
           if (s2Timer >= S2_INTERVAL) {
             s2Timer = 0;
@@ -1069,8 +1002,7 @@
           }
         }
 
-        // Scene 3 path animation
-        if (currentSceneIdx === 2 && s3TrailPlaying && s3Points.length >= 2) {
+        if (currentScene === 2 && s3TrailPlaying && s3Points.length >= 2) {
           s3TrailProgress += dt / S3_TRAIL_DURATION;
           const t = Math.min(1, s3TrailProgress);
           const len = s3MainPath.getTotalLength();
@@ -1083,16 +1015,15 @@
           if (t >= 1) s3TrailPlaying = false;
         }
 
-        // Scene 4 sub-phase switch (Calendar -> "THE")
-        if (currentSceneIdx === 3) {
+        if (currentScene === 3) {
           if (elapsedInScene >= 2000) {
             s4CalPhase.classList.remove("active");
             s4ThePhase.classList.add("active");
           }
         }
 
-        if (elapsedInScene >= SCENE_DURATIONS[currentSceneIdx]) {
-          const next = currentSceneIdx + 1;
+        if (elapsedInScene >= dur) {
+          const next = currentScene + 1;
           if (next >= SCENE_DURATIONS.length) {
             totalElapsed = 0;
             applyScene(0);
