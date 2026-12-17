@@ -3,23 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Story Motion Graphic — 3D Carousel Edition</title>
+  <title>9:19 Independent Scenes — Scene 1 & Scene 2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      /* Gray-tone Background */
-      --bg-stage: #8d929a;
-      --red-main: #dc142c;
-      --red-dark: #7a0512;
-      --red-light: #ff6b7a;
-      --white: #ffffff;
-      --ink: #141416;
-      --shadow-card: 0 24px 55px rgba(0, 0, 0, 0.28);
-      --shadow-mini: 0 12px 28px rgba(0, 0, 0, 0.2);
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -28,259 +16,286 @@
 
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 20%, #d6d9de 0%, #aeb3bb 45%, #737880 100%);
+      background: #141518;
       font-family: 'Anton', 'Oswald', Impact, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow-x: hidden;
-      padding: 18px 12px 76px;
-      color: var(--white);
+      padding: 16px 10px 76px;
+      color: #ffffff;
     }
 
-    /* Main Stage Container */
-    .stage-wrapper {
+    /* Strictly 9:19 Vertical Container */
+    .frame-9x19 {
       position: relative;
-      width: min(410px, 92vw);
-      aspect-ratio: 9 / 16;
-      display: flex;
-      align-items: flex-end; /* উপরের দিক থেকে ২৫% ছোট রাখা হয়েছে */
-      justify-content: center;
-      padding-bottom: 6%;
+      width: min(360px, 92vw);
+      aspect-ratio: 9 / 19;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: #0e1114;
     }
 
-    /* Left Secondary Preview Card */
-    .side-card {
+    /* Independent Scene Wrapper */
+    .scene-screen {
       position: absolute;
-      left: -18%;
-      top: 34%;
-      width: 44%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .scene-screen.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* =====================================================================
+       SCENE 1 ONLY: First Video Card Motion (Gray Tone + 25% Top-Trimmed Card)
+       ===================================================================== */
+    #scene1Screen {
+      background: radial-gradient(circle at 50% 20%, #d6d9de 0%, #aeb3bb 45%, #737880 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10%;
+    }
+
+    #scene1Screen .s1-side-card {
+      position: absolute;
+      left: -10%;
+      top: 38%;
+      width: 40%;
       aspect-ratio: 9 / 15;
-      background: #f5f5f7;
+      background: linear-gradient(180deg, #ff7b89 0%, #e11d2a 100%);
       border-radius: 14px;
-      box-shadow: var(--shadow-mini);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
       overflow: hidden;
       z-index: 1;
-      transform: translateX(-18px) scale(0.96);
-      opacity: 0.92;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 10px;
     }
 
-    /* Main Foreground Vertical Card (height: 66%) */
-    .main-card {
+    #scene1Screen .s1-side-title {
+      font-size: 13px;
+      line-height: 1.05;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    #scene1Screen .s1-side-sub {
+      font-family: 'Oswald', sans-serif;
+      font-size: 10px;
+      opacity: 0.92;
+    }
+
+    /* Main card trimmed 25% from top (88% -> 66%) */
+    #scene1Screen .s1-main-card {
       position: relative;
       width: 78%;
       height: 66%;
       margin-left: 16%;
-      background: var(--white);
+      background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #dc142c 42%, #7a0512 100%);
       border-radius: 18px;
-      box-shadow: var(--shadow-card);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.28);
       overflow: hidden;
       z-index: 2;
       border: 1px solid rgba(255, 255, 255, 0.7);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    /* Top Floating Badge */
-    .top-badge {
+    #scene1Screen .s1-badge {
       position: absolute;
       top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 10;
-      background: var(--ink);
-      color: var(--white);
+      z-index: 5;
+      background: #141416;
+      color: #ffffff;
       font-family: 'Oswald', sans-serif;
       font-size: 11px;
       letter-spacing: 1.4px;
       text-transform: uppercase;
       padding: 5px 12px;
       border-radius: 999px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
       display: flex;
       align-items: center;
       gap: 6px;
       white-space: nowrap;
     }
 
-    .top-badge .dot {
+    #scene1Screen .s1-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--red-main);
-      animation: pulseDot 1.2s infinite;
+      background: #dc142c;
+      animation: s1Pulse 1.2s infinite;
     }
 
-    @keyframes pulseDot {
+    @keyframes s1Pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.35); opacity: 0.65; }
     }
 
-    /* Scene Layer */
-    .scene {
-      position: absolute;
-      inset: 0;
+    #scene1Screen .s1-top {
+      padding: 44px 12px 6px;
+      text-align: center;
+      color: #111111;
+    }
+
+    #scene1Screen .s1-red-tag {
+      display: inline-block;
+      background: #dc142c;
+      color: #ffffff;
+      padding: 2px 9px;
+      border-radius: 4px;
+      margin-top: 4px;
+      font-size: clamp(20px, 5.4vw, 28px);
+    }
+
+    #scene1Screen .s1-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 14px;
+    }
+
+    #scene1Screen .s1-num {
+      font-size: 48px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    #scene1Screen .s1-sub-label {
+      font-size: clamp(13px, 3.6vw, 17px);
+      color: #ffffff;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    #scene1Screen .s1-bottom {
+      padding: 8px 12px 18px;
+      text-align: center;
+      font-size: clamp(18px, 4.8vw, 25px);
+      color: #ffffff;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
+    }
+
+    .s1-anim {
       opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
+      transform: translateY(18px) scale(0.94);
+    }
+
+    #scene1Screen.is-active .s1-anim {
+      animation: s1Pop 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    #scene1Screen.is-active .s1-delay-1 { animation-delay: 0.14s; }
+    #scene1Screen.is-active .s1-delay-2 { animation-delay: 0.28s; }
+
+    @keyframes s1Pop {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =====================================================================
+       SCENE 2 ONLY: Second Video 3D Carousel (Separate BG & Separate Design)
+       ===================================================================== */
+    #scene2Screen {
+      background: radial-gradient(circle at 50% 35%, #264653 0%, #16262e 58%, #091014 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      align-items: center;
+      padding: 46px 0 38px;
     }
 
-    .scene.active {
-      opacity: 1;
-      pointer-events: auto;
+    #scene2Screen .s2-header {
+      text-align: center;
+      padding: 0 18px;
+      z-index: 4;
     }
 
-    /* Background Themes */
-    .theme-red-split {
-      background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, var(--red-main) 42%, var(--red-dark) 100%);
-    }
-
-    .theme-red-full {
-      background: linear-gradient(160deg, var(--red-main) 0%, var(--red-dark) 100%);
-    }
-
-    .theme-carousel-dark {
-      background: radial-gradient(circle at 50% 45%, #3a4f41 0%, #1c2620 65%, #111613 100%);
-    }
-
-    .theme-silver {
-      background: linear-gradient(180deg, #f3f4f6 0%, #cfd3da 55%, #8f95a0 100%);
-    }
-
-    /* Typography & Motion Animations */
-    .headline {
-      font-family: 'Anton', Impact, sans-serif;
+    #scene2Screen .s2-tag {
+      display: inline-block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
-      line-height: 0.98;
-      letter-spacing: 0.6px;
-      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      color: #f4a261;
+      background: rgba(244, 162, 97, 0.14);
+      border: 1px solid rgba(244, 162, 97, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
 
-    .headline.lg { font-size: clamp(24px, 6.4vw, 34px); }
-    .headline.md { font-size: clamp(19px, 5.2vw, 27px); }
-    .headline.sm { font-size: clamp(14px, 3.8vw, 19px); }
-
-    .anim-pop {
-      opacity: 0;
-      transform: translateY(20px) scale(0.92);
-      filter: blur(5px);
+    #scene2Screen .s2-heading {
+      font-size: 27px;
+      letter-spacing: 0.8px;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     }
 
-    .scene.active .anim-pop {
-      animation: popIn 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
-    }
-
-    .anim-slide-left {
-      opacity: 0;
-      transform: translateX(-32px);
-    }
-
-    .scene.active .anim-slide-left {
-      animation: slideLeft 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
-    }
-
-    .delay-1 { animation-delay: 0.12s !important; }
-    .delay-2 { animation-delay: 0.24s !important; }
-
-    @keyframes popIn {
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-      }
-    }
-
-    @keyframes slideLeft {
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-
-    /* Visual Elements inside Scenes */
-    .visual-box {
+    #scene2Screen .s2-carousel-stage {
       position: relative;
       width: 100%;
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      padding: 8px 14px;
-    }
-
-    /* Text Overlay Blocks */
-    .text-top {
-      padding: 44px 14px 6px;
-      text-align: center;
-      z-index: 3;
-    }
-
-    .text-bottom {
-      padding: 8px 14px 18px;
-      text-align: center;
-      z-index: 3;
-      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
-    }
-
-    .red-tag {
-      display: inline-block;
-      background: var(--red-main);
-      color: var(--white);
-      padding: 2px 9px;
-      border-radius: 4px;
-      margin-bottom: 4px;
-    }
-
-    /* =========================================================
-       SCENE 2: 3D STACKED IMAGE CAROUSEL (ভিডিওর স্টাইল অনুযায়ী)
-       ========================================================= */
-    .carousel-stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 900px;
+      perspective: 1000px;
       overflow: hidden;
     }
 
-    .c-card {
+    #scene2Screen .s2-card {
       position: absolute;
-      width: 62%;
-      height: 82%;
-      border-radius: 16px;
+      width: 68%;
+      height: 76%;
+      border-radius: 20px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.42);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.6);
       background-size: cover;
       background-position: center;
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
                   opacity 0.65s ease,
-                  filter 0.65s ease,
-                  z-index 0s;
+                  filter 0.65s ease;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       will-change: transform, opacity, filter;
     }
 
-    .c-card::before {
+    #scene2Screen .s2-card::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.06) 38%, rgba(0,0,0,0.78) 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.05) 38%, rgba(0,0,0,0.82) 100%);
       z-index: 1;
     }
 
-    .c-info {
+    #scene2Screen .s2-card-info {
       position: relative;
       z-index: 2;
-      padding: 12px 11px 13px;
+      padding: 16px 14px 18px;
       text-align: left;
       opacity: 0;
       transform: translateY(10px);
@@ -288,81 +303,75 @@
       font-family: 'Oswald', sans-serif;
     }
 
-    .c-title {
-      font-size: 16px;
+    #scene2Screen .s2-card-title {
+      font-size: 22px;
       font-weight: 700;
       line-height: 1.05;
       color: #ffffff;
-      letter-spacing: 0.4px;
-      margin-bottom: 2px;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      margin-bottom: 3px;
     }
 
-    .c-sub {
-      font-size: 10.5px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.88);
-      margin-bottom: 8px;
-      letter-spacing: 0.3px;
+    #scene2Screen .s2-card-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 12px;
     }
 
-    .c-btn {
+    #scene2Screen .s2-card-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 5px 10px;
+      padding: 8px 14px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.5px;
     }
 
-    /* Carousel Positions */
-    .c-card[data-pos="0"] {
+    #scene2Screen .s2-card[data-pos="0"] {
       transform: translateX(0) scale(1) translateZ(40px);
       opacity: 1;
       filter: blur(0px) brightness(1);
       z-index: 5;
     }
-    .c-card[data-pos="0"] .c-info {
+    #scene2Screen .s2-card[data-pos="0"] .s2-card-info {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .c-card[data-pos="1"] {
-      transform: translateX(48%) scale(0.84) rotateY(-12deg);
+    #scene2Screen .s2-card[data-pos="1"] {
+      transform: translateX(52%) scale(0.84) rotateY(-12deg);
       opacity: 0.9;
-      filter: blur(1.5px) brightness(0.82);
+      filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
-    .c-card[data-pos="2"] {
-      transform: translateX(80%) scale(0.68) rotateY(-18deg);
-      opacity: 0.65;
-      filter: blur(3px) brightness(0.62);
+    #scene2Screen .s2-card[data-pos="2"] {
+      transform: translateX(88%) scale(0.68) rotateY(-18deg);
+      opacity: 0.6;
+      filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
-    .c-card[data-pos="-1"] {
-      transform: translateX(-48%) scale(0.84) rotateY(12deg);
+    #scene2Screen .s2-card[data-pos="-1"] {
+      transform: translateX(-52%) scale(0.84) rotateY(12deg);
       opacity: 0.9;
-      filter: blur(1.5px) brightness(0.82);
+      filter: blur(1.5px) brightness(0.8);
       z-index: 4;
     }
 
-    .c-card[data-pos="-2"] {
-      transform: translateX(-80%) scale(0.68) rotateY(18deg);
-      opacity: 0.65;
-      filter: blur(3px) brightness(0.62);
+    #scene2Screen .s2-card[data-pos="-2"] {
+      transform: translateX(-88%) scale(0.68) rotateY(18deg);
+      opacity: 0.6;
+      filter: blur(3px) brightness(0.6);
       z-index: 3;
     }
 
-    .c-card[data-pos="hidden"] {
+    #scene2Screen .s2-card[data-pos="hidden"] {
       transform: translateX(0) scale(0.55);
       opacity: 0;
       filter: blur(4px);
@@ -370,68 +379,41 @@
       pointer-events: none;
     }
 
-    /* Mini Side Card Content */
-    .side-inner {
-      width: 100%;
-      height: 100%;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      background: linear-gradient(180deg, #ff7b89 0%, #e11d2a 100%);
-      color: var(--white);
-    }
-
-    .side-inner .side-title {
-      font-size: 13px;
-      line-height: 1.05;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .side-inner .side-sub {
+    #scene2Screen .s2-footer {
       font-family: 'Oswald', sans-serif;
-      font-size: 10px;
-      opacity: 0.92;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.7);
+      z-index: 4;
     }
 
-    /* Bottom Progress & Controls */
+    /* Playback Bar */
     .controls {
       position: fixed;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(20, 20, 22, 0.9);
+      background: rgba(20, 20, 22, 0.92);
       backdrop-filter: blur(10px);
       padding: 10px 16px;
       border-radius: 16px;
       display: flex;
       align-items: center;
       gap: 12px;
-      z-index: 20;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      z-index: 30;
       font-family: 'Oswald', sans-serif;
     }
 
     .controls button {
-      background: var(--red-main);
-      color: var(--white);
+      background: #dc142c;
+      color: #ffffff;
       border: none;
       border-radius: 8px;
       padding: 7px 14px;
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.6px;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
-
-    .controls button:hover {
-      background: #b90f23;
-      transform: translateY(-1px);
     }
 
     .controls button.secondary {
@@ -439,7 +421,7 @@
     }
 
     .progress-wrap {
-      width: 140px;
+      width: 120px;
       height: 6px;
       background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
@@ -449,71 +431,83 @@
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: var(--red-main);
+      background: #dc142c;
       transition: width 0.15s linear;
     }
 
     .time-label {
       font-size: 12px;
       color: #e5e7eb;
-      min-width: 58px;
+      min-width: 60px;
       text-align: right;
-    }
-
-    @media (max-width: 460px) {
-      .side-card {
-        left: -10%;
-        width: 36%;
-      }
-      .main-card {
-        width: 84%;
-        margin-left: 14%;
-      }
-      .progress-wrap {
-        width: 85px;
-      }
     }
   </style>
 </head>
 <body>
 
-  <div class="stage-wrapper">
-    <!-- Left Preview Card -->
-    <div class="side-card" id="sideCard">
-      <div class="side-inner" id="sideContent">
-        <div class="side-title" id="sideTitle">COCA-COLA<br>25 BOTTLES</div>
-        <div class="side-sub" id="sideSub">FIRST YEAR</div>
-      </div>
-    </div>
+  <!-- 9:19 Frame with Two Completely Separate Scenes -->
+  <div class="frame-9x19">
 
-    <!-- Main Motion Card -->
-    <div class="main-card" id="mainCard">
-      <div class="top-badge">
-        <span class="dot"></span>
-        <span id="badgeText">STORY REEL</span>
+    <!-- SCENE 1: First Video Animation (Independent) -->
+    <section class="scene-screen is-active" id="scene1Screen">
+      <div class="s1-side-card">
+        <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
+        <div class="s1-side-sub">FIRST YEAR</div>
       </div>
-      <div id="scenesContainer"></div>
-    </div>
+
+      <div class="s1-main-card">
+        <div class="s1-badge">
+          <span class="s1-dot"></span>
+          <span>SCENE 01</span>
+        </div>
+
+        <div class="s1-top s1-anim">
+          <div style="font-size:clamp(22px,6vw,30px);line-height:1;">COCA-COLA</div>
+          <div class="s1-red-tag">SOLD ONLY 25</div>
+        </div>
+
+        <div class="s1-center s1-anim s1-delay-1">
+          <div class="s1-num">25</div>
+          <div class="s1-sub-label">BOTTLES IN ITS FIRST YEAR</div>
+        </div>
+
+        <div class="s1-bottom s1-anim s1-delay-2">
+          A TOTAL FAILURE
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: Second Video Carousel Animation (Completely Separate Design & BG) -->
+    <section class="scene-screen" id="scene2Screen">
+      <div class="s2-header">
+        <div class="s2-tag">SCENE 02 &bull; 3D CAROUSEL</div>
+        <div class="s2-heading">SLIDESHOW <span style="color:#f4a261;">MOTION</span></div>
+      </div>
+
+      <div class="s2-carousel-stage" id="s2CarouselStage"></div>
+
+      <div class="s2-footer">3D DEPTH &bull; AUTO SLIDE</div>
+    </section>
+
   </div>
 
-  <!-- Playback Controls -->
+  <!-- Controls -->
   <div class="controls">
     <button id="togglePlayBtn">PAUSE</button>
     <button id="restartBtn" class="secondary">REPLAY</button>
     <div class="progress-wrap">
       <div class="progress-bar" id="progressBar"></div>
     </div>
-    <div class="time-label" id="timeLabel">0.0s / 21.5s</div>
+    <div class="time-label" id="timeLabel">0.0s / 10.0s</div>
   </div>
 
   <script>
-    // সিন ২-এর ৩ডি ক্যারোসেলের কার্ড ডেটা (নিজের ছবির লিংক image প্রপার্টিতে বসাতে পারবেন)
-    const CAROUSEL_ITEMS = [
+    // সিন ২-এর আলাদা ক্যারোসেল আইটেম (নিজের ছবি দিতে image-এ "url('file.jpg')" দিন)
+    const S2_SLIDES = [
       {
         title: "Ram Mandir",
         sub: "Ayodhya, Uttar Pradesh",
         image: "linear-gradient(155deg, #f3a655 0%, #c45b2c 50%, #4e1f14 100%)"
-        // ছবির লিংক বসাতে হলে এভাবে দিন: "url('your-image-1.jpg')"
       },
       {
         title: "Ganga Aarti",
@@ -537,153 +531,50 @@
       }
     ];
 
-    function buildCarouselMarkup() {
-      const cardsHtml = CAROUSEL_ITEMS.map((item, i) => `
-        <div class="c-card" data-cindex="${i}" style="background-image: ${item.image};">
-          <div class="c-info">
-            <div class="c-title">${item.title}</div>
-            <div class="c-sub">${item.sub}</div>
-            <div class="c-btn">
-              <span>Explore Now</span>
-              <span>&#8250;</span>
-            </div>
-          </div>
-        </div>
-      `).join("");
-
-      return `<div class="carousel-stage" id="carouselStage">${cardsHtml}</div>`;
-    }
-
-    const SCENES = [
-      {
-        duration: 3000,
-        badge: "FIRST YEAR",
-        theme: "theme-red-split",
-        sideTitle: "COCA-COLA\nSOLD ONLY 25",
-        sideSub: "IN ITS FIRST YEAR",
-        topHtml: `<div class="headline lg anim-pop" style="color:#111;">COCA-COLA<br><span class="red-tag">SOLD ONLY 25</span></div>`,
-        visualHtml: `
-          <div class="anim-pop delay-1" style="text-align:center;">
-            <div style="font-size:48px;line-height:1;color:#fff;text-shadow:0 6px 18px rgba(0,0,0,0.45);">25</div>
-            <div class="headline sm anim-pop delay-2" style="color:#fff;margin-top:4px;">BOTTLES IN ITS FIRST YEAR</div>
-          </div>
-        `,
-        bottomHtml: `<div class="headline md anim-pop delay-2" style="color:#fff;">A TOTAL FAILURE</div>`
-      },
-      {
-        duration: 6500, // ৩ডি ইমেজ ক্যারোসেল দেখানোর জন্য ৬.৫ সেকেন্ড
-        badge: "GALLERY SLIDER",
-        theme: "theme-carousel-dark",
-        isCarousel: true,
-        sideTitle: "IMAGE\nCAROUSEL",
-        sideSub: "3D STACKED SLIDER",
-        topHtml: `<div class="headline sm anim-slide-left" style="color:#fff;padding-bottom:0;">FEATURED <span style="color:#ffcf70;">HIGHLIGHTS</span></div>`,
-        visualHtml: buildCarouselMarkup(),
-        bottomHtml: `<div class="headline sm anim-pop delay-1" style="color:#e5e7eb;font-size:12px;letter-spacing:1px;">SWIPE &bull; EXPLORE &bull; DISCOVER</div>`
-      },
-      {
-        duration: 3000,
-        badge: "THE BEGINNING",
-        theme: "theme-red-full",
-        sideTitle: "CREATED THE DRINK",
-        sideSub: "NOBODY CARED",
-        topHtml: `<div class="headline md anim-pop" style="color:#fff;"><span class="red-tag" style="background:#111;">CREATED THE DRINK</span></div>`,
-        visualHtml: `
-          <div class="anim-pop delay-1" style="text-align:center;padding:8px;">
-            <div class="headline lg" style="color:#fff;">NOBODY</div>
-            <div class="headline lg anim-pop delay-2" style="color:#ffd1d6;">CARED.</div>
-          </div>
-        `,
-        bottomHtml: `<div class="headline sm anim-pop delay-2" style="color:#fff;">A QUIET START IN ATLANTA</div>`
-      },
-      {
-        duration: 3000,
-        badge: "ASA CANDLER",
-        theme: "theme-red-split",
-        sideTitle: "BUSINESSMAN\nASA CANDLER",
-        sideSub: "SOMETHING CRAZY",
-        topHtml: `<div class="headline md anim-slide-left" style="color:#111;">BUSINESSMAN</div>`,
-        visualHtml: `
-          <div class="anim-pop delay-1" style="text-align:center;">
-            <div class="headline lg" style="color:#fff;">ASA CANDLER</div>
-            <div class="headline sm anim-pop delay-2" style="color:#fff;margin-top:6px;">DID SOMETHING CRAZY</div>
-          </div>
-        `,
-        bottomHtml: `<div class="headline md anim-pop delay-2" style="color:#fff;">FREE SAMPLES</div>`
-      },
-      {
-        duration: 3000,
-        badge: "TURNING POINT",
-        theme: "theme-red-full",
-        sideTitle: "GAVE SAMPLES\nFOR FREE",
-        sideSub: "DEMAND EXPLODED",
-        topHtml: `<div class="headline sm anim-pop" style="color:#fff;">GAVE COCA-COLA SAMPLES FOR FREE</div>`,
-        visualHtml: `
-          <div class="anim-pop delay-1" style="text-align:center;">
-            <div class="headline lg" style="color:#fff;">DEMAND</div>
-            <div class="headline lg anim-pop delay-2" style="color:#ffe082;">EXPLODED!</div>
-          </div>
-        `,
-        bottomHtml: `<div class="headline sm anim-pop delay-2" style="color:#fff;">PEOPLE GOT HOOKED</div>`
-      },
-      {
-        duration: 3000,
-        badge: "10 YEARS LATER",
-        theme: "theme-silver",
-        sideTitle: "IN 10 YEARS",
-        sideSub: "IT WAS...",
-        topHtml: `<div class="headline lg anim-pop" style="color:#111;text-shadow:none;">IN 10 YEARS</div>`,
-        visualHtml: `
-          <div class="anim-pop delay-1" style="text-align:center;color:#111;">
-            <div class="headline md" style="color:#dc142c;text-shadow:none;">IT WAS</div>
-            <div class="headline sm anim-pop delay-2" style="color:#222;text-shadow:none;margin-top:6px;">AN ICONIC GLOBAL BRAND</div>
-          </div>
-        `,
-        bottomHtml: `<div class="headline sm anim-pop delay-2" style="color:#fff;">FROM 25 BOTTLES TO MILLIONS</div>`
-      }
-    ];
-
-    const scenesContainer = document.getElementById("scenesContainer");
-    const sideTitle = document.getElementById("sideTitle");
-    const sideSub = document.getElementById("sideSub");
-    const badgeText = document.getElementById("badgeText");
+    const scene1Screen = document.getElementById("scene1Screen");
+    const scene2Screen = document.getElementById("scene2Screen");
+    const s2CarouselStage = document.getElementById("s2CarouselStage");
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const restartBtn = document.getElementById("restartBtn");
 
-    SCENES.forEach((scene, idx) => {
-      const el = document.createElement("div");
-      el.className = `scene ${scene.theme}`;
-      el.dataset.index = idx;
-      el.innerHTML = `
-        <div class="text-top">${scene.topHtml}</div>
-        <div class="visual-box" style="${scene.isCarousel ? 'padding: 4px 0;' : ''}">${scene.visualHtml}</div>
-        <div class="text-bottom">${scene.bottomHtml}</div>
-      `;
-      scenesContainer.appendChild(el);
-    });
+    // Build Scene 2 Carousel Cards
+    s2CarouselStage.innerHTML = S2_SLIDES.map((item, i) => `
+      <div class="s2-card" data-idx="${i}" style="background-image: ${item.image};">
+        <div class="s2-card-info">
+          <div class="s2-card-title">${item.title}</div>
+          <div class="s2-card-sub">${item.sub}</div>
+          <div class="s2-card-btn">
+            <span>Explore Now</span>
+            <span>&#8250;</span>
+          </div>
+        </div>
+      </div>
+    `).join("");
 
-    const sceneEls = Array.from(document.querySelectorAll(".scene"));
-    const carouselCards = Array.from(document.querySelectorAll(".c-card"));
-    const totalDuration = SCENES.reduce((sum, s) => sum + s.duration, 0);
+    const s2Cards = Array.from(document.querySelectorAll("#s2CarouselStage .s2-card"));
 
-    let currentScene = 0;
+    // Scene timings (ms): Scene 1 = 3.5s, Scene 2 = 6.5s -> Total = 10.0s
+    const SCENE_1_DURATION = 3500;
+    const SCENE_2_DURATION = 6500;
+    const TOTAL_DURATION = SCENE_1_DURATION + SCENE_2_DURATION;
+
+    let activeScene = 1; // 1 or 2
     let elapsedInScene = 0;
     let totalElapsed = 0;
     let isPlaying = true;
-    let lastTimestamp = null;
+    let lastTime = null;
 
-    // Carousel state
-    let carouselActiveIdx = 0;
-    let carouselTimer = 0;
-    const CAROUSEL_INTERVAL = 1300; // প্রতি ১.৩ সেকেন্ডে পরের কার্ডে যাবে
+    let s2ActiveIdx = 0;
+    let s2SlideTimer = 0;
+    const S2_SLIDE_INTERVAL = 1250;
 
-    function updateCarouselPositions(activeIndex) {
-      const len = carouselCards.length;
-      carouselCards.forEach((card, i) => {
-        let diff = (i - activeIndex + len) % len;
-        if (diff > len / 2) diff -= len;
+    function renderS2Positions(centerIdx) {
+      const total = s2Cards.length;
+      s2Cards.forEach((card, i) => {
+        let diff = (i - centerIdx + total) % total;
+        if (diff > total / 2) diff -= total;
 
         if (diff === 0) card.setAttribute("data-pos", "0");
         else if (diff === 1) card.setAttribute("data-pos", "1");
@@ -694,93 +585,84 @@
       });
     }
 
-    function applySceneState(index) {
-      sceneEls.forEach((el, i) => {
-        el.classList.remove("active");
-        if (i === index) {
-          void el.offsetWidth;
-          el.classList.add("active");
-        }
-      });
+    function switchToScene(sceneNum) {
+      activeScene = sceneNum;
+      elapsedInScene = 0;
 
-      const data = SCENES[index];
-      badgeText.textContent = data.badge;
-      sideTitle.innerHTML = data.sideTitle.replace(/\n/g, "<br>");
-      sideSub.textContent = data.sideSub;
-
-      if (data.isCarousel) {
-        carouselActiveIdx = 0;
-        carouselTimer = 0;
-        updateCarouselPositions(carouselActiveIdx);
+      if (sceneNum === 1) {
+        scene2Screen.classList.remove("is-active");
+        scene1Screen.classList.remove("is-active");
+        void scene1Screen.offsetWidth;
+        scene1Screen.classList.add("is-active");
+      } else {
+        scene1Screen.classList.remove("is-active");
+        scene2Screen.classList.remove("is-active");
+        void scene2Screen.offsetWidth;
+        scene2Screen.classList.add("is-active");
+        s2ActiveIdx = 0;
+        s2SlideTimer = 0;
+        renderS2Positions(s2ActiveIdx);
       }
     }
 
-    function updateUI() {
-      const pct = Math.min(100, (totalElapsed / totalDuration) * 100);
+    function updateProgress() {
+      const pct = Math.min(100, (totalElapsed / TOTAL_DURATION) * 100);
       progressBar.style.width = `${pct}%`;
-      const curSec = (Math.min(totalElapsed, totalDuration) / 1000).toFixed(1);
-      const totSec = (totalDuration / 1000).toFixed(1);
-      timeLabel.textContent = `${curSec}s / ${totSec}s`;
+      const cur = (Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1);
+      const tot = (TOTAL_DURATION / 1000).toFixed(1);
+      timeLabel.textContent = `${cur}s / ${tot}s`;
     }
 
-    function tick(timestamp) {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const delta = timestamp - lastTimestamp;
-      lastTimestamp = timestamp;
+    function loop(now) {
+      if (!lastTime) lastTime = now;
+      const dt = now - lastTime;
+      lastTime = now;
 
       if (isPlaying) {
-        elapsedInScene += delta;
-        totalElapsed += delta;
+        elapsedInScene += dt;
+        totalElapsed += dt;
 
-        // সিন ২ চলাকালীন ক্যারোসেল স্লাইড হবে
-        if (SCENES[currentScene].isCarousel) {
-          carouselTimer += delta;
-          if (carouselTimer >= CAROUSEL_INTERVAL) {
-            carouselTimer = 0;
-            carouselActiveIdx = (carouselActiveIdx + 1) % carouselCards.length;
-            updateCarouselPositions(carouselActiveIdx);
+        if (activeScene === 1) {
+          if (elapsedInScene >= SCENE_1_DURATION) {
+            switchToScene(2);
           }
-        }
-
-        if (elapsedInScene >= SCENES[currentScene].duration) {
-          elapsedInScene = 0;
-          currentScene++;
-
-          if (currentScene >= SCENES.length) {
-            currentScene = 0;
+        } else {
+          s2SlideTimer += dt;
+          if (s2SlideTimer >= S2_SLIDE_INTERVAL) {
+            s2SlideTimer = 0;
+            s2ActiveIdx = (s2ActiveIdx + 1) % s2Cards.length;
+            renderS2Positions(s2ActiveIdx);
+          }
+          if (elapsedInScene >= SCENE_2_DURATION) {
             totalElapsed = 0;
+            switchToScene(1);
           }
-          applySceneState(currentScene);
         }
 
-        updateUI();
+        updateProgress();
       }
 
-      requestAnimationFrame(tick);
+      requestAnimationFrame(loop);
     }
 
     togglePlayBtn.addEventListener("click", () => {
       isPlaying = !isPlaying;
       togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY";
-      lastTimestamp = performance.now();
+      lastTime = performance.now();
     });
 
     restartBtn.addEventListener("click", () => {
-      currentScene = 0;
-      elapsedInScene = 0;
       totalElapsed = 0;
       isPlaying = true;
       togglePlayBtn.textContent = "PAUSE";
-      lastTimestamp = performance.now();
-      applySceneState(0);
-      updateUI();
+      lastTime = performance.now();
+      switchToScene(1);
+      updateProgress();
     });
 
-    // Initial setup
-    updateCarouselPositions(0);
-    applySceneState(0);
-    updateUI();
-    requestAnimationFrame(tick);
+    renderS2Positions(0);
+    updateProgress();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
