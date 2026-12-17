@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>9:16 Borderless Isometric 7-Scene Combined Animation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -25,7 +25,7 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      font-family: 'Anton', 'Oswald', Impact, sans-serif;
+      font-family: 'Mina', 'Hind Siliguri', sans-serif;
       color: #ffffff;
     }
 
@@ -98,6 +98,7 @@
       width: 100%;
       height: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       transform-style: preserve-3d;
@@ -106,16 +107,177 @@
     }
 
     /* =====================================================================
-       Pill-Shaped Top Accent Bar Spanning Across Card Top Edge
+       Tiles Slide Mirror Animation Layer
+       ===================================================================== */
+    .tiles-mirror-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      z-index: 15;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mirror-tile {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(2px);
+      border: 0.5px solid rgba(255, 255, 255, 0.06);
+      transform: translate3d(0, 0, 0) scaleX(1);
+      opacity: 0;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .iso-scene.is-active .mirror-tile.tile-odd {
+      animation: tileSlideMirrorLeft 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .iso-scene.is-active .mirror-tile.tile-even {
+      animation: tileSlideMirrorRight 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes tileSlideMirrorLeft {
+      0% {
+        opacity: 0.55;
+        transform: translate3d(65%, 0, 12px) scaleX(-1);
+      }
+      55% {
+        opacity: 0.25;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(-120%, 0, 0) scaleX(1);
+      }
+    }
+
+    @keyframes tileSlideMirrorRight {
+      0% {
+        opacity: 0.55;
+        transform: translate3d(-65%, 0, 12px) scaleX(-1);
+      }
+      55% {
+        opacity: 0.25;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(120%, 0, 0) scaleX(1);
+      }
+    }
+
+    /* =====================================================================
+       Reference-Inspired Bengali Mina Title Block + Yellow Sweep
+       ===================================================================== */
+    .ref-title-box {
+      position: relative;
+      z-index: 22;
+      width: 88%;
+      padding: 10px 12px 10px;
+      border-radius: 12px;
+      background-color: rgba(248, 249, 250, 0.94);
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+      background-size: 14px 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      color: #14161a;
+      text-align: center;
+      margin-bottom: 10px;
+      transform: translateZ(26px);
+      overflow: hidden;
+    }
+
+    .ref-kicker {
+      font-family: 'Caveat', 'Mina', cursive;
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+      transform: rotate(-2.5deg);
+      display: inline-block;
+      line-height: 1;
+      margin-bottom: 3px;
+    }
+
+    .ref-top-line {
+      position: relative;
+      display: inline-block;
+      font-family: 'Mina', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #111317;
+      padding: 2px 7px;
+      z-index: 1;
+    }
+
+    /* Yellow sweep bar behind top 4 words */
+    .ref-top-line::before {
+      content: "";
+      position: absolute;
+      inset: 1px 0;
+      background: #facc15;
+      border-radius: 5px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .iso-scene.is-active .ref-top-line::before {
+      animation: yellowSweepIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes yellowSweepIn {
+      0% {
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+      50% {
+        transform: scaleX(1);
+        transform-origin: left center;
+      }
+      75% {
+        transform: scaleX(1.02) skewX(-4deg);
+      }
+      100% {
+        transform: scaleX(1) skewX(0deg);
+      }
+    }
+
+    .ref-bottom-line {
+      display: block;
+      margin-top: 3px;
+      font-family: 'Mina', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.2;
+      color: #272b33;
+      letter-spacing: 0.2px;
+    }
+
+    .scene-content-area {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+
+    /* =====================================================================
+       Pill-Shaped Top Accent Bar Matching Card Top Corner Radius
        ===================================================================== */
     .top-accent-pill {
       position: absolute;
       top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 92%;
+      left: 0;
+      width: 100%;
       height: 10px;
-      border-radius: 999px;
+      border-top-left-radius: inherit;
+      border-top-right-radius: inherit;
+      border-bottom-left-radius: 999px;
+      border-bottom-right-radius: 999px;
       background: var(--pill-color, #ffffff);
       box-shadow: 0 0 10px var(--pill-color, rgba(255, 255, 255, 0.65));
       z-index: 25;
@@ -147,6 +309,7 @@
     }
 
     #scene1 .s1-side-title {
+      font-family: 'Anton', 'Oswald', sans-serif;
       font-size: 12px;
       line-height: 1.05;
       text-transform: uppercase;
@@ -163,7 +326,7 @@
       --pill-color: #ffd166;
       position: relative;
       width: 78%;
-      height: 66%;
+      height: 76%;
       transform: translateZ(20px) scale(0.7);
       transform-origin: center center;
       background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, #dc142c 42%, #7a0512 100%);
@@ -206,6 +369,7 @@
       padding: 50px 12px 6px;
       text-align: center;
       color: #111111;
+      font-family: 'Anton', 'Oswald', sans-serif;
     }
 
     #scene1 .s1-red-tag {
@@ -226,6 +390,7 @@
       justify-content: center;
       text-align: center;
       padding: 8px 14px;
+      font-family: 'Anton', 'Oswald', sans-serif;
     }
 
     #scene1 .s1-num {
@@ -246,6 +411,7 @@
       padding: 8px 12px 18px;
       text-align: center;
       font-size: 22px;
+      font-family: 'Anton', 'Oswald', sans-serif;
       color: #ffffff;
       background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
     }
@@ -260,34 +426,8 @@
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 42px 0 34px;
+      padding: 6px 0 18px;
       transform-style: preserve-3d;
-    }
-
-    #scene2 .s2-header {
-      text-align: center;
-      padding: 0 14px;
-      transform: translateZ(18px);
-    }
-
-    #scene2 .s2-tag {
-      display: inline-block;
-      font-family: 'Oswald', sans-serif;
-      font-size: 10px;
-      letter-spacing: 1.6px;
-      text-transform: uppercase;
-      color: #f4a261;
-      background: rgba(244, 162, 97, 0.16);
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    #scene2 .s2-heading {
-      font-size: 22px;
-      letter-spacing: 0.7px;
-      line-height: 1.05;
-      color: #ffffff;
     }
 
     #scene2 .s2-carousel-stage {
@@ -303,7 +443,7 @@
     #scene2 .s2-card {
       position: absolute;
       width: 66%;
-      height: 74%;
+      height: 82%;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: -12px 18px 36px rgba(0, 0, 0, 0.65);
@@ -418,14 +558,6 @@
       pointer-events: none;
     }
 
-    #scene2 .s2-footer {
-      font-family: 'Oswald', sans-serif;
-      font-size: 11px;
-      letter-spacing: 1.8px;
-      color: rgba(255, 255, 255, 0.72);
-      transform: translateZ(14px);
-    }
-
     /* =====================================================================
        SCENE 3: Path Trail Card
        ===================================================================== */
@@ -436,27 +568,15 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       transform-style: preserve-3d;
-    }
-
-    #scene3 .s3-label {
-      font-family: 'Oswald', sans-serif;
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #ffd166;
-      background: rgba(0, 0, 0, 0.45);
-      padding: 4px 12px;
-      border-radius: 999px;
-      transform: translateZ(20px);
     }
 
     #scene3 .s3-path-card {
       --pill-color: #ffd166;
       position: relative;
       width: 78%;
-      height: 62%;
+      height: 76%;
       transform: translateZ(18px) scale(0.7);
       transform-origin: center center;
       border-radius: 16px;
@@ -556,7 +676,7 @@
       --pill-color: #38bdf8;
       position: relative;
       width: 82%;
-      height: 64%;
+      height: 78%;
       transform: translateZ(18px) scale(0.7);
       transform-origin: center center;
       border-radius: 18px;
@@ -674,7 +794,7 @@
       --pill-color: #fb7185;
       position: relative;
       width: 80%;
-      height: 62%;
+      height: 76%;
       transform: translateZ(20px) scale(0.7);
       transform-origin: center center;
       border-radius: 18px;
@@ -687,6 +807,7 @@
       justify-content: center;
       text-align: center;
       padding: 20px 18px 18px;
+      font-family: 'Anton', 'Oswald', sans-serif;
     }
 
     #scene5 .s5-tag {
@@ -720,7 +841,7 @@
       --pill-color: #facc15;
       position: relative;
       width: 86%;
-      height: 58%;
+      height: 74%;
       transform: translateZ(22px) scale(0.72);
       transform-origin: center center;
       border-radius: 18px;
@@ -1051,68 +1172,101 @@
 
       <!-- SCENE 1: From Left -->
       <section class="iso-scene is-active" id="scene1" data-dir="left">
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
         <div class="iso-camera" data-camera>
-          <div class="s1-side-card">
-            <span class="top-accent-pill"></span>
-            <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
-            <div class="s1-side-sub">FIRST YEAR</div>
+          <div class="ref-title-box">
+            <span class="ref-kicker">Migration Story</span>
+            <div class="ref-top-line">পাখি উষ্ণ আবহাওয়ার সন্ধানে</div>
+            <span class="ref-bottom-line">হাজার হাজার কিলোমিটার</span>
           </div>
+          <div class="scene-content-area">
+            <div class="s1-side-card">
+              <span class="top-accent-pill"></span>
+              <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
+              <div class="s1-side-sub">FIRST YEAR</div>
+            </div>
 
-          <div class="s1-main-card">
-            <span class="top-accent-pill"></span>
-            <div class="s1-badge">
-              <span class="s1-dot"></span>
-              <span>SCENE 01 &bull; LEFT</span>
+            <div class="s1-main-card">
+              <span class="top-accent-pill"></span>
+              <div class="s1-badge">
+                <span class="s1-dot"></span>
+                <span>SCENE 01 &bull; LEFT</span>
+              </div>
+              <div class="s1-top">
+                <div style="font-size:24px;line-height:1;">COCA-COLA</div>
+                <div class="s1-red-tag">SOLD ONLY 25</div>
+              </div>
+              <div class="s1-center">
+                <div class="s1-num">25</div>
+                <div class="s1-sub-label">BOTTLES IN ITS FIRST YEAR</div>
+              </div>
+              <div class="s1-bottom">A TOTAL FAILURE</div>
             </div>
-            <div class="s1-top">
-              <div style="font-size:24px;line-height:1;">COCA-COLA</div>
-              <div class="s1-red-tag">SOLD ONLY 25</div>
-            </div>
-            <div class="s1-center">
-              <div class="s1-num">25</div>
-              <div class="s1-sub-label">BOTTLES IN ITS FIRST YEAR</div>
-            </div>
-            <div class="s1-bottom">A TOTAL FAILURE</div>
           </div>
         </div>
       </section>
 
       <!-- SCENE 2: From Right -->
       <section class="iso-scene" id="scene2" data-dir="right">
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
         <div class="iso-camera" data-camera>
-          <div class="s2-wrap">
-            <div class="s2-header">
-              <div class="s2-tag">SCENE 02 &bull; RIGHT</div>
-              <div class="s2-heading">SLIDESHOW <span style="color:#f4a261;">MOTION</span></div>
+          <div class="ref-title-box">
+            <span class="ref-kicker">Migration Story</span>
+            <div class="ref-top-line">পাখি উষ্ণ আবহাওয়ার সন্ধানে</div>
+            <span class="ref-bottom-line">হাজার হাজার কিলোমিটার</span>
+          </div>
+          <div class="scene-content-area">
+            <div class="s2-wrap">
+              <div class="s2-carousel-stage" id="s2CarouselStage"></div>
             </div>
-            <div class="s2-carousel-stage" id="s2CarouselStage"></div>
-            <div class="s2-footer">ISOMETRIC &bull; AUTO SLIDE</div>
           </div>
         </div>
       </section>
 
       <!-- SCENE 3: From Bottom -->
       <section class="iso-scene" id="scene3" data-dir="bottom">
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
         <div class="iso-camera" data-camera>
-          <div class="s3-wrap">
-            <div class="s3-label">SCENE 03 &bull; BOTTOM &bull; PATH TRAIL</div>
-            <div class="s3-path-card" id="s3PathCard">
-              <span class="top-accent-pill"></span>
-              <div class="s3-passage">
-                At first glance, a room is just a room.<br>
-                <span class="s3-highlight-bar">Four walls. A little furniture.</span><br>
-                But what if you've only seen one version of it? A place to rest can become a place to create.
+          <div class="ref-title-box">
+            <span class="ref-kicker">Migration Story</span>
+            <div class="ref-top-line">পাখি উষ্ণ আবহাওয়ার সন্ধানে</div>
+            <span class="ref-bottom-line">হাজার হাজার কিলোমিটার</span>
+          </div>
+          <div class="scene-content-area">
+            <div class="s3-wrap">
+              <div class="s3-path-card" id="s3PathCard">
+                <span class="top-accent-pill"></span>
+                <div class="s3-passage">
+                  At first glance, a room is just a room.<br>
+                  <span class="s3-highlight-bar">Four walls. A little furniture.</span><br>
+                  But what if you've only seen one version of it? A place to rest can become a place to create.
+                </div>
+                <svg class="s3-svg" viewBox="0 0 300 420" preserveAspectRatio="none">
+                  <path id="s3GlowPath" class="s3-trail-glow" d="" />
+                  <path id="s3MainPath" class="s3-trail-line" d="" />
+                  <circle id="s3Marker" class="s3-marker" cx="0" cy="0" r="6" opacity="0" />
+                </svg>
               </div>
-              <svg class="s3-svg" viewBox="0 0 300 420" preserveAspectRatio="none">
-                <path id="s3GlowPath" class="s3-trail-glow" d="" />
-                <path id="s3MainPath" class="s3-trail-line" d="" />
-                <circle id="s3Marker" class="s3-marker" cx="0" cy="0" r="6" opacity="0" />
-              </svg>
-            </div>
-            <div class="s3-mini-tools">
-              <button id="s3ReplayBtn" type="button">PATH REPLAY</button>
-              <button id="s3UndoBtn" type="button">UNDO</button>
-              <button id="s3ClearBtn" type="button">CLEAR</button>
+              <div class="s3-mini-tools">
+                <button id="s3ReplayBtn" type="button">PATH REPLAY</button>
+                <button id="s3UndoBtn" type="button">UNDO</button>
+                <button id="s3ClearBtn" type="button">CLEAR</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1120,22 +1274,35 @@
 
       <!-- SCENE 4: From Top -->
       <section class="iso-scene" id="scene4" data-dir="top">
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
         <div class="iso-camera" data-camera>
-          <div class="s4-card">
-            <span class="top-accent-pill"></span>
-            <div class="s4-phase active" id="s4CalPhase">
-              <div class="s4-cal-header">
-                <span class="s4-month">Nov</span>
-                <span class="s4-year">2026</span>
+          <div class="ref-title-box">
+            <span class="ref-kicker">Migration Story</span>
+            <div class="ref-top-line">পাখি উষ্ণ আবহাওয়ার সন্ধানে</div>
+            <span class="ref-bottom-line">হাজার হাজার কিলোমিটার</span>
+          </div>
+          <div class="scene-content-area">
+            <div class="s4-card">
+              <span class="top-accent-pill"></span>
+              <div class="s4-phase active" id="s4CalPhase">
+                <div class="s4-cal-header">
+                  <span class="s4-month">Nov</span>
+                  <span class="s4-year">2026</span>
+                </div>
+                <div class="s4-days-row">
+                  <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+                <div class="s4-dates-grid" id="s4CalendarGrid"></div>
               </div>
-              <div class="s4-days-row">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-              </div>
-              <div class="s4-dates-grid" id="s4CalendarGrid"></div>
-            </div>
-            <div class="s4-phase" id="s4ThePhase">
-              <div class="s4-the-phase">
-                <div class="s4-the-word">THE</div>
+              <div class="s4-phase" id="s4ThePhase">
+                <div class="s4-the-phase">
+                  <div class="s4-the-word">THE</div>
+                </div>
               </div>
             </div>
           </div>
@@ -1144,69 +1311,95 @@
 
       <!-- SCENE 5: Diagonal Entry -->
       <section class="iso-scene" id="scene5" data-dir="diag">
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
         <div class="iso-camera" data-camera>
-          <div class="s5-card">
-            <span class="top-accent-pill"></span>
-            <div class="s5-tag">SCENE 05 &bull; HIGHLIGHT</div>
-            <div class="s5-title">FROM 25 TO MILLIONS</div>
-            <div class="s5-sub">ISOMETRIC 9:16 MOTION REEL</div>
+          <div class="ref-title-box">
+            <span class="ref-kicker">Migration Story</span>
+            <div class="ref-top-line">পাখি উষ্ণ আবহাওয়ার সন্ধানে</div>
+            <span class="ref-bottom-line">হাজার হাজার কিলোমিটার</span>
+          </div>
+          <div class="scene-content-area">
+            <div class="s5-card">
+              <span class="top-accent-pill"></span>
+              <div class="s5-tag">SCENE 05 &bull; HIGHLIGHT</div>
+              <div class="s5-title">FROM 25 TO MILLIONS</div>
+              <div class="s5-sub">ISOMETRIC 9:16 MOTION REEL</div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- SCENE 6: Design Process Timeline -->
       <section class="iso-scene" id="scene6" data-dir="right">
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
         <div class="iso-camera" data-camera>
-          <div class="s6-card">
-            <span class="top-accent-pill"></span>
-            <div class="s6-badge">SCENE 06 &bull; WORKFLOW</div>
+          <div class="ref-title-box">
+            <span class="ref-kicker">Migration Story</span>
+            <div class="ref-top-line">পাখি উষ্ণ আবহাওয়ার সন্ধানে</div>
+            <span class="ref-bottom-line">হাজার হাজার কিলোমিটার</span>
+          </div>
+          <div class="scene-content-area">
+            <div class="s6-card">
+              <span class="top-accent-pill"></span>
+              <div class="s6-badge">SCENE 06 &bull; WORKFLOW</div>
 
-            <div class="s6-timeline">
-              <div class="s6-track">
-                <div class="s6-track-fill" id="s6TrackFill"></div>
+              <div class="s6-timeline">
+                <div class="s6-track">
+                  <div class="s6-track-fill" id="s6TrackFill"></div>
+                </div>
+                <span class="s6-node active" data-s6node="0"></span>
+                <span class="s6-node" data-s6node="1"></span>
+                <span class="s6-node" data-s6node="2"></span>
+                <span class="s6-node" data-s6node="3"></span>
               </div>
-              <span class="s6-node active" data-s6node="0"></span>
-              <span class="s6-node" data-s6node="1"></span>
-              <span class="s6-node" data-s6node="2"></span>
-              <span class="s6-node" data-s6node="3"></span>
-            </div>
 
-            <div class="s6-stage">
-              <div class="s6-step-item active" data-s6step="0">
-                <div class="s6-white-box">DESIGN<br>BRIEF</div>
-              </div>
+              <div class="s6-stage">
+                <div class="s6-step-item active" data-s6step="0">
+                  <div class="s6-white-box">DESIGN<br>BRIEF</div>
+                </div>
 
-              <div class="s6-step-item" data-s6step="1">
-                <div class="s6-stacked-wrap">
-                  <div class="s6-white-box" style="width:82px;height:102px;font-size:10px;transform:rotate(-8deg);">
-                    INSPIRATION
-                  </div>
-                  <div class="s6-sketch-box">
-                    <div>CUP</div>
-                    <div>TYPE</div>
-                    <div>GRID</div>
-                    <div>SKETCH</div>
+                <div class="s6-step-item" data-s6step="1">
+                  <div class="s6-stacked-wrap">
+                    <div class="s6-white-box" style="width:82px;height:102px;font-size:10px;transform:rotate(-8deg);">
+                      INSPIRATION
+                    </div>
+                    <div class="s6-sketch-box">
+                      <div>CUP</div>
+                      <div>TYPE</div>
+                      <div>GRID</div>
+                      <div>SKETCH</div>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="s6-step-item" data-s6step="2">
-                <div class="s6-mood-card">
-                  <div class="s6-mood-top">
-                    <span>CRUSHED</span>
-                    <span style="font-family:Georgia,serif;font-style:italic;color:#6f4518;">coffee</span>
-                  </div>
-                  <div class="s6-swatches">
-                    <span class="s6-swatch" style="background:#1c1917;"></span>
-                    <span class="s6-swatch" style="background:#a47148;"></span>
-                    <span class="s6-swatch" style="background:#d4a373;"></span>
-                    <span style="font-size:10px;font-weight:700;margin-left:auto;">BRAND BOARD</span>
+                <div class="s6-step-item" data-s6step="2">
+                  <div class="s6-mood-card">
+                    <div class="s6-mood-top">
+                      <span>CRUSHED</span>
+                      <span style="font-family:Georgia,serif;font-style:italic;color:#6f4518;">coffee</span>
+                    </div>
+                    <div class="s6-swatches">
+                      <span class="s6-swatch" style="background:#1c1917;"></span>
+                      <span class="s6-swatch" style="background:#a47148;"></span>
+                      <span class="s6-swatch" style="background:#d4a373;"></span>
+                      <span style="font-size:10px;font-weight:700;margin-left:auto;">BRAND BOARD</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="s6-step-item" data-s6step="3">
-                <div class="s6-ai-icon">Ai</div>
+                <div class="s6-step-item" data-s6step="3">
+                  <div class="s6-ai-icon">Ai</div>
+                </div>
               </div>
             </div>
           </div>
@@ -1215,9 +1408,22 @@
 
       <!-- SCENE 7: Two-Phase Smart Stack Side Cards -->
       <section class="iso-scene" id="scene7" data-dir="bottom">
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
         <div class="iso-camera" data-camera>
-          <div class="s7-wrap">
-            <div class="s7-card-group" id="s7CardGroup"></div>
+          <div class="ref-title-box">
+            <span class="ref-kicker">Migration Story</span>
+            <div class="ref-top-line">পাখি উষ্ণ আবহাওয়ার সন্ধানে</div>
+            <span class="ref-bottom-line">হাজার হাজার কিলোমিটার</span>
+          </div>
+          <div class="scene-content-area">
+            <div class="s7-wrap">
+              <div class="s7-card-group" id="s7CardGroup"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1660,7 +1866,13 @@
       s4ThePlayed = false;
       clearS7Timers();
 
-      sceneEls.forEach((sec, i) => sec.classList.toggle("is-active", i === idx));
+      sceneEls.forEach((sec, i) => {
+        sec.classList.remove("is-active");
+        if (i === idx) {
+          void sec.offsetWidth;
+          sec.classList.add("is-active");
+        }
+      });
 
       if (playSound) {
         const freqs = [
