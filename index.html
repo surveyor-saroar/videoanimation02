@@ -106,28 +106,27 @@
     }
 
     /* =====================================================================
-       10px Pill-Shaped Top Accent Bar per Scene
+       Pill-Shaped Top Accent Bar Spanning Across Card Top Edge
        ===================================================================== */
     .top-accent-pill {
       position: absolute;
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 44%;
+      width: 92%;
       height: 10px;
       border-radius: 999px;
       background: var(--pill-color, #ffffff);
-      box-shadow: 0 0 10px var(--pill-color, rgba(255, 255, 255, 0.6));
-      z-index: 20;
+      box-shadow: 0 0 10px var(--pill-color, rgba(255, 255, 255, 0.65));
+      z-index: 25;
       pointer-events: none;
     }
 
     /* =====================================================================
-       SCENE 1: Centered Card (30% Smaller)
+       SCENE 1: Centered Card (Each Card Distinct Pill Color)
        ===================================================================== */
-    #scene1 { --pill-color: #ff3b4e; }
-
     #scene1 .s1-side-card {
+      --pill-color: #ff4d6d;
       position: absolute;
       left: 7%;
       top: 52%;
@@ -144,7 +143,7 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 8px;
+      padding: 14px 8px 8px;
     }
 
     #scene1 .s1-side-title {
@@ -161,6 +160,7 @@
     }
 
     #scene1 .s1-main-card {
+      --pill-color: #ffd166;
       position: relative;
       width: 78%;
       height: 66%;
@@ -177,7 +177,7 @@
 
     #scene1 .s1-badge {
       position: absolute;
-      top: 16px;
+      top: 18px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 5;
@@ -203,7 +203,7 @@
     }
 
     #scene1 .s1-top {
-      padding: 48px 12px 6px;
+      padding: 50px 12px 6px;
       text-align: center;
       color: #111111;
     }
@@ -251,10 +251,8 @@
     }
 
     /* =====================================================================
-       SCENE 2: 3D Carousel (Parallel Aligned Cards)
+       SCENE 2: 3D Carousel (Each Card Distinct Pill Color)
        ===================================================================== */
-    #scene2 { --pill-color: #f4a261; }
-
     #scene2 .s2-wrap {
       width: 100%;
       height: 100%;
@@ -319,6 +317,12 @@
       justify-content: flex-end;
       will-change: transform, opacity, filter;
     }
+
+    #scene2 .s2-card:nth-child(1) { --pill-color: #ff9f1c; }
+    #scene2 .s2-card:nth-child(2) { --pill-color: #ff4d6d; }
+    #scene2 .s2-card:nth-child(3) { --pill-color: #38bdf8; }
+    #scene2 .s2-card:nth-child(4) { --pill-color: #4ade80; }
+    #scene2 .s2-card:nth-child(5) { --pill-color: #c084fc; }
 
     #scene2 .s2-card::before {
       content: "";
@@ -423,10 +427,8 @@
     }
 
     /* =====================================================================
-       SCENE 3: Path Trail Card (30% Smaller)
+       SCENE 3: Path Trail Card
        ===================================================================== */
-    #scene3 { --pill-color: #ffd166; }
-
     #scene3 .s3-wrap {
       width: 100%;
       height: 100%;
@@ -451,6 +453,7 @@
     }
 
     #scene3 .s3-path-card {
+      --pill-color: #ffd166;
       position: relative;
       width: 78%;
       height: 62%;
@@ -466,7 +469,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 18px 14px 14px;
+      padding: 20px 14px 14px;
       font-family: 'Inter', sans-serif;
     }
 
@@ -547,11 +550,10 @@
     }
 
     /* =====================================================================
-       SCENE 4: Nov 2026 Calendar + "THE" (30% Smaller)
+       SCENE 4: Nov 2026 Calendar + "THE"
        ===================================================================== */
-    #scene4 { --pill-color: #38bdf8; }
-
     #scene4 .s4-card {
+      --pill-color: #38bdf8;
       position: relative;
       width: 82%;
       height: 64%;
@@ -588,7 +590,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding: 16px 16px 8px;
+      padding: 18px 16px 8px;
     }
 
     .s4-month {
@@ -666,11 +668,10 @@
     }
 
     /* =====================================================================
-       SCENE 5: 5th Scene Card (30% Smaller)
+       SCENE 5: 5th Scene Card
        ===================================================================== */
-    #scene5 { --pill-color: #fb7185; }
-
     #scene5 .s5-card {
+      --pill-color: #fb7185;
       position: relative;
       width: 80%;
       height: 62%;
@@ -685,7 +686,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 18px;
+      padding: 20px 18px 18px;
     }
 
     #scene5 .s5-tag {
@@ -713,11 +714,10 @@
     }
 
     /* =====================================================================
-       SCENE 6: Design Process Timeline (3d Animation 333.mp4)
+       SCENE 6: Design Process Timeline
        ===================================================================== */
-    #scene6 { --pill-color: #ffffff; }
-
     #scene6 .s6-card {
+      --pill-color: #facc15;
       position: relative;
       width: 86%;
       height: 58%;
@@ -740,7 +740,7 @@
 
     #scene6 .s6-badge {
       position: absolute;
-      top: 16px;
+      top: 18px;
       left: 12px;
       font-family: 'Oswald', sans-serif;
       font-size: 10px;
@@ -760,7 +760,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 18px;
-      margin-top: 10px;
+      margin-top: 12px;
       padding: 0 12px;
     }
 
@@ -916,10 +916,8 @@
     }
 
     /* =====================================================================
-       SCENE 7: Two-Phase Smart Stack Side Cards
+       SCENE 7: Two-Phase Smart Stack Side Cards (Each Card Separate Color)
        ===================================================================== */
-    #scene7 { --pill-color: #4ade80; }
-
     #scene7 .s7-wrap {
       position: relative;
       width: 100%;
@@ -1339,11 +1337,11 @@
     ];
 
     const S7_CARDS_DATA = [
-      { title: "Picture 01", sub: "Featured View", img: "picture01.jpg" },
-      { title: "Picture 02", sub: "Highlight Shot", img: "picture02.jpg" },
-      { title: "Picture 03", sub: "Detailed Frame", img: "picture03.png" },
-      { title: "Picture 05", sub: "Special Angle", img: "picture05.jpg" },
-      { title: "Picture 07", sub: "Final Showcase", img: "picture07.jpg" }
+      { title: "Picture 01", sub: "Featured View", img: "picture01.jpg", pillColor: "#ff4d6d" },
+      { title: "Picture 02", sub: "Highlight Shot", img: "picture02.jpg", pillColor: "#ffbe0b" },
+      { title: "Picture 03", sub: "Detailed Frame", img: "picture03.png", pillColor: "#38bdf8" },
+      { title: "Picture 05", sub: "Special Angle", img: "picture05.jpg", pillColor: "#4ade80" },
+      { title: "Picture 07", sub: "Final Showcase", img: "picture07.jpg", pillColor: "#c084fc" }
     ];
 
     const sceneEls = [
@@ -1502,6 +1500,7 @@
       return S7_CARDS_DATA.map((data, index) => {
         const card = document.createElement("div");
         card.className = "s7-card";
+        card.style.setProperty("--pill-color", data.pillColor);
         card.style.zIndex = index + 1;
         card.style.opacity = "0";
         card.style.transform = getS7InitialTransform(fromSide);
