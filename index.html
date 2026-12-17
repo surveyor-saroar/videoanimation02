@@ -465,7 +465,7 @@
     }
 
     /* =====================================================================
-       SCENE 2: Well-Proportioned 3D Carousel Cards Close to Title
+       SCENE 2: 3D Carousel Cards (+10% Taller) Close to Title
        ===================================================================== */
     #scene2 .s2-wrap {
       width: 100%;
@@ -481,7 +481,7 @@
     #scene2 .s2-carousel-stage {
       position: relative;
       width: 100%;
-      height: 82%;
+      height: 90%;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -491,7 +491,7 @@
     #scene2 .s2-card {
       position: absolute;
       width: 66%;
-      height: 82%;
+      height: 92%;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: -12px 18px 36px rgba(0, 0, 0, 0.65);
@@ -621,7 +621,6 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      gap: 8px;
       transform-style: preserve-3d;
     }
 
@@ -697,29 +696,6 @@
       stroke: #ff2a3c;
       stroke-width: 3;
       filter: drop-shadow(0 0 8px #ff2a3c);
-    }
-
-    .s3-mini-tools {
-      display: flex;
-      gap: 6px;
-      z-index: 10;
-      font-family: 'Oswald', sans-serif;
-      transform: translateZ(22px);
-    }
-
-    .s3-mini-tools button {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: none;
-      border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 10px;
-      letter-spacing: 0.6px;
-      cursor: pointer;
-    }
-
-    .s3-mini-tools button:hover {
-      background: #dc142c;
     }
 
     /* =====================================================================
@@ -1316,11 +1292,6 @@
                 <circle id="s3Marker" class="s3-marker" cx="0" cy="0" r="6" opacity="0" />
               </svg>
             </div>
-            <div class="s3-mini-tools">
-              <button id="s3ReplayBtn" type="button">PATH REPLAY</button>
-              <button id="s3UndoBtn" type="button">UNDO</button>
-              <button id="s3ClearBtn" type="button">CLEAR</button>
-            </div>
           </div>
         </div>
       </section>
@@ -1647,9 +1618,6 @@
     const s3GlowPath = document.getElementById("s3GlowPath");
     const s3MainPath = document.getElementById("s3MainPath");
     const s3Marker = document.getElementById("s3Marker");
-    const s3ReplayBtn = document.getElementById("s3ReplayBtn");
-    const s3UndoBtn = document.getElementById("s3UndoBtn");
-    const s3ClearBtn = document.getElementById("s3ClearBtn");
 
     const s4CalPhase = document.getElementById("s4CalPhase");
     const s4ThePhase = document.getElementById("s4ThePhase");
@@ -1752,10 +1720,6 @@
       s3Points.push({ x, y });
       triggerS3Trail();
     });
-
-    s3ReplayBtn.addEventListener("click", triggerS3Trail);
-    s3UndoBtn.addEventListener("click", () => { s3Points.pop(); triggerS3Trail(); });
-    s3ClearBtn.addEventListener("click", () => { s3Points = []; triggerS3Trail(); });
 
     // Scene 7 Two-Phase Controller (Text-Free Cards)
     let s7Timers = [];
