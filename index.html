@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9:16 Borderless Isometric 6-Scene Animation</title>
+  <title>9:16 Borderless Isometric 7-Scene Combined Animation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -69,7 +69,6 @@
                   visibility 0.45s ease;
     }
 
-    /* Directional Transitions per Scene */
     .iso-scene[data-dir="left"] {
       transform: translate3d(-110%, 0, 0);
     }
@@ -687,7 +686,7 @@
     }
 
     /* =====================================================================
-       SCENE 6 (Final): Design Process Timeline (based on video_1.mp4)
+       SCENE 6: Design Process Timeline (3d Animation 333.mp4)
        ===================================================================== */
     #scene6 .s6-card {
       position: relative;
@@ -724,7 +723,6 @@
       border-radius: 999px;
     }
 
-    /* Horizontal white timeline line with animated fill + nodes */
     #scene6 .s6-timeline {
       position: relative;
       width: 100%;
@@ -767,7 +765,6 @@
       box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
     }
 
-    /* Stage area for the 4 timeline cards */
     #scene6 .s6-stage {
       position: relative;
       width: 100%;
@@ -888,6 +885,80 @@
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
     }
 
+    /* =====================================================================
+       SCENE 7: Two-Phase Smart Stack Side Cards
+       ===================================================================== */
+    #scene7 .s7-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+
+    #scene7 .s7-card-group {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    #scene7 .s7-card {
+      position: absolute;
+      width: 58%;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      background: #161b26;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      opacity: 0;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.7s ease,
+                  filter 0.8s ease;
+      will-change: transform, opacity;
+      font-family: 'Inter', sans-serif;
+    }
+
+    #scene7 .s7-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    #scene7 .s7-card-info {
+      position: relative;
+      z-index: 2;
+      padding: 14px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 15%, transparent 100%);
+      color: #fff;
+    }
+
+    #scene7 .s7-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    #scene7 .s7-card-sub {
+      font-size: 10px;
+      color: #ffd24c;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
     /* Floating Landscape Control Bar */
     .controls {
       position: fixed;
@@ -946,7 +1017,6 @@
 <body>
 
   <div class="landscape-stage">
-    <!-- Strictly 9:16 Borderless Animation Canvas -->
     <div class="canvas-9x16">
 
       <!-- SCENE 1: From Left -->
@@ -1049,7 +1119,7 @@
         </div>
       </section>
 
-      <!-- SCENE 6 (Final): Design Process Timeline (video_1.mp4) -->
+      <!-- SCENE 6: Design Process Timeline -->
       <section class="iso-scene" id="scene6" data-dir="right">
         <div class="iso-camera" data-camera>
           <div class="s6-card">
@@ -1066,12 +1136,10 @@
             </div>
 
             <div class="s6-stage">
-              <!-- Step 1: DESIGN BRIEF -->
               <div class="s6-step-item active" data-s6step="0">
                 <div class="s6-white-box">DESIGN<br>BRIEF</div>
               </div>
 
-              <!-- Step 2: INSPIRATION + SKETCH -->
               <div class="s6-step-item" data-s6step="1">
                 <div class="s6-stacked-wrap">
                   <div class="s6-white-box" style="width:82px;height:102px;font-size:10px;transform:rotate(-8deg);">
@@ -1086,7 +1154,6 @@
                 </div>
               </div>
 
-              <!-- Step 3: MOODBOARD -->
               <div class="s6-step-item" data-s6step="2">
                 <div class="s6-mood-card">
                   <div class="s6-mood-top">
@@ -1102,11 +1169,19 @@
                 </div>
               </div>
 
-              <!-- Step 4: Adobe Illustrator Ai Icon -->
               <div class="s6-step-item" data-s6step="3">
                 <div class="s6-ai-icon">Ai</div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 7 (New): Two-Phase Smart Stack Side Cards -->
+      <section class="iso-scene" id="scene7" data-dir="bottom">
+        <div class="iso-camera" data-camera>
+          <div class="s7-wrap">
+            <div class="s7-card-group" id="s7CardGroup"></div>
           </div>
         </div>
       </section>
@@ -1120,7 +1195,7 @@
       <div class="progress-wrap">
         <div class="progress-bar" id="progressBar"></div>
       </div>
-      <div class="time-label" id="timeLabel">0.0s / 28.4s</div>
+      <div class="time-label" id="timeLabel">0.0s / 43.4s</div>
     </div>
   </div>
 
@@ -1184,6 +1259,27 @@
         osc.stop(now + duration + 0.01);
       }
 
+      function playSwoosh(freq = 260) {
+        const audioCtx = ensureCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.32);
+
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.34);
+      }
+
       function setEnabled(val) {
         enabled = val;
         if (enabled) ensureCtx();
@@ -1193,7 +1289,7 @@
         return enabled;
       }
 
-      return { playWhoosh, playTick, setEnabled, isEnabled };
+      return { playWhoosh, playTick, playSwoosh, setEnabled, isEnabled };
     })();
 
     const S2_SLIDES = [
@@ -1204,13 +1300,22 @@
       { title: "Alappuzha", sub: "Kerala", image: "linear-gradient(155deg, #88c46b 0%, #2e6b3f 55%, #112b1b 100%)" }
     ];
 
+    const S7_CARDS_DATA = [
+      { title: "Picture 01", sub: "Featured View", img: "picture01.jpg" },
+      { title: "Picture 02", sub: "Highlight Shot", img: "picture02.jpg" },
+      { title: "Picture 03", sub: "Detailed Frame", img: "picture03.png" },
+      { title: "Picture 05", sub: "Special Angle", img: "picture05.jpg" },
+      { title: "Picture 07", sub: "Final Showcase", img: "picture07.jpg" }
+    ];
+
     const sceneEls = [
       document.getElementById("scene1"),
       document.getElementById("scene2"),
       document.getElementById("scene3"),
       document.getElementById("scene4"),
       document.getElementById("scene5"),
-      document.getElementById("scene6")
+      document.getElementById("scene6"),
+      document.getElementById("scene7")
     ];
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
 
@@ -1230,6 +1335,8 @@
     const s6TrackFill = document.getElementById("s6TrackFill");
     const s6Nodes = Array.from(document.querySelectorAll("[data-s6node]"));
     const s6Steps = Array.from(document.querySelectorAll("[data-s6step]"));
+
+    const s7CardGroup = document.getElementById("s7CardGroup");
 
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
@@ -1326,8 +1433,133 @@
     s3UndoBtn.addEventListener("click", () => { s3Points.pop(); triggerS3Trail(); });
     s3ClearBtn.addEventListener("click", () => { s3Points = []; triggerS3Trail(); });
 
-    // 6 scenes total (Scene 6 matches video_1.mp4 ~7.8s)
-    const SCENE_DURATIONS = [3800, 5600, 4400, 3600, 3200, 7800]; // Total = 28.4s
+    // Scene 7 Two-Phase Controller
+    let s7Timers = [];
+    function clearS7Timers() {
+      s7Timers.forEach(t => clearTimeout(t));
+      s7Timers = [];
+    }
+
+    function getS7InitialTransform(fromSide) {
+      if (fromSide === "left") {
+        return "translate3d(-135%, 24px, 90px) rotateY(18deg) rotateZ(-6deg) scale(1.05)";
+      }
+      return "translate3d(135%, 24px, 90px) rotateY(-18deg) rotateZ(6deg) scale(1.05)";
+    }
+
+    function getS7ExitTransform(toSide) {
+      if (toSide === "right") {
+        return "translate3d(135%, 16px, 80px) rotateY(16deg) rotateZ(5deg) scale(0.95)";
+      }
+      return "translate3d(-135%, 16px, 80px) rotateY(-16deg) rotateZ(-5deg) scale(0.95)";
+    }
+
+    function buildS7Cards(fromSide) {
+      s7CardGroup.style.transition = "none";
+      s7CardGroup.style.transform = "translate3d(0px, 0px, 0px) scale(1)";
+      s7CardGroup.style.opacity = "1";
+      s7CardGroup.innerHTML = "";
+
+      return S7_CARDS_DATA.map((data, index) => {
+        const card = document.createElement("div");
+        card.className = "s7-card";
+        card.style.zIndex = index + 1;
+        card.style.opacity = "0";
+        card.style.transform = getS7InitialTransform(fromSide);
+        card.innerHTML = `
+          <img src="${data.img}" alt="${data.title}">
+          <div class="s7-card-info">
+            <div class="s7-card-title">${data.title}</div>
+            <div class="s7-card-sub">${data.sub}</div>
+          </div>
+        `;
+        s7CardGroup.appendChild(card);
+        return card;
+      });
+    }
+
+    function runS7Phase({ fromSide, toSide, onComplete }) {
+      const cardElements = buildS7Cards(fromSide);
+      void s7CardGroup.offsetWidth;
+
+      const inInterval = 780;
+      const enterDuration = 1100;
+      const zoomDelay = 700;
+      const zoomDuration = 1600;
+      const exitDuration = 1050;
+      const activeX = fromSide === "left" ? -20 : 20;
+
+      cardElements.forEach((card, i) => {
+        const t = setTimeout(() => {
+          if (!isPlaying) return;
+          card.style.transition = `transform ${enterDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, filter 0.75s ease`;
+          card.style.opacity = "1";
+          card.style.filter = "brightness(1)";
+          card.style.transform = `translate3d(${activeX}px, 0px, 0px) rotateY(0deg) rotateZ(0deg) scale(1)`;
+          SoundFX.playSwoosh(240 + i * 20);
+
+          for (let j = 0; j < i; j++) {
+            const depth = i - j;
+            const dirSign = fromSide === "left" ? 1 : -1;
+            const offsetX = activeX + (dirSign * depth * 18);
+            const offsetY = -depth * 10;
+            const scale = Math.max(0.74, 1 - depth * 0.05);
+            const brightness = Math.max(0.35, 1 - depth * 0.15);
+            const rotateZ = -dirSign * depth * 2;
+            const rotateY = -dirSign * depth * 3;
+
+            cardElements[j].style.transform =
+              `translate3d(${offsetX}px, ${offsetY}px, ${-depth * 32}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
+            cardElements[j].style.filter = `brightness(${brightness})`;
+          }
+
+          if (i === cardElements.length - 1) {
+            const zoomTimer = setTimeout(() => {
+              card.style.transition = `transform ${zoomDuration}ms cubic-bezier(0.25, 1, 0.5, 1), opacity 0.65s ease, filter 0.75s ease`;
+              card.style.transform = "translate3d(0px, 0px, 36px) scale(1.08)";
+            }, zoomDelay);
+            s7Timers.push(zoomTimer);
+          }
+        }, i * inInterval + 220);
+
+        s7Timers.push(t);
+      });
+
+      const exitStartTime = (cardElements.length - 1) * inInterval + 220 + zoomDelay + zoomDuration;
+      const exitTimer = setTimeout(() => {
+        s7CardGroup.style.transition = `transform ${exitDuration}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 0.85s ease`;
+        s7CardGroup.style.transform = getS7ExitTransform(toSide);
+        s7CardGroup.style.opacity = "0";
+        SoundFX.playSwoosh(175);
+      }, exitStartTime);
+
+      const finishTimer = setTimeout(() => {
+        if (onComplete) onComplete();
+      }, exitStartTime + exitDuration);
+
+      s7Timers.push(exitTimer, finishTimer);
+    }
+
+    function startScene7Sequence() {
+      clearS7Timers();
+      runS7Phase({
+        fromSide: "right",
+        toSide: "left",
+        onComplete: () => {
+          const pauseTimer = setTimeout(() => {
+            runS7Phase({
+              fromSide: "left",
+              toSide: "right",
+              onComplete: null
+            });
+          }, 900);
+          s7Timers.push(pauseTimer);
+        }
+      });
+    }
+
+    // 7 scenes total (ms)
+    const SCENE_DURATIONS = [3800, 5600, 4400, 3600, 3200, 7800, 15600]; // Total = 43.4s
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
     let currentScene = 0;
@@ -1387,6 +1619,7 @@
       currentScene = idx;
       elapsedInScene = 0;
       s4ThePlayed = false;
+      clearS7Timers();
 
       sceneEls.forEach((sec, i) => sec.classList.toggle("is-active", i === idx));
 
@@ -1397,7 +1630,8 @@
           [160, 350],
           [320, 520],
           [210, 460],
-          [260, 540]
+          [260, 540],
+          [220, 490]
         ];
         const [f1, f2] = freqs[idx] || [200, 420];
         SoundFX.playWhoosh(f1, f2, 0.24);
@@ -1415,6 +1649,8 @@
       } else if (idx === 5) {
         s6StepIdx = -1;
         updateS6Timeline(0, false);
+      } else if (idx === 6) {
+        startScene7Sequence();
       }
       applyIsometricCamera(idx, 0);
     }
