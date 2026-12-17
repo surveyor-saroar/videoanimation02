@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Story Motion Graphic — Video Style</title>
+  <title>Story Motion Graphic — 3D Carousel Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       /* Gray-tone Background */
@@ -45,7 +45,7 @@
       width: min(410px, 92vw);
       aspect-ratio: 9 / 16;
       display: flex;
-      align-items: flex-end; /* নিচের দিকে অ্যালাইন করা হলো যাতে উপর থেকে ২৫% ছোট হয় */
+      align-items: flex-end; /* উপরের দিক থেকে ২৫% ছোট রাখা হয়েছে */
       justify-content: center;
       padding-bottom: 6%;
     }
@@ -67,7 +67,7 @@
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
 
-    /* Main Foreground Vertical Card (উপরের দিক থেকে ২৫% ছোট: 88% এর ৭৫% = 66%) */
+    /* Main Foreground Vertical Card (height: 66%) */
     .main-card {
       position: relative;
       width: 78%;
@@ -87,7 +87,7 @@
       top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 5;
+      z-index: 10;
       background: var(--ink);
       color: var(--white);
       font-family: 'Oswald', sans-serif;
@@ -142,6 +142,10 @@
       background: linear-gradient(160deg, var(--red-main) 0%, var(--red-dark) 100%);
     }
 
+    .theme-carousel-dark {
+      background: radial-gradient(circle at 50% 45%, #3a4f41 0%, #1c2620 65%, #111613 100%);
+    }
+
     .theme-silver {
       background: linear-gradient(180deg, #f3f4f6 0%, #cfd3da 55%, #8f95a0 100%);
     }
@@ -180,7 +184,6 @@
 
     .delay-1 { animation-delay: 0.12s !important; }
     .delay-2 { animation-delay: 0.24s !important; }
-    .delay-3 { animation-delay: 0.38s !important; }
 
     @keyframes popIn {
       to {
@@ -209,60 +212,6 @@
       padding: 8px 14px;
     }
 
-    .visual-box img {
-      max-width: 82%;
-      max-height: 78%;
-      object-fit: contain;
-      border-radius: 10px;
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
-      transform: scale(1.08);
-      transition: transform 2.4s ease-out;
-    }
-
-    .scene.active .visual-box img {
-      transform: scale(1);
-    }
-
-    /* Year / Calendar Grid Visual */
-    .year-card {
-      background: var(--white);
-      color: var(--ink);
-      border-radius: 12px;
-      width: 82%;
-      overflow: hidden;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
-    }
-
-    .year-header {
-      background: var(--red-main);
-      color: var(--white);
-      text-align: center;
-      padding: 5px 10px;
-      font-size: 20px;
-      letter-spacing: 2px;
-    }
-
-    .dots-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      padding: 12px;
-      justify-items: center;
-      background: #fafafa;
-    }
-
-    .grid-dot {
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: #2b2d31;
-    }
-
-    .grid-dot.highlight {
-      background: var(--red-main);
-      box-shadow: 0 0 0 4px rgba(220, 20, 44, 0.22);
-    }
-
     /* Text Overlay Blocks */
     .text-top {
       padding: 44px 14px 6px;
@@ -284,6 +233,141 @@
       padding: 2px 9px;
       border-radius: 4px;
       margin-bottom: 4px;
+    }
+
+    /* =========================================================
+       SCENE 2: 3D STACKED IMAGE CAROUSEL (ভিডিওর স্টাইল অনুযায়ী)
+       ========================================================= */
+    .carousel-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 900px;
+      overflow: hidden;
+    }
+
+    .c-card {
+      position: absolute;
+      width: 62%;
+      height: 82%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.65s ease,
+                  filter 0.65s ease,
+                  z-index 0s;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      will-change: transform, opacity, filter;
+    }
+
+    .c-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.06) 38%, rgba(0,0,0,0.78) 100%);
+      z-index: 1;
+    }
+
+    .c-info {
+      position: relative;
+      z-index: 2;
+      padding: 12px 11px 13px;
+      text-align: left;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .c-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .c-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .c-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* Carousel Positions */
+    .c-card[data-pos="0"] {
+      transform: translateX(0) scale(1) translateZ(40px);
+      opacity: 1;
+      filter: blur(0px) brightness(1);
+      z-index: 5;
+    }
+    .c-card[data-pos="0"] .c-info {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .c-card[data-pos="1"] {
+      transform: translateX(48%) scale(0.84) rotateY(-12deg);
+      opacity: 0.9;
+      filter: blur(1.5px) brightness(0.82);
+      z-index: 4;
+    }
+
+    .c-card[data-pos="2"] {
+      transform: translateX(80%) scale(0.68) rotateY(-18deg);
+      opacity: 0.65;
+      filter: blur(3px) brightness(0.62);
+      z-index: 3;
+    }
+
+    .c-card[data-pos="-1"] {
+      transform: translateX(-48%) scale(0.84) rotateY(12deg);
+      opacity: 0.9;
+      filter: blur(1.5px) brightness(0.82);
+      z-index: 4;
+    }
+
+    .c-card[data-pos="-2"] {
+      transform: translateX(-80%) scale(0.68) rotateY(18deg);
+      opacity: 0.65;
+      filter: blur(3px) brightness(0.62);
+      z-index: 3;
+    }
+
+    .c-card[data-pos="hidden"] {
+      transform: translateX(0) scale(0.55);
+      opacity: 0;
+      filter: blur(4px);
+      z-index: 1;
+      pointer-events: none;
     }
 
     /* Mini Side Card Content */
@@ -419,10 +503,57 @@
     <div class="progress-wrap">
       <div class="progress-bar" id="progressBar"></div>
     </div>
-    <div class="time-label" id="timeLabel">0.0s / 18.0s</div>
+    <div class="time-label" id="timeLabel">0.0s / 21.5s</div>
   </div>
 
   <script>
+    // সিন ২-এর ৩ডি ক্যারোসেলের কার্ড ডেটা (নিজের ছবির লিংক image প্রপার্টিতে বসাতে পারবেন)
+    const CAROUSEL_ITEMS = [
+      {
+        title: "Ram Mandir",
+        sub: "Ayodhya, Uttar Pradesh",
+        image: "linear-gradient(155deg, #f3a655 0%, #c45b2c 50%, #4e1f14 100%)"
+        // ছবির লিংক বসাতে হলে এভাবে দিন: "url('your-image-1.jpg')"
+      },
+      {
+        title: "Ganga Aarti",
+        sub: "Varanasi, Uttar Pradesh",
+        image: "linear-gradient(155deg, #ff7e5f 0%, #b73b50 52%, #2c1630 100%)"
+      },
+      {
+        title: "Taj Mahal",
+        sub: "Agra, Uttar Pradesh",
+        image: "linear-gradient(155deg, #e0a7b8 0%, #7d5b73 50%, #2d2638 100%)"
+      },
+      {
+        title: "Kedarnath",
+        sub: "Uttarakhand",
+        image: "linear-gradient(155deg, #6488a3 0%, #2b4353 55%, #121c24 100%)"
+      },
+      {
+        title: "Alappuzha",
+        sub: "Kerala",
+        image: "linear-gradient(155deg, #88c46b 0%, #2e6b3f 55%, #112b1b 100%)"
+      }
+    ];
+
+    function buildCarouselMarkup() {
+      const cardsHtml = CAROUSEL_ITEMS.map((item, i) => `
+        <div class="c-card" data-cindex="${i}" style="background-image: ${item.image};">
+          <div class="c-info">
+            <div class="c-title">${item.title}</div>
+            <div class="c-sub">${item.sub}</div>
+            <div class="c-btn">
+              <span>Explore Now</span>
+              <span>&#8250;</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      return `<div class="carousel-stage" id="carouselStage">${cardsHtml}</div>`;
+    }
+
     const SCENES = [
       {
         duration: 3000,
@@ -440,23 +571,15 @@
         bottomHtml: `<div class="headline md anim-pop delay-2" style="color:#fff;">A TOTAL FAILURE</div>`
       },
       {
-        duration: 3000,
-        badge: "YEAR 1886",
-        theme: "theme-red-split",
-        sideTitle: "IN THE YEAR\nOF 1886",
-        sideSub: "DR. JOHN PEMBERTON",
-        topHtml: `<div class="headline md anim-slide-left" style="color:#111;">IN THE YEAR OF</div>`,
-        visualHtml: `
-          <div class="year-card anim-pop delay-1">
-            <div class="year-header">1886</div>
-            <div class="dots-grid">
-              <span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span>
-              <span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot highlight"></span><span class="grid-dot"></span><span class="grid-dot"></span>
-              <span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span>
-            </div>
-          </div>
-        `,
-        bottomHtml: `<div class="headline md anim-pop delay-2" style="color:#fff;">DR. JOHN PEMBERTON</div>`
+        duration: 6500, // ৩ডি ইমেজ ক্যারোসেল দেখানোর জন্য ৬.৫ সেকেন্ড
+        badge: "GALLERY SLIDER",
+        theme: "theme-carousel-dark",
+        isCarousel: true,
+        sideTitle: "IMAGE\nCAROUSEL",
+        sideSub: "3D STACKED SLIDER",
+        topHtml: `<div class="headline sm anim-slide-left" style="color:#fff;padding-bottom:0;">FEATURED <span style="color:#ffcf70;">HIGHLIGHTS</span></div>`,
+        visualHtml: buildCarouselMarkup(),
+        bottomHtml: `<div class="headline sm anim-pop delay-1" style="color:#e5e7eb;font-size:12px;letter-spacing:1px;">SWIPE &bull; EXPLORE &bull; DISCOVER</div>`
       },
       {
         duration: 3000,
@@ -535,13 +658,14 @@
       el.dataset.index = idx;
       el.innerHTML = `
         <div class="text-top">${scene.topHtml}</div>
-        <div class="visual-box">${scene.visualHtml}</div>
+        <div class="visual-box" style="${scene.isCarousel ? 'padding: 4px 0;' : ''}">${scene.visualHtml}</div>
         <div class="text-bottom">${scene.bottomHtml}</div>
       `;
       scenesContainer.appendChild(el);
     });
 
     const sceneEls = Array.from(document.querySelectorAll(".scene"));
+    const carouselCards = Array.from(document.querySelectorAll(".c-card"));
     const totalDuration = SCENES.reduce((sum, s) => sum + s.duration, 0);
 
     let currentScene = 0;
@@ -549,6 +673,26 @@
     let totalElapsed = 0;
     let isPlaying = true;
     let lastTimestamp = null;
+
+    // Carousel state
+    let carouselActiveIdx = 0;
+    let carouselTimer = 0;
+    const CAROUSEL_INTERVAL = 1300; // প্রতি ১.৩ সেকেন্ডে পরের কার্ডে যাবে
+
+    function updateCarouselPositions(activeIndex) {
+      const len = carouselCards.length;
+      carouselCards.forEach((card, i) => {
+        let diff = (i - activeIndex + len) % len;
+        if (diff > len / 2) diff -= len;
+
+        if (diff === 0) card.setAttribute("data-pos", "0");
+        else if (diff === 1) card.setAttribute("data-pos", "1");
+        else if (diff === 2) card.setAttribute("data-pos", "2");
+        else if (diff === -1) card.setAttribute("data-pos", "-1");
+        else if (diff === -2) card.setAttribute("data-pos", "-2");
+        else card.setAttribute("data-pos", "hidden");
+      });
+    }
 
     function applySceneState(index) {
       sceneEls.forEach((el, i) => {
@@ -563,6 +707,12 @@
       badgeText.textContent = data.badge;
       sideTitle.innerHTML = data.sideTitle.replace(/\n/g, "<br>");
       sideSub.textContent = data.sideSub;
+
+      if (data.isCarousel) {
+        carouselActiveIdx = 0;
+        carouselTimer = 0;
+        updateCarouselPositions(carouselActiveIdx);
+      }
     }
 
     function updateUI() {
@@ -581,6 +731,16 @@
       if (isPlaying) {
         elapsedInScene += delta;
         totalElapsed += delta;
+
+        // সিন ২ চলাকালীন ক্যারোসেল স্লাইড হবে
+        if (SCENES[currentScene].isCarousel) {
+          carouselTimer += delta;
+          if (carouselTimer >= CAROUSEL_INTERVAL) {
+            carouselTimer = 0;
+            carouselActiveIdx = (carouselActiveIdx + 1) % carouselCards.length;
+            updateCarouselPositions(carouselActiveIdx);
+          }
+        }
 
         if (elapsedInScene >= SCENES[currentScene].duration) {
           elapsedInScene = 0;
@@ -616,6 +776,8 @@
       updateUI();
     });
 
+    // Initial setup
+    updateCarouselPositions(0);
     applySceneState(0);
     updateUI();
     requestAnimationFrame(tick);
