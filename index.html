@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Story Motion Graphic — Video Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-stage: #e6e7ea;
+      --red-main: #dc142c;
+      --red-dark: #7a0512;
+      --red-light: #ff6b7a;
+      --white: #ffffff;
+      --ink: #141416;
+      --shadow-card: 0 24px 55px rgba(0, 0, 0, 0.24);
+      --shadow-mini: 0 12px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #f3f4f6 0%, var(--bg-stage) 100%);
+      font-family: 'Anton', 'Oswald', Impact, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 18px 12px 76px;
+      color: var(--white);
+    }
+
+    /* Main Stage Container */
+    .stage-wrapper {
+      position: relative;
+      width: min(410px, 92vw);
+      aspect-ratio: 9 / 16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Left Secondary Preview Card (like the side card in the video) */
+    .side-card {
+      position: absolute;
+      left: -18%;
+      top: 24%;
+      width: 44%;
+      aspect-ratio: 9 / 15;
+      background: #f5f5f7;
+      border-radius: 14px;
+      box-shadow: var(--shadow-mini);
+      overflow: hidden;
+      z-index: 1;
+      transform: translateX(-18px) scale(0.96);
+      opacity: 0.92;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    /* Main Foreground Vertical Card */
+    .main-card {
+      position: relative;
+      width: 78%;
+      height: 88%;
+      margin-left: 16%;
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      z-index: 2;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    /* Top Floating Badge */
+    .top-badge {
+      position: absolute;
+      top: -14px;
+      left: 14%;
+      z-index: 5;
+      background: var(--ink);
+      color: var(--white);
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .top-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red-main);
+      animation: pulseDot 1.2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    /* Scene Layer */
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Background Themes */
+    .theme-red-split {
+      background: linear-gradient(180deg, #ffffff 0%, #ffffff 42%, var(--red-main) 42%, var(--red-dark) 100%);
+    }
+
+    .theme-red-full {
+      background: linear-gradient(160deg, var(--red-main) 0%, var(--red-dark) 100%);
+    }
+
+    .theme-silver {
+      background: linear-gradient(180deg, #f3f4f6 0%, #cfd3da 55%, #8f95a0 100%);
+    }
+
+    /* Typography & Motion Animations */
+    .headline {
+      font-family: 'Anton', Impact, sans-serif;
+      text-transform: uppercase;
+      line-height: 0.98;
+      letter-spacing: 0.6px;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .headline.lg { font-size: clamp(28px, 7.5vw, 42px); }
+    .headline.md { font-size: clamp(22px, 6vw, 32px); }
+    .headline.sm { font-size: clamp(16px, 4.4vw, 22px); }
+
+    .anim-pop {
+      opacity: 0;
+      transform: translateY(24px) scale(0.92);
+      filter: blur(6px);
+    }
+
+    .scene.active .anim-pop {
+      animation: popIn 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    .anim-slide-left {
+      opacity: 0;
+      transform: translateX(-36px);
+    }
+
+    .scene.active .anim-slide-left {
+      animation: slideLeft 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    .delay-1 { animation-delay: 0.12s !important; }
+    .delay-2 { animation-delay: 0.24s !important; }
+    .delay-3 { animation-delay: 0.38s !important; }
+
+    @keyframes popIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes slideLeft {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Visual Elements inside Scenes */
+    .visual-box {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .visual-box img {
+      max-width: 82%;
+      max-height: 78%;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+      transform: scale(1.08);
+      transition: transform 2.4s ease-out;
+    }
+
+    .scene.active .visual-box img {
+      transform: scale(1);
+    }
+
+    /* Year / Calendar Grid Visual (like 1886 scene) */
+    .year-card {
+      background: var(--white);
+      color: var(--ink);
+      border-radius: 12px;
+      width: 84%;
+      overflow: hidden;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .year-header {
+      background: var(--red-main);
+      color: var(--white);
+      text-align: center;
+      padding: 6px 10px;
+      font-size: 24px;
+      letter-spacing: 2px;
+    }
+
+    .dots-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding: 16px;
+      justify-items: center;
+      background: #fafafa;
+    }
+
+    .grid-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2b2d31;
+    }
+
+    .grid-dot.highlight {
+      background: var(--red-main);
+      box-shadow: 0 0 0 4px rgba(220, 20, 44, 0.22);
+    }
+
+    /* Text Overlay Blocks */
+    .text-top {
+      padding: 28px 16px 8px;
+      text-align: center;
+      z-index: 3;
+    }
+
+    .text-bottom {
+      padding: 10px 16px 22px;
+      text-align: center;
+      z-index: 3;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
+    }
+
+    .red-tag {
+      display: inline-block;
+      background: var(--red-main);
+      color: var(--white);
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    /* Mini Side Card Content */
+    .side-inner {
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(180deg, #ff7b89 0%, #e11d2a 100%);
+      color: var(--white);
+    }
+
+    .side-inner .side-title {
+      font-size: 13px;
+      line-height: 1.05;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .side-inner .side-sub {
+      font-family: 'Oswald', sans-serif;
+      font-size: 10px;
+      opacity: 0.92;
+    }
+
+    /* Bottom Progress & Controls */
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 22, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 10px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .controls button {
+      background: var(--red-main);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .controls button:hover {
+      background: #b90f23;
+      transform: translateY(-1px);
+    }
+
+    .controls button.secondary {
+      background: #2f3136;
+    }
+
+    .progress-wrap {
+      width: 140px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--red-main);
+      transition: width 0.15s linear;
+    }
+
+    .time-label {
+      font-size: 12px;
+      color: #e5e7eb;
+      min-width: 58px;
+      text-align: right;
+    }
+
+    @media (max-width: 460px) {
+      .side-card {
+        left: -10%;
+        width: 36%;
+      }
+      .main-card {
+        width: 84%;
+        margin-left: 14%;
+      }
+      .progress-wrap {
+        width: 85px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage-wrapper">
+    <!-- Left Preview Card -->
+    <div class="side-card" id="sideCard">
+      <div class="side-inner" id="sideContent">
+        <div class="side-title" id="sideTitle">COCA-COLA<br>25 BOTTLES</div>
+        <div class="side-sub" id="sideSub">FIRST YEAR</div>
+      </div>
+    </div>
+
+    <!-- Main Motion Card -->
+    <div class="main-card" id="mainCard">
+      <div class="top-badge">
+        <span class="dot"></span>
+        <span id="badgeText">STORY REEL</span>
+      </div>
+      <div id="scenesContainer"></div>
+    </div>
+  </div>
+
+  <!-- Playback Controls -->
+  <div class="controls">
+    <button id="togglePlayBtn">PAUSE</button>
+    <button id="restartBtn" class="secondary">REPLAY</button>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="time-label" id="timeLabel">0.0s / 18.0s</div>
+  </div>
+
+  <script>
+    // ভিডিওর কাহিনী ও দৃশ্য অনুযায়ী সিন ডেটা (মোট ১৮ সেকেন্ড)
+    const SCENES = [
+      {
+        duration: 3000,
+        badge: "FIRST YEAR",
+        theme: "theme-red-split",
+        sideTitle: "COCA-COLA\nSOLD ONLY 25",
+        sideSub: "IN ITS FIRST YEAR",
+        topHtml: `<div class="headline lg anim-pop" style="color:#111;">COCA-COLA<br><span class="red-tag">SOLD ONLY 25</span></div>`,
+        visualHtml: `
+          <div class="anim-pop delay-1" style="text-align:center;">
+            <div style="font-size:54px;line-height:1;color:#fff;text-shadow:0 6px 18px rgba(0,0,0,0.45);">25</div>
+            <div class="headline sm anim-pop delay-2" style="color:#fff;margin-top:4px;">BOTTLES IN ITS FIRST YEAR</div>
+          </div>
+        `,
+        bottomHtml: `<div class="headline md anim-pop delay-2" style="color:#fff;">A TOTAL FAILURE</div>`
+      },
+      {
+        duration: 3000,
+        badge: "YEAR 1886",
+        theme: "theme-red-split",
+        sideTitle: "IN THE YEAR\nOF 1886",
+        sideSub: "DR. JOHN PEMBERTON",
+        topHtml: `<div class="headline md anim-slide-left" style="color:#111;">IN THE YEAR OF</div>`,
+        visualHtml: `
+          <div class="year-card anim-pop delay-1">
+            <div class="year-header">1886</div>
+            <div class="dots-grid">
+              <span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span>
+              <span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot highlight"></span><span class="grid-dot"></span><span class="grid-dot"></span>
+              <span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span><span class="grid-dot"></span>
+            </div>
+          </div>
+        `,
+        bottomHtml: `<div class="headline md anim-pop delay-2" style="color:#fff;">DR. JOHN PEMBERTON</div>`
+      },
+      {
+        duration: 3000,
+        badge: "THE BEGINNING",
+        theme: "theme-red-full",
+        sideTitle: "CREATED THE DRINK",
+        sideSub: "NOBODY CARED",
+        topHtml: `<div class="headline md anim-pop" style="color:#fff;"><span class="red-tag" style="background:#111;">CREATED THE DRINK</span></div>`,
+        visualHtml: `
+          <div class="anim-pop delay-1" style="text-align:center;padding:12px;">
+            <div class="headline lg" style="color:#fff;">NOBODY</div>
+            <div class="headline lg anim-pop delay-2" style="color:#ffd1d6;">CARED.</div>
+          </div>
+        `,
+        bottomHtml: `<div class="headline sm anim-pop delay-2" style="color:#fff;">A QUIET START IN ATLANTA</div>`
+      },
+      {
+        duration: 3000,
+        badge: "ASA CANDLER",
+        theme: "theme-red-split",
+        sideTitle: "BUSINESSMAN\nASA CANDLER",
+        sideSub: "SOMETHING CRAZY",
+        topHtml: `<div class="headline md anim-slide-left" style="color:#111;">BUSINESSMAN</div>`,
+        visualHtml: `
+          <div class="anim-pop delay-1" style="text-align:center;">
+            <div class="headline lg" style="color:#fff;">ASA CANDLER</div>
+            <div class="headline sm anim-pop delay-2" style="color:#fff;margin-top:6px;">DID SOMETHING CRAZY</div>
+          </div>
+        `,
+        bottomHtml: `<div class="headline md anim-pop delay-2" style="color:#fff;">FREE SAMPLES</div>`
+      },
+      {
+        duration: 3000,
+        badge: "TURNING POINT",
+        theme: "theme-red-full",
+        sideTitle: "GAVE SAMPLES\nFOR FREE",
+        sideSub: "DEMAND EXPLODED",
+        topHtml: `<div class="headline sm anim-pop" style="color:#fff;">GAVE COCA-COLA SAMPLES FOR FREE</div>`,
+        visualHtml: `
+          <div class="anim-pop delay-1" style="text-align:center;">
+            <div class="headline lg" style="color:#fff;">DEMAND</div>
+            <div class="headline lg anim-pop delay-2" style="color:#ffe082;">EXPLODED!</div>
+          </div>
+        `,
+        bottomHtml: `<div class="headline sm anim-pop delay-2" style="color:#fff;">PEOPLE GOT HOOKED</div>`
+      },
+      {
+        duration: 3000,
+        badge: "10 YEARS LATER",
+        theme: "theme-silver",
+        sideTitle: "IN 10 YEARS",
+        sideSub: "IT WAS...",
+        topHtml: `<div class="headline lg anim-pop" style="color:#111;text-shadow:none;">IN 10 YEARS</div>`,
+        visualHtml: `
+          <div class="anim-pop delay-1" style="text-align:center;color:#111;">
+            <div class="headline md" style="color:#dc142c;text-shadow:none;">IT WAS</div>
+            <div class="headline sm anim-pop delay-2" style="color:#222;text-shadow:none;margin-top:6px;">AN ICONIC GLOBAL BRAND</div>
+          </div>
+        `,
+        bottomHtml: `<div class="headline sm anim-pop delay-2" style="color:#fff;">FROM 25 BOTTLES TO MILLIONS</div>`
+      }
+    ];
+
+    const scenesContainer = document.getElementById("scenesContainer");
+    const sideTitle = document.getElementById("sideTitle");
+    const sideSub = document.getElementById("sideSub");
+    const badgeText = document.getElementById("badgeText");
+    const progressBar = document.getElementById("progressBar");
+    const timeLabel = document.getElementById("timeLabel");
+    const togglePlayBtn = document.getElementById("togglePlayBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    // Build scene DOM nodes
+    SCENES.forEach((scene, idx) => {
+      const el = document.createElement("div");
+      el.className = `scene ${scene.theme}`;
+      el.dataset.index = idx;
+      el.innerHTML = `
+        <div class="text-top">${scene.topHtml}</div>
+        <div class="visual-box">${scene.visualHtml}</div>
+        <div class="text-bottom">${scene.bottomHtml}</div>
+      `;
+      scenesContainer.appendChild(el);
+    });
+
+    const sceneEls = Array.from(document.querySelectorAll(".scene"));
+    const totalDuration = SCENES.reduce((sum, s) => sum + s.duration, 0);
+
+    let currentScene = 0;
+    let elapsedInScene = 0;
+    let totalElapsed = 0;
+    let isPlaying = true;
+    let lastTimestamp = null;
+
+    function applySceneState(index) {
+      sceneEls.forEach((el, i) => {
+        el.classList.remove("active");
+        if (i === index) {
+          // Force reflow so animations replay cleanly
+          void el.offsetWidth;
+          el.classList.add("active");
+        }
+      });
+
+      const data = SCENES[index];
+      badgeText.textContent = data.badge;
+      sideTitle.innerHTML = data.sideTitle.replace(/\n/g, "<br>");
+      sideSub.textContent = data.sideSub;
+    }
+
+    function updateUI() {
+      const pct = Math.min(100, (totalElapsed / totalDuration) * 100);
+      progressBar.style.width = `${pct}%`;
+      const curSec = (Math.min(totalElapsed, totalDuration) / 1000).toFixed(1);
+      const totSec = (totalDuration / 1000).toFixed(1);
+      timeLabel.textContent = `${curSec}s / ${totSec}s`;
+    }
+
+    function tick(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        elapsedInScene += delta;
+        totalElapsed += delta;
+
+        if (elapsedInScene >= SCENES[currentScene].duration) {
+          elapsedInScene = 0;
+          currentScene++;
+
+          if (currentScene >= SCENES.length) {
+            // Loop back to start
+            currentScene = 0;
+            totalElapsed = 0;
+          }
+          applySceneState(currentScene);
+        }
+
+        updateUI();
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    togglePlayBtn.addEventListener("click", () => {
+      isPlaying = !isPlaying;
+      togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY";
+      lastTimestamp = performance.now();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentScene = 0;
+      elapsedInScene = 0;
+      totalElapsed = 0;
+      isPlaying = true;
+      togglePlayBtn.textContent = "PAUSE";
+      lastTimestamp = performance.now();
+      applySceneState(0);
+      updateUI();
+    });
+
+    // Start animation
+    applySceneState(0);
+    updateUI();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
