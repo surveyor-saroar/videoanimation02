@@ -9,14 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-stage: #e6e7ea;
+      /* Gray-tone Background */
+      --bg-stage: #8d929a;
       --red-main: #dc142c;
       --red-dark: #7a0512;
       --red-light: #ff6b7a;
       --white: #ffffff;
       --ink: #141416;
-      --shadow-card: 0 24px 55px rgba(0, 0, 0, 0.24);
-      --shadow-mini: 0 12px 28px rgba(0, 0, 0, 0.16);
+      --shadow-card: 0 24px 55px rgba(0, 0, 0, 0.28);
+      --shadow-mini: 0 12px 28px rgba(0, 0, 0, 0.2);
     }
 
     * {
@@ -27,7 +28,7 @@
 
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 25%, #f3f4f6 0%, var(--bg-stage) 100%);
+      background: radial-gradient(circle at 50% 20%, #d6d9de 0%, #aeb3bb 45%, #737880 100%);
       font-family: 'Anton', 'Oswald', Impact, sans-serif;
       display: flex;
       flex-direction: column;
@@ -44,15 +45,16 @@
       width: min(410px, 92vw);
       aspect-ratio: 9 / 16;
       display: flex;
-      align-items: center;
+      align-items: flex-end; /* নিচের দিকে অ্যালাইন করা হলো যাতে উপর থেকে ২৫% ছোট হয় */
       justify-content: center;
+      padding-bottom: 6%;
     }
 
-    /* Left Secondary Preview Card (like the side card in the video) */
+    /* Left Secondary Preview Card */
     .side-card {
       position: absolute;
       left: -18%;
-      top: 24%;
+      top: 34%;
       width: 44%;
       aspect-ratio: 9 / 15;
       background: #f5f5f7;
@@ -65,11 +67,11 @@
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
 
-    /* Main Foreground Vertical Card */
+    /* Main Foreground Vertical Card (উপরের দিক থেকে ২৫% ছোট: 88% এর ৭৫% = 66%) */
     .main-card {
       position: relative;
       width: 78%;
-      height: 88%;
+      height: 66%;
       margin-left: 16%;
       background: var(--white);
       border-radius: 18px;
@@ -82,26 +84,28 @@
     /* Top Floating Badge */
     .top-badge {
       position: absolute;
-      top: -14px;
-      left: 14%;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 5;
       background: var(--ink);
       color: var(--white);
       font-family: 'Oswald', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: 1.4px;
       text-transform: uppercase;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      white-space: nowrap;
     }
 
     .top-badge .dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--red-main);
       animation: pulseDot 1.2s infinite;
@@ -151,14 +155,14 @@
       text-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
-    .headline.lg { font-size: clamp(28px, 7.5vw, 42px); }
-    .headline.md { font-size: clamp(22px, 6vw, 32px); }
-    .headline.sm { font-size: clamp(16px, 4.4vw, 22px); }
+    .headline.lg { font-size: clamp(24px, 6.4vw, 34px); }
+    .headline.md { font-size: clamp(19px, 5.2vw, 27px); }
+    .headline.sm { font-size: clamp(14px, 3.8vw, 19px); }
 
     .anim-pop {
       opacity: 0;
-      transform: translateY(24px) scale(0.92);
-      filter: blur(6px);
+      transform: translateY(20px) scale(0.92);
+      filter: blur(5px);
     }
 
     .scene.active .anim-pop {
@@ -167,7 +171,7 @@
 
     .anim-slide-left {
       opacity: 0;
-      transform: translateX(-36px);
+      transform: translateX(-32px);
     }
 
     .scene.active .anim-slide-left {
@@ -202,7 +206,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 14px;
+      padding: 8px 14px;
     }
 
     .visual-box img {
@@ -219,12 +223,12 @@
       transform: scale(1);
     }
 
-    /* Year / Calendar Grid Visual (like 1886 scene) */
+    /* Year / Calendar Grid Visual */
     .year-card {
       background: var(--white);
       color: var(--ink);
       border-radius: 12px;
-      width: 84%;
+      width: 82%;
       overflow: hidden;
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
     }
@@ -233,23 +237,23 @@
       background: var(--red-main);
       color: var(--white);
       text-align: center;
-      padding: 6px 10px;
-      font-size: 24px;
+      padding: 5px 10px;
+      font-size: 20px;
       letter-spacing: 2px;
     }
 
     .dots-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      padding: 16px;
+      gap: 8px;
+      padding: 12px;
       justify-items: center;
       background: #fafafa;
     }
 
     .grid-dot {
-      width: 16px;
-      height: 16px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: #2b2d31;
     }
@@ -261,13 +265,13 @@
 
     /* Text Overlay Blocks */
     .text-top {
-      padding: 28px 16px 8px;
+      padding: 44px 14px 6px;
       text-align: center;
       z-index: 3;
     }
 
     .text-bottom {
-      padding: 10px 16px 22px;
+      padding: 8px 14px 18px;
       text-align: center;
       z-index: 3;
       background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 100%);
@@ -277,9 +281,9 @@
       display: inline-block;
       background: var(--red-main);
       color: var(--white);
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 4px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     /* Mini Side Card Content */
@@ -419,7 +423,6 @@
   </div>
 
   <script>
-    // ভিডিওর কাহিনী ও দৃশ্য অনুযায়ী সিন ডেটা (মোট ১৮ সেকেন্ড)
     const SCENES = [
       {
         duration: 3000,
@@ -430,7 +433,7 @@
         topHtml: `<div class="headline lg anim-pop" style="color:#111;">COCA-COLA<br><span class="red-tag">SOLD ONLY 25</span></div>`,
         visualHtml: `
           <div class="anim-pop delay-1" style="text-align:center;">
-            <div style="font-size:54px;line-height:1;color:#fff;text-shadow:0 6px 18px rgba(0,0,0,0.45);">25</div>
+            <div style="font-size:48px;line-height:1;color:#fff;text-shadow:0 6px 18px rgba(0,0,0,0.45);">25</div>
             <div class="headline sm anim-pop delay-2" style="color:#fff;margin-top:4px;">BOTTLES IN ITS FIRST YEAR</div>
           </div>
         `,
@@ -463,7 +466,7 @@
         sideSub: "NOBODY CARED",
         topHtml: `<div class="headline md anim-pop" style="color:#fff;"><span class="red-tag" style="background:#111;">CREATED THE DRINK</span></div>`,
         visualHtml: `
-          <div class="anim-pop delay-1" style="text-align:center;padding:12px;">
+          <div class="anim-pop delay-1" style="text-align:center;padding:8px;">
             <div class="headline lg" style="color:#fff;">NOBODY</div>
             <div class="headline lg anim-pop delay-2" style="color:#ffd1d6;">CARED.</div>
           </div>
@@ -526,7 +529,6 @@
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const restartBtn = document.getElementById("restartBtn");
 
-    // Build scene DOM nodes
     SCENES.forEach((scene, idx) => {
       const el = document.createElement("div");
       el.className = `scene ${scene.theme}`;
@@ -552,7 +554,6 @@
       sceneEls.forEach((el, i) => {
         el.classList.remove("active");
         if (i === index) {
-          // Force reflow so animations replay cleanly
           void el.offsetWidth;
           el.classList.add("active");
         }
@@ -586,7 +587,6 @@
           currentScene++;
 
           if (currentScene >= SCENES.length) {
-            // Loop back to start
             currentScene = 0;
             totalElapsed = 0;
           }
@@ -616,7 +616,6 @@
       updateUI();
     });
 
-    // Start animation
     applySceneState(0);
     updateUI();
     requestAnimationFrame(tick);
