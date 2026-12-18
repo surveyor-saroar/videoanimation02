@@ -619,7 +619,7 @@
     #scene7 .s7-card { position: absolute; width: 58%; aspect-ratio: 3 / 4; border-radius: 18px; background: #161b26; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.75); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.5s ease; will-change: transform, opacity; }
     #scene7 .s7-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none; }
 
-    /* SCENE 8 - macOS Dark Window Showcase (video_1.mp4) */
+    /* SCENE 8 - macOS Dark Window + Stacked Layer + Step-by-Step Image Pop-Up */
     #scene8 .s8-wrap {
       position: relative;
       width: 100%;
@@ -650,6 +650,7 @@
       opacity: 0.5;
     }
     #scene8 .s8-window-card {
+      --pill-color: #38bdf8;
       position: relative;
       width: 82%;
       height: 70%;
@@ -672,6 +673,7 @@
       gap: 6px;
       padding: 0 12px;
       flex-shrink: 0;
+      z-index: 5;
     }
     #scene8 .s8-dot {
       width: 9px;
@@ -681,20 +683,52 @@
     #scene8 .s8-dot.red { background: #ff5f56; }
     #scene8 .s8-dot.yellow { background: #ffbd2e; }
     #scene8 .s8-dot.green { background: #27c93f; }
-    #scene8 .s8-video-body {
+    #scene8 .s8-stage-body {
       position: relative;
       flex: 1;
       width: 100%;
       overflow: hidden;
       background: #0b0e14;
     }
-    #scene8 .s8-video-body video {
+    #scene8 .s8-video-fallback {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      opacity: 0.22;
       pointer-events: none;
+      z-index: 1;
+    }
+    .s8-photo-card {
+      position: absolute;
+      inset: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #141926;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translate3d(0, 48px, -24px) scale(0.86);
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .s8-photo-card.is-prev {
+      opacity: 0.35;
+      transform: translate3d(0, -14px, -12px) scale(0.95);
+      z-index: 2;
+    }
+    .s8-photo-card.is-active {
+      opacity: 1;
+      transform: translate3d(0, 0, 12px) scale(1);
+      z-index: 4;
+    }
+    .s8-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     /* Floating Landscape Control Bar */
@@ -1133,13 +1167,14 @@
             <div class="s8-back-card back-2"></div>
             <div class="s8-back-card back-1"></div>
             <div class="s8-window-card">
+              <span class="top-accent-pill"></span>
               <div class="s8-titlebar">
                 <span class="s8-dot red"></span>
                 <span class="s8-dot yellow"></span>
                 <span class="s8-dot green"></span>
               </div>
-              <div class="s8-video-body">
-                <video src="video_1.mp4" autoplay loop muted playsinline></video>
+              <div class="s8-stage-body" id="s8StageBody">
+                <video class="s8-video-fallback" src="video_1.mp4" autoplay loop muted playsinline></video>
               </div>
             </div>
           </div>
@@ -1257,6 +1292,13 @@
       Object.freeze({ video: "paki04.mp4", pillColor: "#c084fc" })
     ]);
 
+    // সিন ৮: স্ট্যাকড উইন্ডো লেয়ারের ভেতর থেকে ধাপে ধাপে ভেসে ওঠা ছবিগুলো
+    const S8_SLIDES = Object.freeze([
+      Object.freeze({ src: "s8_img1.jpg", alt: "Scene 8 Photo 1" }),
+      Object.freeze({ src: "s8_img2.jpg", alt: "Scene 8 Photo 2" }),
+      Object.freeze({ src: "s8_img3.jpg", alt: "Scene 8 Photo 3" })
+    ]);
+
     const sceneEls = [
       document.getElementById("scene1"),
       document.getElementById("scene2"),
@@ -1284,6 +1326,7 @@
     const s6Nodes = Array.from(document.querySelectorAll("[data-s6node]"));
     const s6Steps = Array.from(document.querySelectorAll("[data-s6step]"));
     const s7CardGroup = document.getElementById("s7CardGroup");
+    const s8StageBody = document.getElementById("s8StageBody");
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
     const togglePlayBtn = document.getElementById("togglePlayBtn");
@@ -1305,6 +1348,27 @@
       </div>
     `).join("");
     const s2Cards = Array.from(document.querySelectorAll("#s2CarouselStage .s2-card"));
+
+    // সিন ৮ ছবি কার্ড তৈরি
+    const s8PhotoCards = S8_SLIDES.map((item) => {
+      const card = document.createElement("div");
+      card.className = "s8-photo-card";
+      card.innerHTML = `<img src="${item.src}" alt="${item.alt}" />`;
+      s8StageBody.appendChild(card);
+      return card;
+    });
+    let s8StepIdx = -1;
+
+    function updateS8Steps(stepIndex, playTickSound = true) {
+      if (stepIndex === s8StepIdx) return;
+      s8StepIdx = stepIndex;
+      s8PhotoCards.forEach((card, i) => {
+        card.classList.remove("is-active", "is-prev");
+        if (i === stepIndex) card.classList.add("is-active");
+        else if (i < stepIndex) card.classList.add("is-prev");
+      });
+      if (playTickSound) SoundFX.playSwoosh(240 + stepIndex * 40);
+    }
 
     let s4CurrentMonthIdx = -1;
 
@@ -1542,6 +1606,8 @@
         const s8Vid = sceneEls[7].querySelector("video");
         if (s8Vid) { s8Vid.currentTime = 0; }
         playVideosInContainer(sceneEls[7]);
+        s8StepIdx = -1;
+        updateS8Steps(0, false);
       }
       applyIsometricCamera(idx, 0);
     }
@@ -1595,6 +1661,10 @@
         }
         if (currentScene === 5) {
           updateS6Timeline(Math.min(3, Math.floor((elapsedInScene / dur) * 4)), true);
+        }
+        if (currentScene === 7) {
+          const targetS8Idx = Math.min(s8PhotoCards.length - 1, Math.floor((elapsedInScene / dur) * s8PhotoCards.length));
+          updateS8Steps(targetS8Idx, true);
         }
         if (elapsedInScene >= dur) {
           const next = currentScene + 1;
