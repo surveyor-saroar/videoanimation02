@@ -103,41 +103,34 @@
 </div>
 
 <script>
+  // মূল ৫টি ছবির তালিকা (আগের মতোই)
   const baseCards = [
-    { title: "Picture 01", sub: "Featured View", src: "picture01.jpg" },
-    { title: "Picture 02", sub: "Highlight Shot", src: "picture02.jpg" },
-    { title: "Picture 03", sub: "Detailed Frame", src: "picture03.png" },
-    { title: "Picture 05", sub: "Special Angle", src: "picture05.jpg" },
-    { title: "Picture 07", sub: "Final Showcase", src: "picture07.jpg" }
+    { title: "Picture 01", sub: "Featured View", img: "picture01.jpg" },
+    { title: "Picture 02", sub: "Highlight Shot", img: "picture02.jpg" },
+    { title: "Picture 03", sub: "Detailed Frame", img: "picture03.png" },
+    { title: "Picture 05", sub: "Special Angle", img: "picture05.jpg" },
+    { title: "Picture 07", sub: "Final Showcase", img: "picture07.jpg" }
   ];
 
-  // সিন ১ থেকে সিন ৭ পর্যন্ত ডেটা (সিন ২-এ ২য় ও ৩য় কার্ডে এবং সিন ৭-এ ২য় কার্ডে ভিডিও)
-  const scenes = [
-    // Scene 1
-    baseCards.map(c => ({ ...c })),
-    // Scene 2
-    baseCards.map((c, idx) => {
-      if (idx === 1) return { title: "Paki 04", sub: "Scene 2 • Card 2", src: "paki04.mp4" };
-      if (idx === 2) return { title: "Paki 05", sub: "Scene 2 • Card 3", src: "paki05.mp4" };
-      return { ...c };
-    }),
-    // Scene 3
-    baseCards.map(c => ({ ...c })),
-    // Scene 4
-    baseCards.map(c => ({ ...c })),
-    // Scene 5
-    baseCards.map(c => ({ ...c })),
-    // Scene 6
-    baseCards.map(c => ({ ...c })),
-    // Scene 7
-    baseCards.map((c, idx) => {
-      if (idx === 1) return { title: "Paki 01", sub: "Scene 7 • Card 2", src: "paki01.mp4" };
-      return { ...c };
-    })
-  ];
+  // সিন অনুযায়ী কার্ডের ডেটা (সিন ২-এ ২য় ও ৩য় কার্ডে এবং সিন ৭-এ ২য় কার্ডে ভিডিও)
+  function getSceneCards(sceneNumber) {
+    const cards = baseCards.map(c => ({ ...c }));
+
+    if (sceneNumber === 2) {
+      cards[1] = { title: "Paki 04", sub: "Highlight Video", img: "paki04.mp4" };
+      cards[2] = { title: "Paki 05", sub: "Detailed Video", img: "paki05.mp4" };
+    }
+
+    if (sceneNumber === 7) {
+      cards[1] = { title: "Paki 01", sub: "Highlight Video", img: "paki01.mp4" };
+    }
+
+    return cards;
+  }
 
   const cardGroup = document.getElementById('cardGroup');
   let timeouts = [];
+  let currentScene = 1; // সিন ১ থেকে শুরু হয়ে ৭ পর্যন্ত চলবে, তারপর আবার ১-এ ফিরবে
 
   function clearAllTimers() {
     timeouts.forEach(t => clearTimeout(t));
@@ -179,29 +172,29 @@
     return 'translate3d(-145%, 20px, 100px) rotateY(-18deg) rotateZ(-6deg) scale(0.95)';
   }
 
-  function isVideoFile(src) {
-    return /\.(mp4|webm|ogg)$/i.test(src);
+  function isVideo(fileName) {
+    return /\.(mp4|webm|ogg)$/i.test(fileName);
   }
 
-  function createCards(sceneCards, fromSide) {
+  function createCards(cardsData, fromSide) {
     cardGroup.style.transition = 'none';
     cardGroup.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
     cardGroup.style.opacity = '1';
     cardGroup.innerHTML = '';
 
-    return sceneCards.map((data, index) => {
+    return cardsData.map((data, index) => {
       const card = document.createElement('div');
       card.className = 'card';
       card.style.zIndex = index + 1;
       card.style.opacity = '0';
       card.style.transform = getInitialTransform(fromSide);
 
-      const mediaHtml = isVideoFile(data.src)
-        ? `<video src="${data.src}" autoplay muted loop playsinline preload="auto"></video>`
-        : `<img src="${data.src}" alt="${data.title}">`;
+      const mediaTag = isVideo(data.img)
+        ? `<video src="${data.img}" autoplay muted loop playsinline></video>`
+        : `<img src="${data.img}" alt="${data.title}">`;
 
       card.innerHTML = `
-        ${mediaHtml}
+        ${mediaTag}
         <div class="card-info">
           <div class="card-title">${data.title}</div>
           <div class="card-sub">${data.sub}</div>
@@ -212,8 +205,8 @@
     });
   }
 
-  function runPhase({ sceneCards, fromSide, toSide, onComplete }) {
-    const cardElements = createCards(sceneCards, fromSide);
+  function runPhase({ cardsData, fromSide, toSide, onComplete }) {
+    const cardElements = createCards(cardsData, fromSide);
     void cardGroup.offsetWidth;
 
     const inInterval = 850;
@@ -277,27 +270,29 @@
     timeouts.push(exitTimer, finishTimer);
   }
 
-  function runScene(sceneIndex) {
+  function startFullCycle() {
     clearAllTimers();
 
-    const safeIndex = sceneIndex % scenes.length;
-    const sceneCards = scenes[safeIndex];
-    const isFromLeft = safeIndex % 2 === 1; // সিন ২, ৪, ৬... বাম দিক থেকে এসে ডানে যাবে
+    const sceneCards = getSceneCards(currentScene);
+    const isFromLeft = currentScene % 2 === 0; // জোড় সিন (২, ৪, ৬) বাম থেকে ডানে, বিজোড় সিন (১, ৩, ৫, ৭) ডান থেকে বামে
 
     runPhase({
-      sceneCards,
+      cardsData: sceneCards,
       fromSide: isFromLeft ? 'left' : 'right',
       toSide: isFromLeft ? 'right' : 'left',
       onComplete: () => {
+        // ২ সেকেন্ড বিরতি দিয়ে পরবর্তী সিনে যাবে (৭ শেষ হলে আবার ১ থেকে শুরু)
         const pauseTimer = setTimeout(() => {
-          runScene(sceneIndex + 1);
+          currentScene = currentScene >= 7 ? 1 : currentScene + 1;
+          startFullCycle();
         }, 2000);
+
         timeouts.push(pauseTimer);
       }
     });
   }
 
-  window.onload = () => runScene(0);
+  window.onload = startFullCycle;
 </script>
 
 </body>
