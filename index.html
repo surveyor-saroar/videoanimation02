@@ -1,1131 +1,464 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9:16 Borderless Isometric 8-Scene Combined Animation</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9:16 Multi-Scene Card Animation + Scene 9 Deck Fan</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-    html, body {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background-color: #111214;
-      background-image:
-        radial-gradient(circle at 50% 42%, rgba(250, 204, 21, 0.08) 0%, rgba(56, 189, 248, 0.05) 38%, rgba(0, 0, 0, 0.78) 100%),
-        url('background.png');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      font-family: 'Mina', 'Hind Siliguri', sans-serif;
-      color: #ffffff;
-    }
+  body {
+    background-color: #05070a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
 
-    .landscape-stage {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: transparent;
-    }
+  /* ৯:১৬ ভার্টিক্যাল ক্যানভাস ফ্রেম */
+  .stage {
+    position: relative;
+    height: 100vh;
+    aspect-ratio: 9 / 16;
+    max-width: 100vw;
+    background: radial-gradient(circle at 50% 45%, #1e2538 0%, #080a0f 85%);
+    overflow: hidden;
+    perspective: 1400px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9);
+    transition: background 0.9s ease;
+  }
 
-    /* Strictly 9:16 Borderless Animation Canvas sharing exact background */
-    .canvas-9x16 {
-      position: relative;
-      height: 100vh;
-      aspect-ratio: 9 / 16;
-      overflow: hidden;
-      background: transparent;
-      perspective: 1400px;
-      transform-style: preserve-3d;
-    }
+  /* সিন ৯-এর জন্য video_1.mp4-এর মতো সফট লাইট/ব্লার্ড ব্যাকগ্রাউন্ড */
+  .stage.deck-mode {
+    background: radial-gradient(circle at 50% 35%, #f4f1ea 0%, #cfc9be 55%, #8f8a82 100%);
+  }
 
-    /* Shared Card Video Layer */
-    .card-bg-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
-      pointer-events: none;
-    }
+  /* সব কার্ডের মূল কন্টেইনার */
+  .card-group {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-style: preserve-3d;
+  }
 
-    /* Scene & Time Readout Above Title */
-    .scene-time-hud {
-      position: relative;
-      z-index: 27;
-      margin-top: 18px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(17, 18, 20, 0.72);
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-      font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: #facc15;
-      letter-spacing: 0.3px;
-      pointer-events: none;
-      flex-shrink: 0;
-    }
+  /* ৯:১৬ ভার্টিক্যাল স্ক্রিনের জন্য কার্ডের সাইজ ও স্লো ট্রানজিশন */
+  .card {
+    position: absolute;
+    width: 66%;
+    aspect-ratio: 3 / 4;
+    border-radius: 22px;
+    background: #161b26;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: -18px 22px 45px rgba(0, 0, 0, 0.75);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    opacity: 0;
+    transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.75s ease,
+                filter 0.85s ease;
+    will-change: transform, opacity;
+  }
 
-    /* Scene Layer with Directional Entry + Isometric Camera */
-    .iso-scene {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform-style: preserve-3d;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.45s ease,
-                  visibility 0.45s ease;
-    }
+  .card img,
+  .card video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
 
-    .iso-scene[data-dir="left"] { transform: translate3d(-110%, 0, 0); }
-    .iso-scene[data-dir="right"] { transform: translate3d(110%, 0, 0); }
-    .iso-scene[data-dir="bottom"] { transform: translate3d(0, 110%, 0); }
-    .iso-scene[data-dir="top"] { transform: translate3d(0, -110%, 0); }
-    .iso-scene[data-dir="diag"] { transform: translate3d(-75%, 65%, 0); }
+  /* কার্ডের নিচে টেক্সট ও শ্যাডো ওভারলে */
+  .card-info {
+    position: relative;
+    z-index: 2;
+    padding: 20px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 15%, transparent 100%);
+    color: #fff;
+  }
 
-    .iso-scene.is-active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translate3d(0, 0, 0);
-    }
+  .card-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
 
-    /* =====================================================================
-       Enhanced Background Transition Glow Flash
-       ===================================================================== */
-    .transition-glow-overlay {
-      position: absolute;
-      inset: -12%;
-      z-index: 12;
-      pointer-events: none;
-      opacity: 0;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(250, 204, 21, 0.24) 28%, rgba(56, 189, 248, 0.14) 55%, transparent 78%),
-        linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.28) 48%, rgba(250, 204, 21, 0.22) 54%, transparent 78%);
-      filter: blur(18px);
-      mix-blend-mode: screen;
-    }
+  .card-sub {
+    font-size: 0.88rem;
+    color: #ffd24c;
+    margin-top: 4px;
+    font-weight: 500;
+  }
 
-    .iso-scene.is-active .transition-glow-overlay {
-      animation: bgTransitionGlowBurst 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
-    }
+  /* সিন ৯: ফ্যান/ডেক স্টাইলের কার্ড */
+  .deck-card {
+    position: absolute;
+    width: 68%;
+    aspect-ratio: 3 / 4.35;
+    border-radius: 26px;
+    background: #14171d;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.7s ease,
+                filter 0.7s ease;
+    will-change: transform, opacity;
+  }
 
-    @keyframes bgTransitionGlowBurst {
-      0% { opacity: 0; transform: translate3d(-18%, 6%, 0) scale(0.92); }
-      28% { opacity: 0.95; transform: translate3d(0%, 0%, 0) scale(1.06); }
-      68% { opacity: 0.38; transform: translate3d(10%, -3%, 0) scale(1.02); }
-      100% { opacity: 0; transform: translate3d(18%, -6%, 0) scale(1); }
-    }
+  .deck-card img,
+  .deck-card video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
 
-    /* =====================================================================
-       Tiles Slide Mirror Animation Layer (Boosted Glow)
-       ===================================================================== */
-    .tiles-mirror-overlay {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      z-index: 15;
-      pointer-events: none;
-      overflow: hidden;
-    }
+  .deck-card .card-info {
+    padding: 22px;
+    background: linear-gradient(to top, rgba(10, 12, 16, 0.94) 22%, rgba(10, 12, 16, 0.25) 65%, transparent 100%);
+  }
 
-    .mirror-tile {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(250, 204, 21, 0.12) 50%, rgba(255, 255, 255, 0.08) 100%);
-      backdrop-filter: blur(3px);
-      border: 0.5px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.18);
-      transform: translate3d(0, 0, 0) scaleX(1);
-      opacity: 0;
-    }
-
-    .iso-scene.is-active .mirror-tile.tile-odd {
-      animation: tileSlideMirrorLeftStill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
-    }
-
-    .iso-scene.is-active .mirror-tile.tile-even {
-      animation: tileSlideMirrorRightStill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
-    }
-
-    @keyframes tileSlideMirrorLeftStill {
-      0% { opacity: 0.88; transform: translate3d(65%, 0, 12px) scaleX(-1); }
-      45% { opacity: 0.45; }
-      100% { opacity: 0.11; transform: translate3d(-18%, 0, 0) scaleX(1); }
-    }
-
-    @keyframes tileSlideMirrorRightStill {
-      0% { opacity: 0.88; transform: translate3d(-65%, 0, 12px) scaleX(-1); }
-      45% { opacity: 0.45; }
-      100% { opacity: 0.11; transform: translate3d(18%, 0, 0) scaleX(1); }
-    }
-
-    /* =====================================================================
-       Normal (Non-3D) Title Sequence
-       ===================================================================== */
-    .normal-bg-title {
-      position: relative;
-      z-index: 26;
-      width: 94%;
-      margin-top: 1.05in;
-      margin-bottom: 10px;
-      text-align: center;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      pointer-events: none;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .guest-bird-block {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      margin-bottom: 7px;
-      opacity: 0;
-    }
-
-    .iso-scene.is-active .guest-bird-block {
-      animation: headerFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
-    }
-
-    @keyframes headerFadeIn {
-      0% { opacity: 0; transform: translateY(6px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    .guest-bird-header {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-
-    .bird-icon-card {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #facc15;
-      flex-shrink: 0;
-    }
-
-    .bird-icon-card svg {
-      width: 15px;
-      height: 15px;
-      fill: currentColor;
-    }
-
-    .guest-bird-label {
-      font-family: 'Mina', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-    }
-
-    .guest-bird-underline {
-      width: 132px;
-      height: 16px;
-      margin-top: 2px;
-      transform: scaleX(0);
-      transform-origin: left center;
-      filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.45));
-    }
-
-    .guest-bird-underline svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    .iso-scene.is-active .guest-bird-underline {
-      animation: birdBrushSweepAndFix 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.45s 1 forwards;
-    }
-
-    @keyframes birdBrushSweepAndFix {
-      0% { transform: scaleX(0); transform-origin: left center; }
-      100% { transform: scaleX(1); transform-origin: left center; }
-    }
-
-    .title-stages-wrap {
-      position: relative;
-      width: 100%;
-      min-height: 68px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-    }
-
-    .title-stage {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      opacity: 0;
-      transform: translateY(10px);
-    }
-
-    #scene1.is-active .title-stage-1 {
-      animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards;
-    }
-
-    .iso-scene:not(#scene1).is-active .title-stage-1 {
-      animation: titleStage1ThreeSec 3s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards;
-    }
-
-    .iso-scene:not(#scene1).is-active .title-stage-2 {
-      animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 4s forwards;
-    }
-
-    @keyframes titleHoldUntilEnd {
-      0% { opacity: 0; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes titleStage1ThreeSec {
-      0% { opacity: 0; transform: translateY(10px); }
-      10% { opacity: 1; transform: translateY(0); }
-      90% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-8px); }
-    }
-
-    .title-para-main {
-      font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.25;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-    }
-
-    .title-para-sub {
-      margin-top: 3px;
-      font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 13.5px;
-      font-weight: 600;
-      line-height: 1.25;
-      color: rgba(255, 255, 255, 0.92);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-    }
-
-    .yellow-sweep-word {
-      position: relative;
-      display: inline-block;
-      padding: 0 5px;
-      color: #ffffff;
-      z-index: 1;
-    }
-
-    .yellow-sweep-word::before {
-      content: "";
-      position: absolute;
-      inset: 2px 0;
-      background: #facc15;
-      border-radius: 4px;
-      z-index: -1;
-      transform: scaleX(0);
-      transform-origin: left center;
-    }
-
-    .iso-scene.is-active .title-stage-1 .yellow-sweep-word::before {
-      animation: singleWordYellowSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.15s 1 forwards;
-    }
-    .iso-scene.is-active .title-stage-1 .yellow-sweep-word {
-      animation: singleWordInkShift 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.15s 1 forwards;
-    }
-
-    .iso-scene:not(#scene1).is-active .title-stage-2 .yellow-sweep-word::before {
-      animation: singleWordYellowSweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) 4.15s 1 forwards;
-    }
-    .iso-scene:not(#scene1).is-active .title-stage-2 .yellow-sweep-word {
-      animation: singleWordInkShift 0.8s cubic-bezier(0.22, 1, 0.36, 1) 4.15s 1 forwards;
-    }
-
-    @keyframes singleWordYellowSweep {
-      0% { transform: scaleX(0); transform-origin: left center; }
-      65%, 100% { transform: scaleX(1); transform-origin: left center; }
-    }
-
-    @keyframes singleWordInkShift {
-      0%, 35% { color: #ffffff; }
-      65%, 100% { color: #111317; text-shadow: none; }
-    }
-
-    /* Isometric Camera Rig Positioned Close Below Title */
-    .iso-camera {
-      position: relative;
-      width: 100%;
-      flex: 1;
-      padding-top: 2px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      transform-style: preserve-3d;
-      transform: rotateX(27deg) rotateZ(-20deg) translate3d(0, 0, -24px) scale(0.88);
-      will-change: transform;
-    }
-
-    .top-accent-pill {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 10px;
-      border-top-left-radius: inherit;
-      border-top-right-radius: inherit;
-      border-bottom-left-radius: 999px;
-      border-bottom-right-radius: 999px;
-      background: var(--pill-color, #ffffff);
-      box-shadow: 0 0 10px var(--pill-color, rgba(255, 255, 255, 0.65));
-      z-index: 25;
-      pointer-events: none;
-    }
-
-    /* SCENE 1 */
-    #scene1 .s1-side-card {
-      --pill-color: #ff4d6d;
-      position: absolute;
-      left: 7%;
-      top: 40%;
-      transform: translateY(-50%) translateZ(-22px) scale(0.7);
-      transform-origin: left center;
-      width: 34%;
-      aspect-ratio: 9 / 14;
-      background: linear-gradient(180deg, #ff7b89 0%, #c91226 100%);
-      border-radius: 12px;
-      box-shadow: -12px 16px 30px rgba(0, 0, 0, 0.6);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 16px 8px 10px;
-    }
-
-    .s1-side-sweep {
-      position: relative;
-      display: inline-block;
-      padding: 2px 6px;
-      font-family: 'Mina', 'Baloo Da 2', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: #ffffff;
-      z-index: 1;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-    }
-
-    .s1-side-sweep::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: #facc15;
-      border-radius: 4px;
-      z-index: -1;
-      transform: scaleX(0);
-      transform-origin: left center;
-    }
-
-    #scene1.is-active .s1-side-sweep::before { animation: singleWordYellowSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards; }
-    #scene1.is-active .s1-side-sweep { animation: singleWordInkShift 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards; }
-
-    .s1-side-underline { width: 96px; height: 14px; margin-top: 4px; transform: scaleX(0); transform-origin: left center; }
-    .s1-side-underline svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    #scene1.is-active .s1-side-underline { animation: birdBrushSweepAndFix 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s 1 forwards; }
-
-    #scene1 .s1-main-card {
-      --pill-color: #ffd166;
-      position: relative;
-      width: 78%;
-      height: 76%;
-      transform: translateZ(20px) scale(0.7);
-      transform-origin: center top;
-      background: #141416;
-      border-radius: 18px;
-      box-shadow: -14px 22px 44px rgba(0, 0, 0, 0.68);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    /* SCENE 2 */
-    #scene2 .s2-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 2px 0 10px; transform-style: preserve-3d; }
-    #scene2 .s2-carousel-stage { position: relative; width: 100%; height: 90%; display: flex; align-items: flex-start; justify-content: center; transform-style: preserve-3d; }
-    #scene2 .s2-card { position: absolute; width: 66%; height: 92%; border-radius: 16px; overflow: hidden; box-shadow: -12px 18px 36px rgba(0, 0, 0, 0.65); background: #141416; transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, filter 0.65s ease; display: flex; flex-direction: column; justify-content: flex-end; will-change: transform, opacity, filter; }
-    #scene2 .s2-card:nth-child(1) { --pill-color: #ff9f1c; }
-    #scene2 .s2-card:nth-child(2) { --pill-color: #ff4d6d; }
-    #scene2 .s2-card:nth-child(3) { --pill-color: #38bdf8; }
-    #scene2 .s2-card:nth-child(4) { --pill-color: #4ade80; }
-    #scene2 .s2-card:nth-child(5) { --pill-color: #c084fc; }
-    #scene2 .s2-card[data-pos="0"] { transform: translate3d(0, 0, 24px) scale(0.7); transform-origin: center top; opacity: 1; filter: blur(0px) brightness(1); z-index: 5; }
-    #scene2 .s2-card[data-pos="1"] { transform: translate3d(36%, 0, 6px) scale(0.588); transform-origin: center top; opacity: 0.9; filter: blur(1.5px) brightness(0.8); z-index: 4; }
-    #scene2 .s2-card[data-pos="2"] { transform: translate3d(61.6%, 0, -10px) scale(0.476); transform-origin: center top; opacity: 0.6; filter: blur(3px) brightness(0.6); z-index: 3; }
-    #scene2 .s2-card[data-pos="-1"] { transform: translate3d(-36%, 0, 6px) scale(0.588); transform-origin: center top; opacity: 0.9; filter: blur(1.5px) brightness(0.8); z-index: 4; }
-    #scene2 .s2-card[data-pos="-2"] { transform: translate3d(-61.6%, 0, -10px) scale(0.476); transform-origin: center top; opacity: 0.6; filter: blur(3px) brightness(0.6); z-index: 3; }
-    #scene2 .s2-card[data-pos="hidden"] { transform: translate3d(0, 0, -24px) scale(0.385); opacity: 0; filter: blur(4px); z-index: 1; pointer-events: none; }
-
-    /* SCENE 3 */
-    #scene3 .s3-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; transform-style: preserve-3d; }
-    #scene3 .s3-path-card { --pill-color: #ffd166; position: relative; width: 78%; height: 76%; transform: translateZ(18px) scale(0.7); transform-origin: center top; border-radius: 16px; overflow: hidden; background: #14161a url('europetoasia.png') center / cover no-repeat; box-shadow: -14px 20px 42px rgba(0, 0, 0, 0.68); user-select: none; display: flex; flex-direction: column; justify-content: center; }
-    #scene3 .s3-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-    .s3-trail-glow { fill: none; stroke: #ffffff; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: 0.45; filter: blur(4px); }
-    .s3-trail-line { fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95)); }
-    .s3-marker { fill: #ffffff; stroke: #facc15; stroke-width: 3; filter: drop-shadow(0 0 10px #ffffff); }
-    .s3-loc-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.4s ease, transform 0.4s ease; }
-    .s3-loc-pin.is-visible { opacity: 1; transform: translate(-50%, -100%) scale(1); }
-    .s3-loc-icon { width: 18px; height: 18px; color: #facc15; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9)); }
-    .s3-loc-label { padding: 1px 6px; border-radius: 5px; background: rgba(17, 18, 20, 0.85); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; font-family: 'Inter', 'Oswald', sans-serif; font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
-
-    /* SCENE 4 */
-    #scene4 .s4-card { --pill-color: #38bdf8; position: relative; width: 82%; height: 78%; transform: translateZ(18px) scale(0.7); transform-origin: center top; border-radius: 18px; overflow: hidden; background: #e9ecef; color: #181a1f; box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.68); display: flex; align-items: center; justify-content: center; font-family: 'Inter', 'Mina', sans-serif; }
-    .s4-phase { position: absolute; inset: 0; opacity: 0; transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .s4-phase.active { opacity: 1; }
-    .s4-cal-anim { animation: s4MonthPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    @keyframes s4MonthPop { 0% { opacity: 0; transform: translateY(10px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-    .s4-cal-header { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 18px 16px 8px; }
-    .s4-month { font-size: 26px; font-weight: 700; color: #141619; font-family: 'Inter', 'Baloo Da 2', 'Mina', sans-serif; }
-    .s4-year { font-size: 12px; font-weight: 600; color: #6b7280; }
-    .s4-days-row, .s4-dates-grid { width: 100%; display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 12px; text-align: center; }
-    .s4-days-row { font-size: 9px; font-weight: 600; color: #6b7280; margin-bottom: 6px; }
-    .s4-dates-grid { gap: 6px 2px; font-size: 13px; font-weight: 600; color: #1f2937; }
-    .s4-date-cell { padding: 5px 0; }
-    .s4-date-cell.muted { color: #9ca3af; }
-    .s4-date-cell.range-highlight { background: #3b3f46; color: #ffffff; }
-    .s4-date-cell.range-start { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
-    .s4-date-cell.range-end { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
-
-    /* SCENE 5 */
-    #scene5 .s5-card { --pill-color: #fb7185; position: relative; width: 80%; height: 76%; transform: translateZ(20px) scale(0.7); transform-origin: center top; border-radius: 18px; overflow: hidden; background: linear-gradient(160deg, #dc142c 0%, #5c040e 100%); box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 18px 18px; font-family: 'Anton', 'Oswald', sans-serif; }
-    #scene5 .s5-tag { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; color: #ffe082; margin-bottom: 8px; }
-    #scene5 .s5-title { font-size: 28px; line-height: 1.02; text-transform: uppercase; color: #ffffff; margin-bottom: 8px; }
-    #scene5 .s5-sub { font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 0.8px; color: rgba(255, 255, 255, 0.9); }
-
-    /* SCENE 6 */
-    #scene6 .s6-card { --pill-color: #facc15; position: relative; width: 86%; height: 74%; transform: translateZ(22px) scale(0.72); transform-origin: center top; border-radius: 18px; overflow: hidden; background-color: #e42313; background-image: linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px); background-size: 36px 36px; box-shadow: -14px 22px 46px rgba(0, 0, 0, 0.72); display: flex; flex-direction: column; justify-content: center; padding: 14px; font-family: 'Inter', sans-serif; }
-    #scene6 .s6-badge { position: absolute; top: 18px; left: 12px; font-family: 'Oswald', sans-serif; font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: #ffffff; background: rgba(0, 0, 0, 0.28); padding: 3px 9px; border-radius: 999px; }
-    #scene6 .s6-timeline { position: relative; width: 100%; height: 18px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; margin-top: 12px; padding: 0 12px; }
-    #scene6 .s6-track { position: absolute; left: 12px; right: 12px; height: 2px; background: rgba(255, 255, 255, 0.35); }
-    #scene6 .s6-track-fill { height: 100%; width: 0%; background: #ffffff; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-    #scene6 .s6-node { position: relative; z-index: 2; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); transition: transform 0.35s ease, background 0.35s ease; }
-    #scene6 .s6-node.active { background: #ffffff; transform: scale(1.4); box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); }
-    #scene6 .s6-stage { position: relative; width: 100%; height: 140px; display: flex; align-items: center; justify-content: center; }
-    .s6-step-item { position: absolute; opacity: 0; transform: translateY(16px) scale(0.88); transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); display: flex; align-items: center; justify-content: center; }
-    .s6-step-item.active { opacity: 1; transform: translateY(0) scale(1); }
-    .s6-white-box { width: 96px; height: 118px; background: #ffffff; color: #16181d; border-radius: 10px; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; font-weight: 800; font-size: 13px; line-height: 1.15; }
-    .s6-stacked-wrap { display: flex; align-items: center; gap: 10px; }
-    .s6-sketch-box { width: 96px; height: 96px; background: #fffdfb; border-radius: 8px; border: 2px solid #2b2d31; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; overflow: hidden; }
-    .s6-sketch-box div { border: 1px dashed #6b7280; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #4b5563; font-weight: 700; }
-    .s6-mood-card { width: 196px; height: 102px; background: #f5d8b8; color: #2b1d12; border-radius: 12px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28); padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; }
-    .s6-mood-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; }
-    .s6-swatches { display: flex; gap: 6px; align-items: center; }
-    .s6-swatch { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(0, 0, 0, 0.2); }
-    .s6-ai-icon { width: 78px; height: 78px; border-radius: 14px; background: #ff9a00; border: 4px solid #330000; color: #330000; display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; font-size: 38px; font-weight: 800; box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35); }
-
-    /* SCENE 7 */
-    #scene7 .s7-wrap { position: relative; width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: center; transform-style: preserve-3d; }
-    #scene7 .s7-card-group { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-start; padding-top: 4px; transform-style: preserve-3d; will-change: transform, opacity; }
-    #scene7 .s7-card { position: absolute; width: 58%; aspect-ratio: 3 / 4; border-radius: 18px; background: #161b26; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.75); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.5s ease; will-change: transform, opacity; }
-    #scene7 .s7-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none; }
-
-    /* SCENE 8 */
-    #scene8 .s8-wrap { position: relative; width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: center; padding-top: 4px; transform-style: preserve-3d; }
-    #scene8 .s8-back-card { position: absolute; width: 78%; height: 68%; border-radius: 16px; background: #141926; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: -12px 18px 36px rgba(0, 0, 0, 0.65); transform-origin: center top; pointer-events: none; }
-    #scene8 .s8-back-card.back-1 { transform: translate3d(18px, 14px, -18px) scale(0.7); opacity: 0.75; }
-    #scene8 .s8-back-card.back-2 { transform: translate3d(-16px, 22px, -32px) scale(0.68); opacity: 0.5; }
-    #scene8 .s8-window-card { --pill-color: #38bdf8; position: relative; width: 82%; height: 70%; border-radius: 16px; overflow: hidden; background: #0d111a; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: -16px 24px 48px rgba(0, 0, 0, 0.78); transform: translateZ(20px) scale(0.74); transform-origin: center top; display: flex; flex-direction: column; }
-    #scene8 .s8-titlebar { height: 26px; background: #131826; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; gap: 6px; padding: 0 12px; flex-shrink: 0; z-index: 5; }
-    #scene8 .s8-dot { width: 9px; height: 9px; border-radius: 50%; }
-    #scene8 .s8-dot.red { background: #ff5f56; }
-    #scene8 .s8-dot.yellow { background: #ffbd2e; }
-    #scene8 .s8-dot.green { background: #27c93f; }
-    #scene8 .s8-stage-body { position: relative; flex: 1; width: 100%; overflow: hidden; background: #0b0e14; }
-    #scene8 .s8-video-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.22; pointer-events: none; z-index: 1; }
-    .s8-photo-card { position: absolute; inset: 12px; border-radius: 12px; overflow: hidden; background: #141926; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65); opacity: 0; transform: translate3d(0, 48px, -24px) scale(0.86); transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; z-index: 2; pointer-events: none; }
-    .s8-photo-card.is-prev { opacity: 0.35; transform: translate3d(0, -14px, -12px) scale(0.95); z-index: 2; }
-    .s8-photo-card.is-active { opacity: 1; transform: translate3d(0, 0, 12px) scale(1); z-index: 4; }
-    .s8-photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    /* Floating Landscape Control Bar */
-    .controls { position: fixed; bottom: 14px; right: 18px; background: rgba(20, 20, 22, 0.88); backdrop-filter: blur(10px); padding: 8px 12px; border-radius: 12px; display: flex; align-items: center; gap: 7px; z-index: 30; font-family: 'Oswald', sans-serif; border: 1px solid rgba(255, 255, 255, 0.12); }
-    .controls button { background: #dc142c; color: #ffffff; border: none; border-radius: 6px; padding: 5px 9px; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
-    .controls button.secondary { background: #2f3136; }
-    .progress-wrap { width: 78px; height: 5px; background: rgba(255, 255, 255, 0.18); border-radius: 999px; overflow: hidden; }
-    .progress-bar { height: 100%; width: 0%; background: #dc142c; transition: width 0.15s linear; }
-    .time-label { font-size: 11px; color: #e5e7eb; min-width: 56px; text-align: right; }
-  </style>
+  .deck-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 3;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+  }
+</style>
 </head>
 <body>
 
-  <div class="landscape-stage">
-    <div class="canvas-9x16">
+<div class="stage" id="stage">
+  <div class="card-group" id="cardGroup"></div>
+</div>
 
-      <!-- SCENE 1 -->
-      <section class="iso-scene is-active" id="scene1" data-dir="right">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-        </div>
-        <div class="scene-time-hud" data-scene-hud="1">সিন ১ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header">
-              <span class="bird-icon-card" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span>
-              <span class="guest-bird-label">অতিথি পাখি</span>
-            </div>
-            <div class="guest-bird-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1">
-              <p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p>
-              <p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p>
-            </div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera>
-          <div class="s1-side-card">
-            <span class="top-accent-pill"></span>
-            <span class="s1-side-sweep">অতিথি পাখি</span>
-            <div class="s1-side-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="s1-main-card">
-            <video class="card-bg-video" src="video01.mp4" autoplay loop muted playsinline></video>
-            <span class="top-accent-pill"></span>
-          </div>
-        </div>
-      </section>
+<script>
+  const TOTAL_SCENES = 9;
 
-      <!-- SCENE 2 -->
-      <section class="iso-scene" id="scene2" data-dir="left">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-        </div>
-        <div class="scene-time-hud" data-scene-hud="2">সিন ২ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera><div class="s2-wrap"><div class="s2-carousel-stage" id="s2CarouselStage"></div></div></div>
-      </section>
+  // মূল ৫টি কার্ড
+  const baseCards = [
+    { title: "Picture 01", sub: "Featured View", img: "picture01.jpg" },
+    { title: "Picture 02", sub: "Highlight Shot", img: "picture02.jpg" },
+    { title: "Picture 03", sub: "Detailed Frame", img: "picture03.png" },
+    { title: "Picture 05", sub: "Special Angle", img: "picture05.jpg" },
+    { title: "Picture 07", sub: "Final Showcase", img: "picture07.jpg" }
+  ];
 
-      <!-- SCENE 3 -->
-      <section class="iso-scene" id="scene3" data-dir="bottom">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-        </div>
-        <div class="scene-time-hud" data-scene-hud="3">সিন ৩ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera>
-          <div class="s3-wrap">
-            <div class="s3-path-card" id="s3PathCard">
-              <span class="top-accent-pill"></span>
-              <svg class="s3-svg" viewBox="0 0 300 420" preserveAspectRatio="none">
-                <path id="s3GlowPath" class="s3-trail-glow" d="" />
-                <path id="s3MainPath" class="s3-trail-line" d="" />
-                <circle id="s3Marker" class="s3-marker" cx="0" cy="0" r="6" opacity="0" />
-              </svg>
-              <div class="s3-loc-pin" id="s3PinEurope" style="left: 22.6%; top: 37.6%;"><svg class="s3-loc-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/></svg><span class="s3-loc-label">Europe</span></div>
-              <div class="s3-loc-pin" id="s3PinSouthAsia" style="left: 79.3%; top: 51.2%;"><svg class="s3-loc-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/></svg><span class="s3-loc-label">South Asia</span></div>
-            </div>
-          </div>
-        </div>
-      </section>
+  // সিন ১–৮ এর কার্ড ডেটা
+  function getSceneCards(sceneNumber) {
+    const cards = baseCards.map(c => ({ ...c }));
 
-      <!-- SCENE 4 -->
-      <section class="iso-scene" id="scene4" data-dir="top">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-        </div>
-        <div class="scene-time-hud" data-scene-hud="4">সিন ৪ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera>
-          <div class="s4-card">
-            <span class="top-accent-pill"></span>
-            <div class="s4-phase active" id="s4CalPhase">
-              <div class="s4-cal-header"><span class="s4-month" id="s4MonthLabel">Sep</span><span class="s4-year" id="s4YearLabel">2026</span></div>
-              <div class="s4-days-row"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-              <div class="s4-dates-grid" id="s4CalendarGrid"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCENE 5 -->
-      <section class="iso-scene" id="scene5" data-dir="diag">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-        </div>
-        <div class="scene-time-hud" data-scene-hud="5">সিন ৫ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera>
-          <div class="s5-card"><span class="top-accent-pill"></span><div class="s5-tag">SCENE 05 &bull; HIGHLIGHT</div><div class="s5-title">FROM 25 TO MILLIONS</div><div class="s5-sub">ISOMETRIC 9:16 MOTION REEL</div></div>
-        </div>
-      </section>
-
-      <!-- SCENE 6 -->
-      <section class="iso-scene" id="scene6" data-dir="right">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-        </div>
-        <div class="scene-time-hud" data-scene-hud="6">সিন ৬ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera>
-          <div class="s6-card">
-            <span class="top-accent-pill"></span>
-            <div class="s6-badge">SCENE 06 &bull; WORKFLOW</div>
-            <div class="s6-timeline"><div class="s6-track"><div class="s6-track-fill" id="s6TrackFill"></div></div><span class="s6-node active" data-s6node="0"></span><span class="s6-node" data-s6node="1"></span><span class="s6-node" data-s6node="2"></span><span class="s6-node" data-s6node="3"></span></div>
-            <div class="s6-stage">
-              <div class="s6-step-item active" data-s6step="0"><div class="s6-white-box">DESIGN<br>BRIEF</div></div>
-              <div class="s6-step-item" data-s6step="1"><div class="s6-stacked-wrap"><div class="s6-white-box" style="width:82px;height:102px;font-size:10px;transform:rotate(-8deg);">INSPIRATION</div><div class="s6-sketch-box"><div>CUP</div><div>TYPE</div><div>GRID</div><div>SKETCH</div></div></div></div>
-              <div class="s6-step-item" data-s6step="2"><div class="s6-mood-card"><div class="s6-mood-top"><span>CRUSHED</span><span style="font-family:Georgia,serif;font-style:italic;color:#6f4518;">coffee</span></div><div class="s6-swatches"><span class="s6-swatch" style="background:#1c1917;"></span><span class="s6-swatch" style="background:#a47148;"></span><span class="s6-swatch" style="background:#d4a373;"></span><span style="font-size:10px;font-weight:700;margin-left:auto;">BRAND BOARD</span></div></div></div>
-              <div class="s6-step-item" data-s6step="3"><div class="s6-ai-icon">Ai</div></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCENE 7 -->
-      <section class="iso-scene" id="scene7" data-dir="bottom">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-        </div>
-        <div class="scene-time-hud" data-scene-hud="7">সিন ৭ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera><div class="s7-wrap"><div class="s7-card-group" id="s7CardGroup"></div></div></div>
-      </section>
-
-      <!-- SCENE 8 -->
-      <section class="iso-scene" id="scene8" data-dir="left">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-        </div>
-        <div class="scene-time-hud" data-scene-hud="8">সিন ৮ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline" aria-hidden="true"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera>
-          <div class="s8-wrap">
-            <div class="s8-back-card back-2"></div>
-            <div class="s8-back-card back-1"></div>
-            <div class="s8-window-card">
-              <span class="top-accent-pill"></span>
-              <div class="s8-titlebar"><span class="s8-dot red"></span><span class="s8-dot yellow"></span><span class="s8-dot green"></span></div>
-              <div class="s8-stage-body" id="s8StageBody">
-                <video class="s8-video-fallback" src="video_1.mp4" autoplay loop muted playsinline></video>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
-
-    <div class="controls">
-      <button id="togglePlayBtn" type="button">PAUSE</button>
-      <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
-      <button id="restartBtn" class="secondary" type="button">REPLAY</button>
-      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 59.8s</div>
-    </div>
-  </div>
-
-  <script>
-    const SoundFX = (() => {
-      let ctx = null, enabled = true;
-      function ensureCtx() {
-        if (!enabled) return null;
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
-        }
-        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
-        return ctx;
-      }
-      function playWhoosh(startFreq = 190, endFreq = 420, duration = 0.22) {
-        const audioCtx = ensureCtx(); if (!audioCtx) return;
-        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(startFreq, now); osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.08, now + duration * 0.35); gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + duration + 0.02);
-      }
-      function playTick(freq = 560, duration = 0.06) {
-        const audioCtx = ensureCtx(); if (!audioCtx) return;
-        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.05, now + 0.01); gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + duration + 0.01);
-      }
-      function playSwoosh(freq = 260) {
-        const audioCtx = ensureCtx(); if (!audioCtx) return;
-        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(65, now + 0.32);
-        gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.34);
-      }
-      return { playWhoosh, playTick, playSwoosh, setEnabled: (v) => { enabled = v; if (enabled) ensureCtx(); }, isEnabled: () => enabled };
-    })();
-
-    const S2_SLIDES = Object.freeze([{ video: "video01.mp4" }, { video: "paki04.mp4" }, { video: "paki05.mp4" }, { video: "video01.mp4" }, { video: "video01.mp4" }]);
-    const S4_MONTHS = Object.freeze([
-      Object.freeze({ month: "Sep", year: "2026", startOffset: 1, days: 30, highlight: [14, 15] }),
-      Object.freeze({ month: "Oct", year: "2026", startOffset: 3, days: 31, highlight: [10, 11] }),
-      Object.freeze({ month: "Nov", year: "2026", startOffset: 6, days: 30, highlight: [18, 19] }),
-      Object.freeze({ month: "December", year: "2026", startOffset: 1, days: 31, highlight: [16, 17] })
-    ]);
-    const S7_CARDS_DATA = Object.freeze([
-      Object.freeze({ video: "paki01.mp4", pillColor: "#ff4d6d" }),
-      Object.freeze({ video: "paki01.mp4", pillColor: "#ffbe0b" }),
-      Object.freeze({ video: "video01.mp4", pillColor: "#38bdf8" }),
-      Object.freeze({ video: "paki01.mp4", pillColor: "#4ade80" }),
-      Object.freeze({ video: "paki04.mp4", pillColor: "#c084fc" })
-    ]);
-    const S8_SLIDES = Object.freeze([
-      Object.freeze({ src: "s8_img1.jpg", alt: "Scene 8 Photo 1" }),
-      Object.freeze({ src: "s8_img2.jpg", alt: "Scene 8 Photo 2" }),
-      Object.freeze({ src: "s8_img3.jpg", alt: "Scene 8 Photo 3" })
-    ]);
-
-    const sceneEls = [1,2,3,4,5,6,7,8].map(n => document.getElementById(`scene${n}`));
-    const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
-    const sceneHudEls = Array.from(document.querySelectorAll("[data-scene-hud]"));
-    const s2CarouselStage = document.getElementById("s2CarouselStage");
-    const s3GlowPath = document.getElementById("s3GlowPath");
-    const s3MainPath = document.getElementById("s3MainPath");
-    const s3Marker = document.getElementById("s3Marker");
-    const s3PinEurope = document.getElementById("s3PinEurope");
-    const s3PinSouthAsia = document.getElementById("s3PinSouthAsia");
-    const s4CalPhase = document.getElementById("s4CalPhase");
-    const s4MonthLabel = document.getElementById("s4MonthLabel");
-    const s4YearLabel = document.getElementById("s4YearLabel");
-    const s4CalendarGrid = document.getElementById("s4CalendarGrid");
-    const s6TrackFill = document.getElementById("s6TrackFill");
-    const s6Nodes = Array.from(document.querySelectorAll("[data-s6node]"));
-    const s6Steps = Array.from(document.querySelectorAll("[data-s6step]"));
-    const s7CardGroup = document.getElementById("s7CardGroup");
-    const s8StageBody = document.getElementById("s8StageBody");
-    const progressBar = document.getElementById("progressBar");
-    const timeLabel = document.getElementById("timeLabel");
-    const togglePlayBtn = document.getElementById("togglePlayBtn");
-    const soundBtn = document.getElementById("soundBtn");
-    const restartBtn = document.getElementById("restartBtn");
-
-    function playVideosInContainer(container) {
-      if (!container) return;
-      container.querySelectorAll("video").forEach(v => { v.muted = true; v.play().catch(() => {}); });
+    if (sceneNumber === 2) {
+      cards[1] = { title: "Paki 04", sub: "Highlight Video", img: "paki04.mp4" };
+      cards[2] = { title: "Paki 05", sub: "Detailed Video", img: "paki05.mp4" };
     }
 
-    s2CarouselStage.innerHTML = S2_SLIDES.map((item, i) => `<div class="s2-card" data-idx="${i}"><video class="card-bg-video" src="${item.video}" autoplay loop muted playsinline></video><span class="top-accent-pill"></span></div>`).join("");
-    const s2Cards = Array.from(document.querySelectorAll("#s2CarouselStage .s2-card"));
+    if (sceneNumber === 7) {
+      cards[1] = { title: "Paki 01", sub: "Highlight Video", img: "paki01.mp4" };
+    }
 
-    const s8PhotoCards = S8_SLIDES.map((item) => {
-      const card = document.createElement("div");
-      card.className = "s8-photo-card";
-      card.innerHTML = `<img src="${item.src}" alt="${item.alt}" />`;
-      s8StageBody.appendChild(card);
+    return cards;
+  }
+
+  // সিন ৯: video_1.mp4 স্টাইলের ডেক ফ্যান কার্ডগুলো
+  const scene9DeckCards = [
+    { title: "Picture 01", sub: "Deck Showcase • 01", img: "picture01.jpg" },
+    { title: "Paki 04", sub: "Motion Reel • 02", img: "paki04.mp4" },
+    { title: "Picture 03", sub: "Deck Showcase • 03", img: "picture03.png" },
+    { title: "Paki 05", sub: "Motion Reel • 04", img: "paki05.mp4" },
+    { title: "Paki 01", sub: "Finale Reel • 05", img: "paki01.mp4" }
+  ];
+
+  const stage = document.getElementById('stage');
+  const cardGroup = document.getElementById('cardGroup');
+  let timeouts = [];
+  let currentScene = 1;
+
+  function clearAllTimers() {
+    timeouts.forEach(t => clearTimeout(t));
+    timeouts = [];
+  }
+
+  function playSwoosh(freq = 260) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.35);
+
+      gain.gain.setValueAtTime(0.05, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (e) {}
+  }
+
+  function isVideo(fileName) {
+    return /\.(mp4|webm|ogg)$/i.test(fileName);
+  }
+
+  function getInitialTransform(fromSide) {
+    if (fromSide === 'left') {
+      return 'translate3d(-140%, 30px, 120px) rotateY(20deg) rotateZ(-7deg) scale(1.08)';
+    }
+    return 'translate3d(140%, 30px, 120px) rotateY(-20deg) rotateZ(7deg) scale(1.08)';
+  }
+
+  function getExitTransform(toSide) {
+    if (toSide === 'right') {
+      return 'translate3d(145%, 20px, 100px) rotateY(18deg) rotateZ(6deg) scale(0.95)';
+    }
+    return 'translate3d(-145%, 20px, 100px) rotateY(-18deg) rotateZ(-6deg) scale(0.95)';
+  }
+
+  function createCards(cardsData, fromSide) {
+    cardGroup.style.transition = 'none';
+    cardGroup.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
+    cardGroup.style.opacity = '1';
+    cardGroup.innerHTML = '';
+
+    return cardsData.map((data, index) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.zIndex = index + 1;
+      card.style.opacity = '0';
+      card.style.transform = getInitialTransform(fromSide);
+
+      const mediaTag = isVideo(data.img)
+        ? `<video src="${data.img}" autoplay muted loop playsinline></video>`
+        : `<img src="${data.img}" alt="${data.title}">`;
+
+      card.innerHTML = `
+        ${mediaTag}
+        <div class="card-info">
+          <div class="card-title">${data.title}</div>
+          <div class="card-sub">${data.sub}</div>
+        </div>
+      `;
+      cardGroup.appendChild(card);
       return card;
     });
-    let s8StepIdx = -1;
+  }
 
-    function updateS8Steps(stepIndex, playTickSound = true) {
-      if (stepIndex === s8StepIdx) return;
-      s8StepIdx = stepIndex;
-      s8PhotoCards.forEach((card, i) => {
-        card.classList.remove("is-active", "is-prev");
-        if (i === stepIndex) card.classList.add("is-active");
-        else if (i < stepIndex) card.classList.add("is-prev");
-      });
-      if (playTickSound) SoundFX.playSwoosh(240 + stepIndex * 40);
-    }
+  function runPhase({ cardsData, fromSide, toSide, onComplete }) {
+    stage.classList.remove('deck-mode');
+    const cardElements = createCards(cardsData, fromSide);
+    void cardGroup.offsetWidth;
 
-    let s4CurrentMonthIdx = -1;
-    function renderS4Month(monthIdx, playTick = false) {
-      const m = S4_MONTHS[monthIdx] || S4_MONTHS[0];
-      s4MonthLabel.textContent = m.month; s4YearLabel.textContent = m.year;
-      const cells = [];
-      for (let i = 0; i < m.startOffset; i++) cells.push(`<div class="s4-date-cell muted">${26 + i}</div>`);
-      for (let d = 1; d <= m.days; d++) {
-        let cls = "s4-date-cell";
-        if (d === m.highlight[0]) cls += " range-highlight range-start";
-        else if (d === m.highlight[1]) cls += " range-highlight range-end";
-        cells.push(`<div class="${cls}">${d}</div>`);
-      }
-      const rem = (7 - (cells.length % 7)) % 7;
-      for (let r = 1; r <= rem; r++) cells.push(`<div class="s4-date-cell muted">${r}</div>`);
-      s4CalendarGrid.innerHTML = cells.join("");
-      s4CalPhase.classList.remove("s4-cal-anim"); void s4CalPhase.offsetWidth; s4CalPhase.classList.add("s4-cal-anim");
-      if (playTick) SoundFX.playTick(540 + monthIdx * 45, 0.05);
-    }
+    const inInterval = 850;
+    const enterDuration = 1250;
+    const zoomDelay = 850;
+    const zoomDuration = 2200;
+    const exitDuration = 1250;
+    const activeX = fromSide === 'left' ? -26 : 26;
 
-    const S3_EUROPE_TO_ASIA_POINTS = Object.freeze([{ x: 68, y: 158 }, { x: 118, y: 192 }, { x: 168, y: 214 }, { x: 208, y: 204 }, { x: 238, y: 215 }]);
-    function syncScene3Pins() {
-      const start = S3_EUROPE_TO_ASIA_POINTS[0], end = S3_EUROPE_TO_ASIA_POINTS[S3_EUROPE_TO_ASIA_POINTS.length - 1];
-      s3PinEurope.style.left = `${(start.x / 300) * 100}%`; s3PinEurope.style.top = `${(start.y / 420) * 100}%`;
-      s3PinSouthAsia.style.left = `${(end.x / 300) * 100}%`; s3PinSouthAsia.style.top = `${(end.y / 420) * 100}%`;
-    }
-    let s3TrailProgress = 0, s3TrailPlaying = false;
-    const S3_TRAIL_DURATION = 2200;
-    function buildSmoothSvgPath(pts) {
-      if (!pts.length) return "";
-      let d = `M ${pts[0].x} ${pts[0].y}`;
-      for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
-        d += ` Q ${pts[i].x} ${pts[i].y}, ${mx} ${my}`;
-      }
-      const last = pts[pts.length - 1];
-      return `${d} L ${last.x} ${last.y}`;
-    }
-    function triggerS3Trail() {
-      syncScene3Pins();
-      s3PinEurope.classList.remove("is-visible"); s3PinSouthAsia.classList.remove("is-visible");
-      const d = buildSmoothSvgPath(S3_EUROPE_TO_ASIA_POINTS);
-      s3GlowPath.setAttribute("d", d); s3MainPath.setAttribute("d", d);
-      const len = s3MainPath.getTotalLength();
-      s3MainPath.style.strokeDasharray = len; s3MainPath.style.strokeDashoffset = len;
-      s3GlowPath.style.strokeDasharray = len; s3GlowPath.style.strokeDashoffset = len;
-      s3TrailProgress = 0; s3TrailPlaying = true; s3Marker.setAttribute("opacity", "1");
-      requestAnimationFrame(() => s3PinEurope.classList.add("is-visible"));
-      SoundFX.playTick(680, 0.05);
-    }
+    cardElements.forEach((card, i) => {
+      const t = setTimeout(() => {
+        card.style.transition = `transform ${enterDuration}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease, filter 0.85s ease`;
+        card.style.opacity = '1';
+        card.style.filter = 'brightness(1)';
+        card.style.transform = `translate3d(${activeX}px, 0px, 0px) rotateY(0deg) rotateZ(0deg) scale(1)`;
+        playSwoosh(240 + i * 22);
 
-    let s7Timers = [];
-    function clearS7Timers() { s7Timers.forEach(t => clearTimeout(t)); s7Timers = []; }
-    function buildS7Cards() {
-      s7CardGroup.style.transition = "none"; s7CardGroup.style.transform = "translate3d(0px, 0px, 0px) scale(1)"; s7CardGroup.style.opacity = "1"; s7CardGroup.innerHTML = "";
-      return S7_CARDS_DATA.map((data, index) => {
-        const card = document.createElement("div");
-        card.className = "s7-card"; card.style.setProperty("--pill-color", data.pillColor); card.style.zIndex = index + 1; card.style.opacity = "0";
-        card.style.transform = "translate3d(135%, 24px, 90px) rotateY(-18deg) rotateZ(6deg) scale(1.05)";
-        card.innerHTML = `<span class="top-accent-pill"></span><video src="${data.video}" autoplay loop muted playsinline></video>`;
-        s7CardGroup.appendChild(card); return card;
-      });
-    }
-    function startScene7Sequence() {
-      clearS7Timers();
-      const cardElements = buildS7Cards(); playVideosInContainer(s7CardGroup); void s7CardGroup.offsetWidth;
-      cardElements.forEach((card, i) => {
-        const t = setTimeout(() => {
-          if (!isPlaying) return;
-          card.style.transition = "transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.45s ease";
-          card.style.opacity = "1"; card.style.filter = "brightness(1)"; card.style.transform = "translate3d(20px, 0px, 0px) rotateY(0deg) rotateZ(0deg) scale(1)";
-          SoundFX.playSwoosh(260 + i * 25);
-          for (let j = 0; j < i; j++) {
-            const depth = i - j;
-            cardElements[j].style.transform = `translate3d(${20 - depth * 18}px, ${-depth * 10}px, ${-depth * 32}px) rotateY(${depth * 3}deg) rotateZ(${depth * 2}deg) scale(${Math.max(0.74, 1 - depth * 0.05)})`;
-            cardElements[j].style.filter = `brightness(${Math.max(0.35, 1 - depth * 0.15)})`;
-          }
-          if (i === cardElements.length - 1) {
-            s7Timers.push(setTimeout(() => {
-              card.style.transition = "transform 900ms cubic-bezier(0.25, 1, 0.5, 1), opacity 0.45s ease, filter 0.5s ease";
-              card.style.transform = "translate3d(0px, 0px, 36px) scale(1.08)";
-            }, 350));
-          }
-        }, i * 420 + 100);
-        s7Timers.push(t);
-      });
-    }
+        for (let j = 0; j < i; j++) {
+          const depth = i - j;
+          const dirSign = fromSide === 'left' ? 1 : -1;
+          const offsetX = activeX + (dirSign * depth * 24);
+          const offsetY = -depth * 14;
+          const scale = Math.max(0.72, 1 - depth * 0.055);
+          const brightness = Math.max(0.32, 1 - depth * 0.16);
+          const rotateZ = -dirSign * depth * 2.4;
+          const rotateY = -dirSign * depth * 3.5;
 
-    const SCENE_DURATIONS = [3800, 5600, 4400, 6000, 3200, 7800, 15600, 13400];
-    const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
-    let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1, s2ActiveIdx = 0, s2Timer = 0;
-    const S2_INTERVAL = 1100;
-
-    function format00Time(ms) {
-      const c = Math.max(0, ms), sec = Math.floor(c / 1000), h = Math.floor((c % 1000) / 10);
-      return `${String(sec).padStart(2, "0")}.${String(h).padStart(2, "0")}`;
-    }
-    function updateSceneHud() {
-      const formatted = format00Time(elapsedInScene);
-      sceneHudEls.forEach((hud, idx) => { hud.textContent = `সিন ${idx + 1} - টাইম ${idx === currentScene ? formatted : "00.00"}`; });
-    }
-    function renderS2Positions(centerIdx) {
-      const total = s2Cards.length;
-      s2Cards.forEach((card, i) => {
-        let diff = (i - centerIdx + total) % total; if (diff > total / 2) diff -= total;
-        card.setAttribute("data-pos", diff === 0 ? "0" : diff === 1 ? "1" : diff === 2 ? "2" : diff === -1 ? "-1" : diff === -2 ? "-2" : "hidden");
-      });
-    }
-    function updateS6Timeline(stepIndex, playTickSound = true) {
-      if (stepIndex === s6StepIdx) return; s6StepIdx = stepIndex;
-      s6TrackFill.style.width = `${(stepIndex / (s6Steps.length - 1)) * 100}%`;
-      s6Nodes.forEach((n, i) => n.classList.toggle("active", i <= stepIndex));
-      s6Steps.forEach((s, i) => s.classList.toggle("active", i === stepIndex));
-      if (playTickSound) SoundFX.playTick(480 + stepIndex * 70, 0.06);
-    }
-    function applyIsometricCamera(sceneIndex, progress) {
-      const cam = cameraEls[sceneIndex]; if (!cam) return;
-      const wave = Math.sin(progress * Math.PI);
-      cam.style.transform = `rotateX(${(25 + wave * 6).toFixed(2)}deg) rotateZ(${(-20 + progress * 10).toFixed(2)}deg) translate3d(${((progress - 0.5) * 20).toFixed(1)}px, ${((0.5 - progress) * 8).toFixed(1)}px, ${(wave * 18).toFixed(1)}px) scale(${(0.87 + wave * 0.05).toFixed(3)})`;
-    }
-    function applyScene(idx, playSound = true) {
-      currentScene = idx; elapsedInScene = 0; s4CurrentMonthIdx = -1; clearS7Timers(); updateSceneHud();
-      sceneEls.forEach((sec, i) => { sec.classList.remove("is-active"); if (i === idx) { void sec.offsetWidth; sec.classList.add("is-active"); } });
-      if (playSound) { const [f1, f2] = [[180,390],[240,480],[160,350],[320,520],[210,460],[260,540],[220,490],[200,450]][idx] || [200,420]; SoundFX.playWhoosh(f1, f2, 0.24); }
-      if (idx === 0) playVideosInContainer(sceneEls[0]);
-      else if (idx === 1) { s2ActiveIdx = 0; s2Timer = 0; renderS2Positions(0); playVideosInContainer(sceneEls[1]); }
-      else if (idx === 2) triggerS3Trail();
-      else if (idx === 3) { s4CalPhase.classList.add("active"); s4CurrentMonthIdx = 0; renderS4Month(0, false); }
-      else if (idx === 5) { s6StepIdx = -1; updateS6Timeline(0, false); }
-      else if (idx === 6) startScene7Sequence();
-      else if (idx === 7) { const v = sceneEls[7].querySelector("video"); if (v) v.currentTime = 0; playVideosInContainer(sceneEls[7]); s8StepIdx = -1; updateS8Steps(0, false); }
-      applyIsometricCamera(idx, 0);
-    }
-    function updateProgress() {
-      progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
-      timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
-    }
-    function loop(now) {
-      if (!lastTime) lastTime = now; const dt = now - lastTime; lastTime = now;
-      if (isPlaying) {
-        elapsedInScene += dt; totalElapsed += dt; const dur = SCENE_DURATIONS[currentScene];
-        applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur)); updateSceneHud();
-        if (currentScene === 1) { s2Timer += dt; if (s2Timer >= S2_INTERVAL) { s2Timer = 0; s2ActiveIdx = (s2ActiveIdx + 1) % s2Cards.length; renderS2Positions(s2ActiveIdx); SoundFX.playTick(520, 0.05); } }
-        if (currentScene === 2 && s3TrailPlaying) {
-          s3TrailProgress += dt / S3_TRAIL_DURATION; const t = Math.min(1, s3TrailProgress), len = s3MainPath.getTotalLength(), curLen = len * t;
-          s3MainPath.style.strokeDashoffset = len - curLen; s3GlowPath.style.strokeDashoffset = len - curLen;
-          const pt = s3MainPath.getPointAtLength(curLen); s3Marker.setAttribute("cx", pt.x); s3Marker.setAttribute("cy", pt.y);
-          if (t >= 0.85) s3PinSouthAsia.classList.add("is-visible"); if (t >= 1) s3TrailPlaying = false;
+          cardElements[j].style.transform =
+            `translate3d(${offsetX}px, ${offsetY}px, ${-depth * 40}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
+          cardElements[j].style.filter = `brightness(${brightness})`;
         }
-        if (currentScene === 3) { const stepDur = dur / S4_MONTHS.length, target = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / stepDur)); if (target !== s4CurrentMonthIdx) { s4CurrentMonthIdx = target; renderS4Month(target, true); } }
-        if (currentScene === 5) updateS6Timeline(Math.min(3, Math.floor((elapsedInScene / dur) * 4)), true);
-        if (currentScene === 7) updateS8Steps(Math.min(s8PhotoCards.length - 1, Math.floor((elapsedInScene / dur) * s8PhotoCards.length)), true);
-        if (elapsedInScene >= dur) { const next = currentScene + 1; if (next >= SCENE_DURATIONS.length) { totalElapsed = 0; applyScene(0, true); } else applyScene(next, true); }
-        updateProgress();
-      }
-      requestAnimationFrame(loop);
+
+        if (i === cardElements.length - 1) {
+          const zoomTimer = setTimeout(() => {
+            card.style.transition = `transform ${zoomDuration}ms cubic-bezier(0.25, 1, 0.5, 1), opacity 0.75s ease, filter 0.85s ease`;
+            card.style.transform = 'translate3d(0px, 0px, 50px) scale(1.12)';
+          }, zoomDelay);
+          timeouts.push(zoomTimer);
+        }
+      }, i * inInterval + 300);
+
+      timeouts.push(t);
+    });
+
+    const exitStartTime = (cardElements.length - 1) * inInterval + 300 + zoomDelay + zoomDuration;
+    const exitTimer = setTimeout(() => {
+      cardGroup.style.transition = `transform ${exitDuration}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 1s ease`;
+      cardGroup.style.transform = getExitTransform(toSide);
+      cardGroup.style.opacity = '0';
+      playSwoosh(175);
+    }, exitStartTime);
+
+    const finishTimer = setTimeout(() => {
+      if (onComplete) onComplete();
+    }, exitStartTime + exitDuration);
+
+    timeouts.push(exitTimer, finishTimer);
+  }
+
+  // সিন ৯: video_1.mp4-এর মতো ফ্যান/ডেক স্ট্যাক সাইকেল অ্যানিমেশন
+  function runScene9DeckFan(onComplete) {
+    stage.classList.add('deck-mode');
+    cardGroup.style.transition = 'none';
+    cardGroup.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
+    cardGroup.style.opacity = '1';
+    cardGroup.innerHTML = '';
+
+    const total = scene9DeckCards.length;
+    const elements = scene9DeckCards.map((data) => {
+      const card = document.createElement('div');
+      card.className = 'deck-card';
+      const mediaTag = isVideo(data.img)
+        ? `<video src="${data.img}" autoplay muted loop playsinline></video>`
+        : `<img src="${data.img}" alt="${data.title}">`;
+
+      card.innerHTML = `
+        <div class="deck-badge">↗</div>
+        ${mediaTag}
+        <div class="card-info">
+          <div class="card-title">${data.title}</div>
+          <div class="card-sub">${data.sub}</div>
+        </div>
+      `;
+      cardGroup.appendChild(card);
+      return card;
+    });
+
+    function layoutDeck(activeIndex, exitingIndex = -1) {
+      elements.forEach((card, idx) => {
+        if (idx === exitingIndex) {
+          card.style.zIndex = total + 5;
+          card.style.opacity = '0';
+          card.style.filter = 'brightness(1)';
+          card.style.transform = 'translate3d(130%, 60px, 80px) rotate(-14deg) scale(0.92)';
+          return;
+        }
+
+        const rel = (idx - activeIndex + total) % total;
+        if (rel === 0) {
+          card.style.zIndex = total + 1;
+          card.style.opacity = '1';
+          card.style.filter = 'brightness(1)';
+          card.style.transform = 'translate3d(0px, 0px, 40px) rotate(0deg) scale(1)';
+        } else {
+          const depth = rel;
+          const rotateDeg = -depth * 6.5;
+          const shiftX = -depth * 18;
+          const shiftY = -depth * 16;
+          const scale = Math.max(0.84, 1 - depth * 0.045);
+          const brightness = Math.max(0.55, 1 - depth * 0.14);
+
+          card.style.zIndex = total - depth;
+          card.style.opacity = depth <= 3 ? '0.92' : '0';
+          card.style.filter = `brightness(${brightness})`;
+          card.style.transform = `translate3d(${shiftX}px, ${shiftY}px, ${-depth * 35}px) rotate(${rotateDeg}deg) scale(${scale})`;
+        }
+      });
     }
 
-    togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
-    soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; if (n) SoundFX.playTick(640, 0.06); });
-    restartBtn.addEventListener("click", () => { totalElapsed = 0; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); updateProgress(); });
+    layoutDeck(0);
+    playSwoosh(270);
 
-    syncScene3Pins(); renderS2Positions(0); applyScene(0, false); updateProgress(); requestAnimationFrame(loop);
-  </script>
+    const stepDuration = 1650;
+    for (let step = 1; step <= total; step++) {
+      const t = setTimeout(() => {
+        const prev = (step - 1) % total;
+        const current = step % total;
+        layoutDeck(current, prev);
+        playSwoosh(250 + step * 18);
+
+        const settleTimer = setTimeout(() => {
+          layoutDeck(current, -1);
+        }, 520);
+        timeouts.push(settleTimer);
+      }, step * stepDuration);
+      timeouts.push(t);
+    }
+
+    const doneTimer = setTimeout(() => {
+      cardGroup.style.transition = 'opacity 0.7s ease, transform 0.8s ease';
+      cardGroup.style.opacity = '0';
+      cardGroup.style.transform = 'translate3d(-40px, 0px, 0px) scale(0.96)';
+      const afterFade = setTimeout(() => {
+        stage.classList.remove('deck-mode');
+        if (onComplete) onComplete();
+      }, 750);
+      timeouts.push(afterFade);
+    }, total * stepDuration + 900);
+
+    timeouts.push(doneTimer);
+  }
+
+  function startFullCycle() {
+    clearAllTimers();
+
+    if (currentScene === 9) {
+      runScene9DeckFan(() => {
+        const pauseTimer = setTimeout(() => {
+          currentScene = 1;
+          startFullCycle();
+        }, 2000);
+        timeouts.push(pauseTimer);
+      });
+      return;
+    }
+
+    const sceneCards = getSceneCards(currentScene);
+    const isFromLeft = currentScene % 2 === 0;
+
+    runPhase({
+      cardsData: sceneCards,
+      fromSide: isFromLeft ? 'left' : 'right',
+      toSide: isFromLeft ? 'right' : 'left',
+      onComplete: () => {
+        const pauseTimer = setTimeout(() => {
+          currentScene = currentScene >= TOTAL_SCENES ? 1 : currentScene + 1;
+          startFullCycle();
+        }, 2000);
+        timeouts.push(pauseTimer);
+      }
+    });
+  }
+
+  window.onload = startFullCycle;
+</script>
+
 </body>
 </html>
