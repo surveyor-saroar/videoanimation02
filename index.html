@@ -304,9 +304,50 @@
     #scene2 .s2-card[data-pos="-2"] { transform: translate3d(-61.6%, 0, -10px) scale(0.476); transform-origin: center top; opacity: 0.6; filter: blur(3px) brightness(0.6); z-index: 3; }
     #scene2 .s2-card[data-pos="hidden"] { transform: translate3d(0, 0, -24px) scale(0.385); opacity: 0; filter: blur(4px); z-index: 1; pointer-events: none; }
 
-    /* SCENE 3 */
+    /* SCENE 3 + SUDDEN FULLSCREEN 9:16 BORDERLESS MODE */
     #scene3 .s3-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; transform-style: preserve-3d; }
-    #scene3 .s3-path-card { --pill-color: #ffd166; position: relative; width: 78%; height: 76%; transform: translateZ(18px) scale(0.7); transform-origin: center top; border-radius: 16px; overflow: hidden; background: #14161a url('europetoasia.png') center / cover no-repeat; box-shadow: -14px 20px 42px rgba(0, 0, 0, 0.68); user-select: none; display: flex; flex-direction: column; justify-content: center; }
+    #scene3 .s3-path-card {
+      --pill-color: #ffd166;
+      position: relative;
+      width: 78%;
+      height: 76%;
+      transform: translateZ(18px) scale(0.7);
+      transform-origin: center top;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #14161a url('europetoasia.png') center / cover no-repeat;
+      box-shadow: -14px 20px 42px rgba(0, 0, 0, 0.68);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Sudden Borderless 9:16 Fullscreen State */
+    #scene3.is-fullscreen .iso-camera {
+      position: static;
+      transform: none !important;
+      padding-top: 0;
+    }
+    #scene3.is-fullscreen .s3-wrap {
+      position: static;
+      transform: none !important;
+    }
+    #scene3.is-fullscreen .s3-path-card {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      transform: none !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      z-index: 22;
+    }
+    #scene3.is-fullscreen .s3-path-card .top-accent-pill {
+      display: none !important;
+    }
+
     #scene3 .s3-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
     .s3-trail-glow { fill: none; stroke: #ffffff; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: 0.45; filter: blur(4px); }
     .s3-trail-line { fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95)); }
@@ -600,7 +641,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 46.4s</div>
+      <div class="time-label" id="timeLabel">0.0s / 50.0s</div>
     </div>
   </div>
 
@@ -724,6 +765,7 @@
       return `${d} L ${last.x} ${last.y}`;
     }
     function triggerS3Trail() {
+      sceneEls[2].classList.remove("is-fullscreen");
       syncScene3Pins();
       s3PinEurope.classList.remove("is-visible"); s3PinSouthAsia.classList.remove("is-visible");
       const d = buildSmoothSvgPath(S3_EUROPE_TO_ASIA_POINTS);
@@ -773,7 +815,8 @@
       });
     }
 
-    const SCENE_DURATIONS = [3800, 5600, 4400, 6000, 3200, 7800, 15600]; // Total = 46.4s
+    // Scene 3 duration = 8000ms (2s card + 3s fullscreen + 3s card)
+    const SCENE_DURATIONS = [3800, 5600, 8000, 6000, 3200, 7800, 15600]; // Total = 50.0s
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1, s2ActiveIdx = 0, s2Timer = 0;
     const S2_INTERVAL = 1100;
@@ -801,12 +844,14 @@
       if (playTickSound) SoundFX.playTick(480 + stepIndex * 70, 0.06);
     }
     function applyIsometricCamera(sceneIndex, progress) {
+      if (sceneIndex === 2 && sceneEls[2].classList.contains("is-fullscreen")) return;
       const cam = cameraEls[sceneIndex]; if (!cam) return;
       const wave = Math.sin(progress * Math.PI);
       cam.style.transform = `rotateX(${(25 + wave * 6).toFixed(2)}deg) rotateZ(${(-20 + progress * 10).toFixed(2)}deg) translate3d(${((progress - 0.5) * 20).toFixed(1)}px, ${((0.5 - progress) * 8).toFixed(1)}px, ${(wave * 18).toFixed(1)}px) scale(${(0.87 + wave * 0.05).toFixed(3)})`;
     }
     function applyScene(idx, playSound = true) {
       currentScene = idx; elapsedInScene = 0; s4CurrentMonthIdx = -1; clearS7Timers(); updateSceneHud();
+      sceneEls[2].classList.remove("is-fullscreen");
       sceneEls.forEach((sec, i) => { sec.classList.remove("is-active"); if (i === idx) { void sec.offsetWidth; sec.classList.add("is-active"); } });
       if (playSound) { const [f1, f2] = [[180,390],[240,480],[160,350],[320,520],[210,460],[260,540],[220,490]][idx] || [200,420]; SoundFX.playWhoosh(f1, f2, 0.24); }
       if (idx === 0) playVideosInContainer(sceneEls[0]);
@@ -825,6 +870,13 @@
       if (!lastTime) lastTime = now; const dt = now - lastTime; lastTime = now;
       if (isPlaying) {
         elapsedInScene += dt; totalElapsed += dt; const dur = SCENE_DURATIONS[currentScene];
+
+        // Scene 3 Sudden Borderless Fullscreen (2s to 5s)
+        if (currentScene === 2) {
+          const shouldBeFull = elapsedInScene >= 2000 && elapsedInScene < 5000;
+          sceneEls[2].classList.toggle("is-fullscreen", shouldBeFull);
+        }
+
         applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur)); updateSceneHud();
         if (currentScene === 1) { s2Timer += dt; if (s2Timer >= S2_INTERVAL) { s2Timer = 0; s2ActiveIdx = (s2ActiveIdx + 1) % s2Cards.length; renderS2Positions(s2ActiveIdx); SoundFX.playTick(520, 0.05); } }
         if (currentScene === 2 && s3TrailPlaying) {
