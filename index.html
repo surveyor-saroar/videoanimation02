@@ -417,11 +417,60 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 14px 8px 8px;
+      padding: 16px 8px 10px;
     }
 
-    #scene1 .s1-side-title { font-family: 'Anton', 'Oswald', sans-serif; font-size: 12px; line-height: 1.05; text-transform: uppercase; margin-bottom: 4px; }
-    #scene1 .s1-side-sub { font-family: 'Oswald', sans-serif; font-size: 9px; opacity: 0.92; }
+    .s1-side-sweep {
+      position: relative;
+      display: inline-block;
+      padding: 2px 6px;
+      font-family: 'Mina', 'Baloo Da 2', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+      z-index: 1;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .s1-side-sweep::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #facc15;
+      border-radius: 4px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    #scene1.is-active .s1-side-sweep::before {
+      animation: singleWordYellowSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards;
+    }
+
+    #scene1.is-active .s1-side-sweep {
+      animation: singleWordInkShift 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards;
+    }
+
+    .s1-side-underline {
+      width: 96px;
+      height: 14px;
+      margin-top: 4px;
+      transform: scaleX(0);
+      transform-origin: left center;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+    }
+
+    .s1-side-underline svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    #scene1.is-active .s1-side-underline {
+      animation: birdBrushSweepAndFix 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s 1 forwards;
+    }
 
     #scene1 .s1-main-card {
       --pill-color: #ffd166;
@@ -487,8 +536,6 @@
     .s4-date-cell.range-highlight { background: #3b3f46; color: #ffffff; }
     .s4-date-cell.range-start { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
     .s4-date-cell.range-end { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
-    .s4-the-phase { background: #2b2d31; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-    .s4-the-word { font-family: 'Inter', sans-serif; font-size: 46px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
 
     /* SCENE 5 */
     #scene5 .s5-card { --pill-color: #fb7185; position: relative; width: 80%; height: 76%; transform: translateZ(20px) scale(0.7); transform-origin: center top; border-radius: 18px; overflow: hidden; background: linear-gradient(160deg, #dc142c 0%, #5c040e 100%); box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 18px 18px; font-family: 'Anton', 'Oswald', sans-serif; }
@@ -537,7 +584,7 @@
   <div class="landscape-stage">
     <div class="canvas-9x16">
 
-      <!-- SCENE 1: ডান দিক থেকে এসে বাম দিকে যাবে -->
+      <!-- SCENE 1 -->
       <section class="iso-scene is-active" id="scene1" data-dir="right">
         <div class="tiles-mirror-overlay">
           <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
@@ -574,8 +621,13 @@
         <div class="iso-camera" data-camera>
           <div class="s1-side-card">
             <span class="top-accent-pill"></span>
-            <div class="s1-side-title">COCA-COLA<br>SOLD ONLY 25</div>
-            <div class="s1-side-sub">FIRST YEAR</div>
+            <span class="s1-side-sweep">অতিথি পাখি</span>
+            <div class="s1-side-underline" aria-hidden="true">
+              <svg viewBox="0 0 140 18" preserveAspectRatio="none">
+                <path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" />
+                <path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" />
+              </svg>
+            </div>
           </div>
           <div class="s1-main-card">
             <video class="card-bg-video" src="video01.mp4" autoplay loop muted playsinline></video>
@@ -584,7 +636,7 @@
         </div>
       </section>
 
-      <!-- SCENE 2: বাম দিক থেকে এসে ডান দিকে যাবে -->
+      <!-- SCENE 2 -->
       <section class="iso-scene" id="scene2" data-dir="left">
         <div class="tiles-mirror-overlay">
           <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
@@ -732,9 +784,6 @@
               </div>
               <div class="s4-days-row"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
               <div class="s4-dates-grid" id="s4CalendarGrid"></div>
-            </div>
-            <div class="s4-phase" id="s4ThePhase">
-              <div class="s4-the-phase"><div class="s4-the-word">THE</div></div>
             </div>
           </div>
         </div>
@@ -992,7 +1041,6 @@
       };
     })();
 
-    // সিন ২: ২য় কার্ডে paki04.mp4, ৩য় কার্ডে paki05.mp4 (বাকিগুলো আগের video01.mp4)
     const S2_SLIDES = [
       { video: "video01.mp4" },
       { video: "paki04.mp4" },
@@ -1001,15 +1049,13 @@
       { video: "video01.mp4" }
     ];
 
+    // সিন ৪: জানুয়ারি ও ফেব্রুয়ারি মুছে ফেলা হয়েছে (শুধু Sep, Oct, Nov)
     const S4_MONTHS = [
       { month: "Sep", year: "2026", startOffset: 1, days: 30, highlight: [14, 15] },
       { month: "Oct", year: "2026", startOffset: 3, days: 31, highlight: [10, 11] },
-      { month: "Nov", year: "2026", startOffset: 6, days: 30, highlight: [18, 19] },
-      { month: "Jan", year: "2027", startOffset: 4, days: 31, highlight: [12, 13] },
-      { month: "Feb", year: "2027", startOffset: 0, days: 28, highlight: [20, 21] }
+      { month: "Nov", year: "2026", startOffset: 6, days: 30, highlight: [18, 19] }
     ];
 
-    // সিন ৭: ২য় কার্ডে paki01.mp4 (বাকিগুলো আগের video01.mp4)
     const S7_CARDS_DATA = [
       { video: "video01.mp4", pillColor: "#ff4d6d" },
       { video: "paki01.mp4", pillColor: "#ffbe0b" },
@@ -1036,7 +1082,6 @@
     const s3MainPath = document.getElementById("s3MainPath");
     const s3Marker = document.getElementById("s3Marker");
     const s4CalPhase = document.getElementById("s4CalPhase");
-    const s4ThePhase = document.getElementById("s4ThePhase");
     const s4MonthLabel = document.getElementById("s4MonthLabel");
     const s4YearLabel = document.getElementById("s4YearLabel");
     const s4CalendarGrid = document.getElementById("s4CalendarGrid");
@@ -1209,7 +1254,7 @@
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
     let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null;
-    let s4ThePlayed = false, s6StepIdx = -1, s2ActiveIdx = 0, s2Timer = 0;
+    let s6StepIdx = -1, s2ActiveIdx = 0, s2Timer = 0;
     const S2_INTERVAL = 1100;
 
     function format00Time(ms) {
@@ -1264,7 +1309,6 @@
     function applyScene(idx, playSound = true) {
       currentScene = idx;
       elapsedInScene = 0;
-      s4ThePlayed = false;
       s4CurrentMonthIdx = -1;
       clearS7Timers();
       updateSceneHud();
@@ -1285,7 +1329,6 @@
       else if (idx === 2) { triggerS3Trail(); }
       else if (idx === 3) {
         s4CalPhase.classList.add("active");
-        s4ThePhase.classList.remove("active");
         s4CurrentMonthIdx = 0;
         renderS4Month(0, false);
       }
@@ -1333,17 +1376,11 @@
           if (t >= 1) s3TrailPlaying = false;
         }
         if (currentScene === 3) {
-          if (elapsedInScene < 5000) {
-            const targetMonthIdx = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / 1000));
-            if (targetMonthIdx !== s4CurrentMonthIdx) {
-              s4CurrentMonthIdx = targetMonthIdx;
-              renderS4Month(targetMonthIdx, true);
-            }
-          } else if (!s4ThePlayed) {
-            s4ThePlayed = true;
-            s4CalPhase.classList.remove("active");
-            s4ThePhase.classList.add("active");
-            SoundFX.playWhoosh(260, 560, 0.18);
+          const stepDur = dur / S4_MONTHS.length;
+          const targetMonthIdx = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / stepDur));
+          if (targetMonthIdx !== s4CurrentMonthIdx) {
+            s4CurrentMonthIdx = targetMonthIdx;
+            renderS4Month(targetMonthIdx, true);
           }
         }
         if (currentScene === 5) {
