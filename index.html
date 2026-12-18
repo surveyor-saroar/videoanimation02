@@ -504,11 +504,25 @@
     #scene2 .s2-card[data-pos="-2"] { transform: translate3d(-61.6%, 0, -10px) scale(0.476); transform-origin: center top; opacity: 0.6; filter: blur(3px) brightness(0.6); z-index: 3; }
     #scene2 .s2-card[data-pos="hidden"] { transform: translate3d(0, 0, -24px) scale(0.385); opacity: 0; filter: blur(4px); z-index: 1; pointer-events: none; }
 
-    /* SCENE 3 */
+    /* SCENE 3 - europetoasia.png ড্রয়িং ক্যানভাস */
     #scene3 .s3-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; transform-style: preserve-3d; }
-    #scene3 .s3-path-card { --pill-color: #ffd166; position: relative; width: 78%; height: 76%; transform: translateZ(18px) scale(0.7); transform-origin: center top; border-radius: 16px; overflow: hidden; background: #f3f4f6; color: #16181d; box-shadow: -14px 20px 42px rgba(0, 0, 0, 0.68); cursor: crosshair; user-select: none; display: flex; flex-direction: column; justify-content: center; padding: 20px 14px 14px; font-family: 'Inter', sans-serif; }
-    #scene3 .s3-passage { font-size: 12px; line-height: 1.42; font-weight: 500; color: #1f242b; position: relative; z-index: 1; pointer-events: none; }
-    #scene3 .s3-highlight-bar { background: #ffd426; padding: 1px 4px; border-radius: 3px; font-weight: 700; color: #111; }
+    #scene3 .s3-path-card {
+      --pill-color: #ffd166;
+      position: relative;
+      width: 78%;
+      height: 76%;
+      transform: translateZ(18px) scale(0.7);
+      transform-origin: center top;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #14161a url('europetoasia.png') center / cover no-repeat;
+      box-shadow: -14px 20px 42px rgba(0, 0, 0, 0.68);
+      cursor: crosshair;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
     #scene3 .s3-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
     .s3-trail-glow { fill: none; stroke: #ff2a3c; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; filter: blur(4px); }
     .s3-trail-line { fill: none; stroke: #ff2a3c; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(255, 42, 60, 0.9)); }
@@ -721,11 +735,6 @@
           <div class="s3-wrap">
             <div class="s3-path-card" id="s3PathCard">
               <span class="top-accent-pill"></span>
-              <div class="s3-passage">
-                At first glance, a room is just a room.<br>
-                <span class="s3-highlight-bar">Four walls. A little furniture.</span><br>
-                But what if you've only seen one version of it? A place to rest can become a place to create.
-              </div>
               <svg class="s3-svg" viewBox="0 0 300 420" preserveAspectRatio="none">
                 <path id="s3GlowPath" class="s3-trail-glow" d="" />
                 <path id="s3MainPath" class="s3-trail-line" d="" />
@@ -1049,15 +1058,14 @@
       { video: "video01.mp4" }
     ];
 
-    // সিন ৪: নতুন «ডিসেম্বর» কার্ড যুক্ত করা হয়েছে (Sep, Oct, Nov, ডিসেম্বর)
+    // সিন ৪: ডিসেম্বরের স্থলে "December"
     const S4_MONTHS = [
       { month: "Sep", year: "2026", startOffset: 1, days: 30, highlight: [14, 15] },
       { month: "Oct", year: "2026", startOffset: 3, days: 31, highlight: [10, 11] },
       { month: "Nov", year: "2026", startOffset: 6, days: 30, highlight: [18, 19] },
-      { month: "ডিসেম্বর", year: "2026", startOffset: 1, days: 31, highlight: [16, 17] }
+      { month: "December", year: "2026", startOffset: 1, days: 31, highlight: [16, 17] }
     ];
 
-    // সিন ৭: প্রথম কার্ডটির ভিডিও পরিবর্তন করে paki01.mp4 দেওয়া হয়েছে
     const S7_CARDS_DATA = [
       { video: "paki01.mp4", pillColor: "#ff4d6d" },
       { video: "paki01.mp4", pillColor: "#ffbe0b" },
@@ -1142,6 +1150,7 @@
       if (playTick) SoundFX.playTick(540 + monthIdx * 45, 0.05);
     }
 
+    // সিন ৩: europetoasia.png এর ওপর ক্লিক করে ড্র করার পাথ
     let s3Points = [{ x: 35, y: 155 }, { x: 115, y: 170 }, { x: 195, y: 150 }, { x: 265, y: 185 }];
     let s3TrailProgress = 0;
     let s3TrailPlaying = false;
