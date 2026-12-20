@@ -1,815 +1,803 @@
-{
-  "version": 8,
-  "name": "Basic",
-  "metadata": {
-    "mapbox:autocomposite": false,
-    "mapbox:type": "template",
-    "maputnik:renderer": "mbgljs",
-    "openmaptiles:version": "3.x",
-    "openmaptiles:mapbox:owner": "openmaptiles",
-    "openmaptiles:mapbox:source:url": "mapbox://openmaptiles.4qljc88t"
-  },
-  "sources": {
-    "openmaptiles": {
-      "type": "vector",
-      "url": "https://api.maptiler.com/tiles/v3-openmaptiles/tiles.json?key={key}"
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Map + 12:16 Borderless Isometric Animation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-  },
-  "sprite": "https://openmaptiles.github.io/maptiler-basic-gl-style/sprite",
-  "glyphs": "https://api.maptiler.com/fonts/{fontstack}/{range}.pbf?key={key}",
-  "layers": [
-    {
-      "id": "background",
-      "type": "background",
-      "paint": {"background-color": "hsl(47, 26%, 88%)"}
-    },
-    {
-      "id": "landuse-residential",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "landuse",
-      "filter": [
-        "all",
-        ["==", "$type", "Polygon"],
-        ["in", "class", "residential", "suburb", "neighbourhood"]
-      ],
-      "layout": {"visibility": "visible"},
-      "paint": {"fill-color": "hsl(47, 13%, 86%)", "fill-opacity": 0.7}
-    },
-    {
-      "id": "landcover_grass",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "landcover",
-      "filter": ["==", "class", "grass"],
-      "paint": {"fill-color": "hsl(82, 46%, 72%)", "fill-opacity": 0.45}
-    },
-    {
-      "id": "landcover_wood",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "landcover",
-      "filter": ["==", "class", "wood"],
-      "paint": {
-        "fill-color": "hsl(82, 46%, 72%)",
-        "fill-opacity": {"base": 1, "stops": [[8, 0.6], [22, 1]]}
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #0b1120;
+      font-family: 'Mina', 'Hind Siliguri', sans-serif;
+      color: #ffffff;
+    }
+
+    /* Live Map Background */
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      transform: translateZ(0);
+    }
+
+    .map-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.14) 0%, rgba(5, 8, 16, 0.68) 100%);
+    }
+
+    .landscape-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: transparent;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .canvas-9x16 {
+      position: relative;
+      height: 100vh;
+      aspect-ratio: 12 / 16;
+      overflow: hidden;
+      background: transparent;
+      perspective: 1400px;
+      transform-style: preserve-3d;
+    }
+
+    .card-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scene-time-hud {
+      position: relative;
+      z-index: 27;
+      margin-top: 18px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(17, 18, 20, 0.78);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #facc15;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .iso-scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.45s ease,
+                  visibility 0.45s ease;
+    }
+
+    .iso-scene[data-dir="left"] { transform: translate3d(-110%, 0, 0); }
+    .iso-scene[data-dir="right"] { transform: translate3d(110%, 0, 0); }
+    .iso-scene[data-dir="bottom"] { transform: translate3d(0, 110%, 0); }
+    .iso-scene[data-dir="top"] { transform: translate3d(0, -110%, 0); }
+    .iso-scene[data-dir="diag"] { transform: translate3d(-75%, 65%, 0); }
+
+    .iso-scene.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .transition-glow-overlay {
+      position: absolute;
+      inset: -12%;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(250, 204, 21, 0.24) 28%, rgba(56, 189, 248, 0.14) 55%, transparent 78%),
+        linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.28) 48%, rgba(250, 204, 21, 0.22) 54%, transparent 78%);
+      filter: blur(18px);
+      mix-blend-mode: screen;
+    }
+    .iso-scene.is-active .transition-glow-overlay {
+      animation: bgTransitionGlowBurst 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+    }
+    @keyframes bgTransitionGlowBurst {
+      0% { opacity: 0; transform: translate3d(-18%, 6%, 0) scale(0.92); }
+      28% { opacity: 0.95; transform: translate3d(0%, 0%, 0) scale(1.06); }
+      68% { opacity: 0.38; transform: translate3d(10%, -3%, 0) scale(1.02); }
+      100% { opacity: 0; transform: translate3d(18%, -6%, 0) scale(1); }
+    }
+
+    .tiles-mirror-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      z-index: 15;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .mirror-tile {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(250, 204, 21, 0.10) 50%, rgba(255, 255, 255, 0.06) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.15);
+      opacity: 0;
+    }
+    .iso-scene.is-active .mirror-tile.tile-odd { animation: tileSlideMirrorLeftStill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
+    .iso-scene.is-active .mirror-tile.tile-even { animation: tileSlideMirrorRightStill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
+    @keyframes tileSlideMirrorLeftStill {
+      0% { opacity: 0.85; transform: translate3d(65%, 0, 12px) scaleX(-1); }
+      45% { opacity: 0.42; }
+      100% { opacity: 0.10; transform: translate3d(-18%, 0, 0) scaleX(1); }
+    }
+    @keyframes tileSlideMirrorRightStill {
+      0% { opacity: 0.85; transform: translate3d(-65%, 0, 12px) scaleX(-1); }
+      45% { opacity: 0.42; }
+      100% { opacity: 0.10; transform: translate3d(18%, 0, 0) scaleX(1); }
+    }
+
+    .normal-bg-title {
+      position: relative;
+      z-index: 26;
+      width: 94%;
+      margin-top: 0.85in;
+      margin-bottom: 10px;
+      text-align: center;
+      pointer-events: none;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .guest-bird-block { display: inline-flex; flex-direction: column; align-items: center; margin-bottom: 7px; opacity: 0; }
+    .iso-scene.is-active .guest-bird-block { animation: headerFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
+    @keyframes headerFadeIn { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+    .guest-bird-header { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .bird-icon-card {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.32);
+      display: inline-flex; align-items: center; justify-content: center; color: #facc15;
+    }
+    .bird-icon-card svg { width: 15px; height: 15px; fill: currentColor; }
+    .guest-bird-label { font-family: 'Mina', sans-serif; font-size: 16px; font-weight: 700; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+    .guest-bird-underline { width: 132px; height: 16px; margin-top: 2px; transform: scaleX(0); transform-origin: left center; }
+    .guest-bird-underline svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .iso-scene.is-active .guest-bird-underline { animation: birdBrushSweepAndFix 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.45s 1 forwards; }
+    @keyframes birdBrushSweepAndFix { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+
+    .title-stages-wrap { position: relative; width: 100%; min-height: 68px; display: flex; align-items: flex-start; justify-content: center; }
+    .title-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; opacity: 0; transform: translateY(10px); }
+    #scene1.is-active .title-stage-1 { animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards; }
+    .iso-scene:not(#scene1).is-active .title-stage-1 { animation: titleStage1ThreeSec 3s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards; }
+    .iso-scene:not(#scene1).is-active .title-stage-2 { animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 4s forwards; }
+    @keyframes titleHoldUntilEnd { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes titleStage1ThreeSec {
+      0% { opacity: 0; transform: translateY(10px); }
+      10% { opacity: 1; transform: translateY(0); }
+      90% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+    .title-para-main { font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 20px; font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95); }
+    .title-para-sub { margin-top: 3px; font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 13.5px; font-weight: 600; color: rgba(255, 255, 255, 0.94); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+    .yellow-sweep-word { position: relative; display: inline-block; padding: 0 5px; color: #ffffff; z-index: 1; }
+    .yellow-sweep-word::before { content: ""; position: absolute; inset: 2px 0; background: #facc15; border-radius: 4px; z-index: -1; transform: scaleX(0); transform-origin: left center; }
+    .iso-scene.is-active .title-stage-1 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.15s 1 forwards; }
+    .iso-scene.is-active .title-stage-1 .yellow-sweep-word { animation: singleWordInkShift 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.15s 1 forwards; }
+    .iso-scene:not(#scene1).is-active .title-stage-2 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) 4.15s 1 forwards; }
+    .iso-scene:not(#scene1).is-active .title-stage-2 .yellow-sweep-word { animation: singleWordInkShift 0.8s cubic-bezier(0.22, 1, 0.36, 1) 4.15s 1 forwards; }
+    @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
+    @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
+
+    .iso-camera {
+      position: relative; width: 100%; flex: 1; padding-top: 2px;
+      display: flex; align-items: flex-start; justify-content: center;
+      transform-style: preserve-3d;
+      transform: rotateX(27deg) rotateZ(-20deg) translate3d(0, 0, -24px) scale(0.88);
+      will-change: transform;
+    }
+    .top-accent-pill {
+      position: absolute; top: 0; left: 0; width: 100%; height: 10px;
+      border-top-left-radius: inherit; border-top-right-radius: inherit;
+      border-bottom-left-radius: 999px; border-bottom-right-radius: 999px;
+      background: var(--pill-color, #ffffff);
+      box-shadow: 0 0 10px var(--pill-color, rgba(255, 255, 255, 0.65));
+      z-index: 25; pointer-events: none;
+    }
+
+    /* SCENE 1 */
+    #scene1 .s1-side-card { --pill-color: #ff4d6d; position: absolute; left: 7%; top: 40%; transform: translateY(-50%) translateZ(-22px) scale(0.7); transform-origin: left center; width: 34%; aspect-ratio: 9 / 14; background: linear-gradient(180deg, rgba(255, 123, 137, 0.92) 0%, rgba(201, 18, 38, 0.95) 100%); border-radius: 12px; box-shadow: -12px 16px 30px rgba(0, 0, 0, 0.65); overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px 8px 10px; }
+    .s1-side-sweep { position: relative; display: inline-block; padding: 2px 6px; font-family: 'Mina', 'Baloo Da 2', sans-serif; font-size: 13px; font-weight: 700; color: #ffffff; z-index: 1; }
+    .s1-side-sweep::before { content: ""; position: absolute; inset: 0; background: #facc15; border-radius: 4px; z-index: -1; transform: scaleX(0); transform-origin: left center; }
+    #scene1.is-active .s1-side-sweep::before { animation: singleWordYellowSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards; }
+    #scene1.is-active .s1-side-sweep { animation: singleWordInkShift 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards; }
+    .s1-side-underline { width: 96px; height: 14px; margin-top: 4px; transform: scaleX(0); transform-origin: left center; }
+    .s1-side-underline svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #scene1.is-active .s1-side-underline { animation: birdBrushSweepAndFix 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s 1 forwards; }
+    #scene1 .s1-main-card { --pill-color: #ffd166; position: relative; width: 78%; height: 76%; transform: translateZ(20px) scale(0.7); transform-origin: center top; background: rgba(20, 20, 22, 0.9); border-radius: 18px; box-shadow: -14px 22px 44px rgba(0, 0, 0, 0.72); overflow: hidden; }
+
+    /* SCENE 2 */
+    #scene2 .s2-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 2px 0 10px; transform-style: preserve-3d; }
+    #scene2 .s2-carousel-stage { position: relative; width: 100%; height: 90%; display: flex; align-items: flex-start; justify-content: center; transform-style: preserve-3d; }
+    #scene2 .s2-card { position: absolute; width: 66%; height: 92%; border-radius: 16px; overflow: hidden; box-shadow: -12px 18px 36px rgba(0, 0, 0, 0.68); background: #141416; --pill-color: #ff9f1c; transform: translate3d(0, 0, 24px) scale(0.7); transform-origin: center top; opacity: 1; z-index: 5; }
+
+    /* SCENE 4 */
+    #scene4 .s4-card { --pill-color: #38bdf8; position: relative; width: 82%; height: 78%; transform: translateZ(18px) scale(0.7); transform-origin: center top; border-radius: 18px; overflow: hidden; background: rgba(233, 236, 239, 0.96); color: #181a1f; box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; font-family: 'Inter', 'Mina', sans-serif; }
+    .s4-phase { position: absolute; inset: 0; opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .s4-phase.active { opacity: 1; }
+    .s4-cal-anim { animation: s4MonthPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes s4MonthPop { 0% { opacity: 0; transform: translateY(10px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .s4-cal-header { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 18px 16px 8px; }
+    .s4-month { font-size: 26px; font-weight: 700; color: #141619; }
+    .s4-year { font-size: 12px; font-weight: 600; color: #6b7280; }
+    .s4-days-row, .s4-dates-grid { width: 100%; display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 12px; text-align: center; }
+    .s4-days-row { font-size: 9px; font-weight: 600; color: #6b7280; margin-bottom: 6px; }
+    .s4-dates-grid { gap: 6px 2px; font-size: 13px; font-weight: 600; color: #1f2937; }
+    .s4-date-cell { padding: 5px 0; }
+    .s4-date-cell.muted { color: #9ca3af; }
+    .s4-date-cell.range-highlight { background: #3b3f46; color: #ffffff; }
+    .s4-date-cell.range-start { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+    .s4-date-cell.range-end { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+
+    /* SCENE 5 */
+    #scene5 .s5-card { --pill-color: #fb7185; position: relative; width: 80%; height: 76%; transform: translateZ(20px) scale(0.7); transform-origin: center top; border-radius: 18px; overflow: hidden; background: linear-gradient(160deg, rgba(220, 20, 44, 0.94) 0%, rgba(92, 4, 14, 0.96) 100%); box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.72); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 18px; font-family: 'Anton', 'Oswald', sans-serif; }
+    #scene5 .s5-tag { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 1.8px; color: #ffe082; margin-bottom: 8px; }
+    #scene5 .s5-title { font-size: 28px; line-height: 1.02; color: #ffffff; margin-bottom: 8px; }
+    #scene5 .s5-sub { font-family: 'Oswald', sans-serif; font-size: 12px; color: rgba(255, 255, 255, 0.92); }
+
+    /* SCENE 6 */
+    #scene6 .s6-card { --pill-color: #facc15; position: relative; width: 86%; height: 74%; transform: translateZ(22px) scale(0.72); transform-origin: center top; border-radius: 18px; overflow: hidden; background-color: rgba(228, 35, 19, 0.94); background-image: linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px); background-size: 36px 36px; box-shadow: -14px 22px 46px rgba(0, 0, 0, 0.74); display: flex; flex-direction: column; justify-content: center; padding: 14px; font-family: 'Inter', sans-serif; }
+    #scene6 .s6-badge { position: absolute; top: 18px; left: 12px; font-family: 'Oswald', sans-serif; font-size: 10px; color: #ffffff; background: rgba(0, 0, 0, 0.3); padding: 3px 9px; border-radius: 999px; }
+    #scene6 .s6-timeline { position: relative; width: 100%; height: 18px; display: flex; align-items: center; justify-content: space-between; margin: 12px 0 18px; padding: 0 12px; }
+    #scene6 .s6-track { position: absolute; left: 12px; right: 12px; height: 2px; background: rgba(255, 255, 255, 0.35); }
+    #scene6 .s6-track-fill { height: 100%; width: 0%; background: #ffffff; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    #scene6 .s6-node { position: relative; z-index: 2; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
+    #scene6 .s6-node.active { background: #ffffff; transform: scale(1.4); }
+    #scene6 .s6-stage { position: relative; width: 100%; height: 140px; display: flex; align-items: center; justify-content: center; }
+    .s6-step-item { position: absolute; opacity: 0; transform: translateY(16px) scale(0.88); transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); display: flex; align-items: center; justify-content: center; }
+    .s6-step-item.active { opacity: 1; transform: translateY(0) scale(1); }
+    .s6-white-box { width: 96px; height: 118px; background: #ffffff; color: #16181d; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; font-weight: 800; font-size: 13px; }
+    .s6-stacked-wrap { display: flex; align-items: center; gap: 10px; }
+    .s6-sketch-box { width: 96px; height: 96px; background: #fffdfb; border-radius: 8px; border: 2px solid #2b2d31; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .s6-sketch-box div { border: 1px dashed #6b7280; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #4b5563; font-weight: 700; }
+    .s6-mood-card { width: 196px; height: 102px; background: #f5d8b8; color: #2b1d12; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+    .s6-mood-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
+    .s6-swatches { display: flex; gap: 6px; align-items: center; }
+    .s6-swatch { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(0, 0, 0, 0.2); }
+    .s6-ai-icon { width: 78px; height: 78px; border-radius: 14px; background: #ff9a00; border: 4px solid #330000; color: #330000; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; }
+
+    /* SCENE 7 */
+    #scene7 .s7-wrap { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; transform-style: preserve-3d; }
+    #scene7 .s7-card-group { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; padding-top: 4px; transform-style: preserve-3d; }
+    #scene7 .s7-card { position: absolute; width: 58%; aspect-ratio: 3 / 4; border-radius: 18px; background: #161b26; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.78); overflow: hidden; opacity: 1; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
+    #scene7 .s7-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* Controls */
+    .controls { position: fixed; bottom: 14px; right: 18px; background: rgba(20, 20, 22, 0.9); backdrop-filter: blur(10px); padding: 8px 12px; border-radius: 12px; display: flex; align-items: center; gap: 7px; z-index: 40; font-family: 'Oswald', sans-serif; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .controls button { background: #dc142c; color: #ffffff; border: none; border-radius: 6px; padding: 5px 9px; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .controls button.secondary { background: #2f3136; }
+    .progress-wrap { width: 78px; height: 5px; background: rgba(255, 255, 255, 0.18); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: #dc142c; transition: width 0.15s linear; }
+    .time-label { font-size: 11px; color: #e5e7eb; min-width: 58px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="map-vignette"></div>
+
+  <div class="landscape-stage">
+    <div class="canvas-9x16">
+      <!-- SCENE 1 -->
+      <section class="iso-scene is-active" id="scene1" data-dir="right">
+        <div class="transition-glow-overlay"></div>
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
+        <div class="scene-time-hud" data-scene-hud="0">সিন ১ - টাইম 00.00</div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header">
+              <span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span>
+              <span class="guest-bird-label">অতিথি পাখি</span>
+            </div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1">
+              <p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p>
+              <p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p>
+            </div>
+          </div>
+        </div>
+        <div class="iso-camera" data-camera>
+          <div class="s1-side-card">
+            <span class="top-accent-pill"></span>
+            <span class="s1-side-sweep">অতিথি পাখি</span>
+            <div class="s1-side-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="s1-main-card">
+            <video class="card-bg-video" src="video01.mp4" autoplay loop muted playsinline></video>
+            <span class="top-accent-pill"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2 -->
+      <section class="iso-scene" id="scene2" data-dir="left">
+        <div class="transition-glow-overlay"></div>
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
+        <div class="scene-time-hud" data-scene-hud="1">সিন ২ - টাইম 00.00</div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
+          </div>
+        </div>
+        <div class="iso-camera" data-camera>
+          <div class="s2-wrap">
+            <div class="s2-carousel-stage">
+              <div class="s2-card">
+                <video class="card-bg-video" src="video01.mp4" autoplay loop muted playsinline></video>
+                <span class="top-accent-pill"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4 -->
+      <section class="iso-scene" id="scene4" data-dir="top">
+        <div class="transition-glow-overlay"></div>
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
+        <div class="scene-time-hud" data-scene-hud="2">সিন ৪ - টাইম 00.00</div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
+          </div>
+        </div>
+        <div class="iso-camera" data-camera>
+          <div class="s4-card">
+            <span class="top-accent-pill"></span>
+            <div class="s4-phase active" id="s4CalPhase">
+              <div class="s4-cal-header"><span class="s4-month" id="s4MonthLabel">Sep</span><span class="s4-year" id="s4YearLabel">2026</span></div>
+              <div class="s4-days-row"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+              <div class="s4-dates-grid" id="s4CalendarGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5 -->
+      <section class="iso-scene" id="scene5" data-dir="diag">
+        <div class="transition-glow-overlay"></div>
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
+        <div class="scene-time-hud" data-scene-hud="3">সিন ৫ - টাইম 00.00</div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
+          </div>
+        </div>
+        <div class="iso-camera" data-camera>
+          <div class="s5-card"><span class="top-accent-pill"></span><div class="s5-tag">SCENE 05 &bull; HIGHLIGHT</div><div class="s5-title">FROM 25 TO MILLIONS</div><div class="s5-sub">ISOMETRIC 12:16 MOTION REEL</div></div>
+        </div>
+      </section>
+
+      <!-- SCENE 6 -->
+      <section class="iso-scene" id="scene6" data-dir="right">
+        <div class="transition-glow-overlay"></div>
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
+        <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
+          </div>
+        </div>
+        <div class="iso-camera" data-camera>
+          <div class="s6-card">
+            <span class="top-accent-pill"></span>
+            <div class="s6-badge">SCENE 06 &bull; WORKFLOW</div>
+            <div class="s6-timeline"><div class="s6-track"><div class="s6-track-fill" id="s6TrackFill"></div></div><span class="s6-node active" data-s6node="0"></span><span class="s6-node" data-s6node="1"></span><span class="s6-node" data-s6node="2"></span><span class="s6-node" data-s6node="3"></span></div>
+            <div class="s6-stage">
+              <div class="s6-step-item active" data-s6step="0"><div class="s6-white-box">DESIGN<br>BRIEF</div></div>
+              <div class="s6-step-item" data-s6step="1"><div class="s6-stacked-wrap"><div class="s6-white-box" style="width:82px;height:102px;font-size:10px;transform:rotate(-8deg);">INSPIRATION</div><div class="s6-sketch-box"><div>CUP</div><div>TYPE</div><div>GRID</div><div>SKETCH</div></div></div></div>
+              <div class="s6-step-item" data-s6step="2"><div class="s6-mood-card"><div class="s6-mood-top"><span>CRUSHED</span><span style="font-family:Georgia,serif;font-style:italic;color:#6f4518;">coffee</span></div><div class="s6-swatches"><span class="s6-swatch" style="background:#1c1917;"></span><span class="s6-swatch" style="background:#a47148;"></span><span class="s6-swatch" style="background:#d4a373;"></span><span style="font-size:10px;font-weight:700;margin-left:auto;">BRAND BOARD</span></div></div></div>
+              <div class="s6-step-item" data-s6step="3"><div class="s6-ai-icon">Ai</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 7 -->
+      <section class="iso-scene" id="scene7" data-dir="bottom">
+        <div class="transition-glow-overlay"></div>
+        <div class="tiles-mirror-overlay">
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+        </div>
+        <div class="scene-time-hud" data-scene-hud="5">সিন ৭ - টাইম 00.00</div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
+          </div>
+        </div>
+        <div class="iso-camera" data-camera>
+          <div class="s7-wrap">
+            <div class="s7-card-group">
+              <div class="s7-card" style="--pill-color:#ff4d6d;">
+                <span class="top-accent-pill"></span>
+                <video src="paki01.mp4" autoplay loop muted playsinline></video>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="controls">
+      <button id="togglePlayBtn" type="button">PAUSE</button>
+      <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
+      <button id="restartBtn" class="secondary" type="button">REPLAY</button>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="time-label" id="timeLabel">0.0s / 42.0s</div>
+    </div>
+  </div>
+
+  <script>
+    // High-DPI Smooth MapLibre GL Setup with CARTO Basemaps API Key
+    const CYPRUS_CENTER = [33.4299, 35.1856];
+    const BD_CENTER = [90.3563, 23.6850];
+    const CARTO_API_KEY = "cb1_5t5d_1_171479e0f6b0920f04c3b280";
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const map = new maplibregl.Map({
+      container: "map",
+      pixelRatio: dpr,
+      style: {
+        version: 8,
+        sources: {
+          carto: {
+            type: "raster",
+            tiles: [
+              `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png?key=${CARTO_API_KEY}`
+            ],
+            tileSize: 512,
+            attribution: "&copy; OpenStreetMap contributors, &copy; CARTO"
+          }
+        },
+        layers: [{ id: "carto-layer", type: "raster", source: "carto" }]
+      },
+      center: CYPRUS_CENTER,
+      zoom: 4.8,
+      pitch: 36,
+      bearing: 45,
+      interactive: false,
+      fadeDuration: 0
+    });
+
+    const fullArc = turf.greatCircle(turf.point(CYPRUS_CENTER), turf.point(BD_CENTER), { npoints: 360 });
+    const arcCoords = fullArc.geometry.coordinates;
+
+    map.on("load", async () => {
+      map.addSource("flight-route", {
+        type: "geojson",
+        data: { type: "Feature", geometry: { type: "LineString", coordinates: [CYPRUS_CENTER, CYPRUS_CENTER] } }
+      });
+      map.addLayer({
+        id: "flight-route-glow",
+        type: "line",
+        source: "flight-route",
+        paint: { "line-color": "#c084fc", "line-width": 6, "line-opacity": 0.3, "line-blur": 3 }
+      });
+      map.addLayer({
+        id: "flight-route-line",
+        type: "line",
+        source: "flight-route",
+        paint: { "line-color": "#e9d5ff", "line-width": 2.2, "line-dasharray": [2, 1.5] }
+      });
+
+      try {
+        const res = await fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson");
+        const countries = await res.json();
+        const cyprus = countries.features.find(f => f.properties?.["ISO3166-1-Alpha-2"] === "CY");
+        const bd = countries.features.find(f => f.properties?.["ISO3166-1-Alpha-2"] === "BD");
+        if (cyprus) {
+          map.addSource("cy-b", { type: "geojson", data: cyprus });
+          map.addLayer({ id: "cy-l", type: "line", source: "cy-b", paint: { "line-color": "#a855f7", "line-width": 1.6 } });
+        }
+        if (bd) {
+          map.addSource("bd-b", { type: "geojson", data: bd });
+          map.addLayer({ id: "bd-l", type: "line", source: "bd-b", paint: { "line-color": "#fbbf24", "line-width": 1.5 } });
+        }
+      } catch (e) {}
+    });
+
+    // Sound FX
+    const SoundFX = (() => {
+      let ctx = null, enabled = true;
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
       }
-    },
-    {
-      "id": "water",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "water",
-      "filter": [
-        "all",
-        ["==", "$type", "Polygon"],
-        ["!=", "intermittent", 1],
-        ["!=", "brunnel", "tunnel"]
-      ],
-      "layout": {"visibility": "visible"},
-      "paint": {"fill-color": "hsl(205, 56%, 73%)"}
-    },
-    {
-      "id": "water_intermittent",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "water",
-      "filter": ["all", ["==", "$type", "Polygon"], ["==", "intermittent", 1]],
-      "layout": {"visibility": "visible"},
-      "paint": {"fill-color": "hsl(205, 56%, 73%)", "fill-opacity": 0.7}
-    },
-    {
-      "id": "landcover-ice-shelf",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "landcover",
-      "filter": ["==", "subclass", "ice_shelf"],
-      "layout": {"visibility": "visible"},
-      "paint": {"fill-color": "hsl(47, 26%, 88%)", "fill-opacity": 0.8}
-    },
-    {
-      "id": "landcover-glacier",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "landcover",
-      "filter": ["==", "subclass", "glacier"],
-      "layout": {"visibility": "visible"},
-      "paint": {
-        "fill-color": "hsl(47, 22%, 94%)",
-        "fill-opacity": {"base": 1, "stops": [[0, 1], [8, 0.5]]}
+      function playWhoosh(f1 = 190, f2 = 420, dur = 0.22) {
+        const c = ensureCtx(); if (!c) return;
+        const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f1, now); o.frequency.exponentialRampToValueAtTime(f2, now + dur);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.07, now + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + dur + 0.02);
       }
-    },
-    {
-      "id": "landcover_sand",
-      "type": "fill",
-      "metadata": {},
-      "source": "openmaptiles",
-      "source-layer": "landcover",
-      "filter": ["all", ["in", "class", "sand"]],
-      "paint": {
-        "fill-antialias": false,
-        "fill-color": "rgba(232, 214, 38, 1)",
-        "fill-opacity": 0.3
+      function playTick(freq = 560, dur = 0.06) {
+        const c = ensureCtx(); if (!c) return;
+        const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.05, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + dur + 0.01);
       }
-    },
-    {
-      "id": "landuse",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "landuse",
-      "filter": ["==", "class", "agriculture"],
-      "layout": {"visibility": "visible"},
-      "paint": {"fill-color": "#eae0d0"}
-    },
-    {
-      "id": "landuse_overlay_national_park",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "landcover",
-      "filter": ["==", "class", "national_park"],
-      "paint": {
-        "fill-color": "#E1EBB0",
-        "fill-opacity": {"base": 1, "stops": [[5, 0], [9, 0.75]]}
+      return { playWhoosh, playTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
+    })();
+
+    const S4_MONTHS = [
+      { month: "Sep", year: "2026", startOffset: 1, days: 30, highlight: [14, 15] },
+      { month: "Oct", year: "2026", startOffset: 3, days: 31, highlight: [10, 11] },
+      { month: "Nov", year: "2026", startOffset: 6, days: 30, highlight: [18, 19] },
+      { month: "December", year: "2026", startOffset: 1, days: 31, highlight: [16, 17] }
+    ];
+
+    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
+    const sceneNumbers = [1, 2, 4, 5, 6, 7];
+    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600]; // Total = 42.0s
+    const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
+
+    const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
+    const sceneHudEls = Array.from(document.querySelectorAll("[data-scene-hud]"));
+    const s4CalPhase = document.getElementById("s4CalPhase");
+    const s4MonthLabel = document.getElementById("s4MonthLabel");
+    const s4YearLabel = document.getElementById("s4YearLabel");
+    const s4CalendarGrid = document.getElementById("s4CalendarGrid");
+    const s6TrackFill = document.getElementById("s6TrackFill");
+    const s6Nodes = Array.from(document.querySelectorAll("[data-s6node]"));
+    const s6Steps = Array.from(document.querySelectorAll("[data-s6step]"));
+    const progressBar = document.getElementById("progressBar");
+    const timeLabel = document.getElementById("timeLabel");
+
+    function playVideosInContainer(el) {
+      el?.querySelectorAll("video").forEach(v => { v.muted = true; v.play().catch(() => {}); });
+    }
+
+    let s4CurrentMonthIdx = -1;
+    function renderS4Month(idx, tick = false) {
+      const m = S4_MONTHS[idx] || S4_MONTHS[0];
+      s4MonthLabel.textContent = m.month; s4YearLabel.textContent = m.year;
+      const cells = [];
+      for (let i = 0; i < m.startOffset; i++) cells.push(`<div class="s4-date-cell muted">${26 + i}</div>`);
+      for (let d = 1; d <= m.days; d++) {
+        let cls = "s4-date-cell";
+        if (d === m.highlight[0]) cls += " range-highlight range-start";
+        else if (d === m.highlight[1]) cls += " range-highlight range-end";
+        cells.push(`<div class="${cls}">${d}</div>`);
       }
-    },
-    {
-      "id": "waterway-tunnel",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "waterway",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "tunnel"]
-      ],
-      "layout": {"visibility": "visible"},
-      "paint": {
-        "line-color": "hsl(205, 56%, 73%)",
-        "line-dasharray": [3, 3],
-        "line-gap-width": {"stops": [[12, 0], [20, 6]]},
-        "line-opacity": 1,
-        "line-width": {"base": 1.4, "stops": [[8, 1], [20, 2]]}
-      }
-    },
-    {
-      "id": "waterway",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "waterway",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["!in", "brunnel", "tunnel", "bridge"],
-        ["!=", "intermittent", 1]
-      ],
-      "layout": {"visibility": "visible"},
-      "paint": {
-        "line-color": "hsl(205, 56%, 73%)",
-        "line-opacity": 1,
-        "line-width": {"base": 1.4, "stops": [[8, 1], [20, 8]]}
-      }
-    },
-    {
-      "id": "waterway_intermittent",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "waterway",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["!in", "brunnel", "tunnel", "bridge"],
-        ["==", "intermittent", 1]
-      ],
-      "layout": {"visibility": "visible"},
-      "paint": {
-        "line-color": "hsl(205, 56%, 73%)",
-        "line-dasharray": [2, 1],
-        "line-opacity": 1,
-        "line-width": {"base": 1.4, "stops": [[8, 1], [20, 8]]}
-      }
-    },
-    {
-      "id": "tunnel_railway_transit",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "minzoom": 0,
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "tunnel"],
-        ["==", "class", "transit"]
-      ],
-      "layout": {"line-cap": "butt", "line-join": "miter"},
-      "paint": {
-        "line-color": "hsl(34, 12%, 66%)",
-        "line-dasharray": [3, 3],
-        "line-opacity": {"base": 1, "stops": [[11, 0], [16, 1]]}
-      }
-    },
-    {
-      "id": "building",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "building",
-      "paint": {
-        "fill-antialias": true,
-        "fill-color": "rgba(222, 211, 190, 1)",
-        "fill-opacity": {"base": 1, "stops": [[13, 0], [15, 1]]},
-        "fill-outline-color": {
-          "stops": [
-            [15, "rgba(212, 177, 146, 0)"],
-            [16, "rgba(212, 177, 146, 0.5)"]
-          ]
+      s4CalendarGrid.innerHTML = cells.join("");
+      s4CalPhase.classList.remove("s4-cal-anim"); void s4CalPhase.offsetWidth; s4CalPhase.classList.add("s4-cal-anim");
+      if (tick) SoundFX.playTick(540 + idx * 45, 0.05);
+    }
+
+    let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1;
+    let smoothCenter = [...CYPRUS_CENTER];
+    let smoothBearing = 45;
+    let smoothPitch = 36;
+    let smoothZoom = 4.8;
+    let lastRouteIdx = -1;
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smoothstep(t) { return t * t * (3 - 2 * t); }
+
+    function format00Time(ms) {
+      const c = Math.max(0, ms), sec = Math.floor(c / 1000), h = Math.floor((c % 1000) / 10);
+      return `${String(sec).padStart(2, "0")}.${String(h).padStart(2, "0")}`;
+    }
+    function updateSceneHud() {
+      const f = format00Time(elapsedInScene);
+      sceneHudEls.forEach((hud, idx) => { hud.textContent = `সিন ${sceneNumbers[idx]} - টাইম ${idx === currentScene ? f : "00.00"}`; });
+    }
+    function updateS6Timeline(step, playTick = true) {
+      if (step === s6StepIdx) return; s6StepIdx = step;
+      s6TrackFill.style.width = `${(step / (s6Steps.length - 1)) * 100}%`;
+      s6Nodes.forEach((n, i) => n.classList.toggle("active", i <= step));
+      s6Steps.forEach((s, i) => s.classList.toggle("active", i === step));
+      if (playTick) SoundFX.playTick(480 + step * 70, 0.06);
+    }
+    function applyIsometricCamera(idx, p) {
+      const cam = cameraEls[idx]; if (!cam) return;
+      const wave = Math.sin(p * Math.PI);
+      cam.style.transform = `rotateX(${(25 + wave * 6).toFixed(2)}deg) rotateZ(${(-20 + p * 10).toFixed(2)}deg) translate3d(${((p - 0.5) * 20).toFixed(1)}px, ${((0.5 - p) * 8).toFixed(1)}px, ${(wave * 18).toFixed(1)}px) scale(${(0.87 + wave * 0.05).toFixed(3)})`;
+    }
+    function applyScene(idx, playSound = true) {
+      currentScene = idx; elapsedInScene = 0; s4CurrentMonthIdx = -1; updateSceneHud();
+      sceneEls.forEach((sec, i) => { sec.classList.remove("is-active"); if (i === idx) { void sec.offsetWidth; sec.classList.add("is-active"); } });
+      if (playSound) SoundFX.playWhoosh(200, 440, 0.22);
+      if (idx === 0 || idx === 1 || idx === 5) playVideosInContainer(sceneEls[idx]);
+      else if (idx === 2) { s4CalPhase.classList.add("active"); s4CurrentMonthIdx = 0; renderS4Month(0, false); }
+      else if (idx === 4) { s6StepIdx = -1; updateS6Timeline(0, false); }
+      applyIsometricCamera(idx, 0);
+    }
+
+    function updateMapFlight(totalT, dt) {
+      const flightT = Math.min(totalT / 0.36, 1);
+      const ease = smoothstep(flightT);
+      const idx = Math.max(1, Math.min(arcCoords.length - 1, Math.floor(ease * (arcCoords.length - 1))));
+
+      if (idx !== lastRouteIdx) {
+        lastRouteIdx = idx;
+        const routeSrc = map.getSource("flight-route");
+        if (routeSrc) {
+          routeSrc.setData({
+            type: "Feature",
+            geometry: { type: "LineString", coordinates: arcCoords.slice(0, idx + 1) }
+          });
         }
       }
-    },
-    {
-      "id": "housenumber",
-      "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "housenumber",
-      "minzoom": 17,
-      "filter": ["==", "$type", "Point"],
-      "layout": {
-        "text-field": "{housenumber}",
-        "text-font": ["Noto Sans Regular"],
-        "text-size": 10
-      },
-      "paint": {"text-color": "rgba(212, 177, 146, 1)"}
-    },
-    {
-      "id": "road_area_pier",
-      "type": "fill",
-      "metadata": {},
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": ["all", ["==", "$type", "Polygon"], ["==", "class", "pier"]],
-      "layout": {"visibility": "visible"},
-      "paint": {"fill-antialias": true, "fill-color": "hsl(47, 26%, 88%)"}
-    },
-    {
-      "id": "road_pier",
-      "type": "line",
-      "metadata": {},
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": ["all", ["==", "$type", "LineString"], ["in", "class", "pier"]],
-      "layout": {"line-cap": "round", "line-join": "round"},
-      "paint": {
-        "line-color": "hsl(47, 26%, 88%)",
-        "line-width": {"base": 1.2, "stops": [[15, 1], [17, 4]]}
-      }
-    },
-    {
-      "id": "road_bridge_area",
-      "type": "fill",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "Polygon"],
-        ["in", "brunnel", "bridge"]
-      ],
-      "layout": {},
-      "paint": {"fill-color": "hsl(47, 26%, 88%)", "fill-opacity": 0.5}
-    },
-    {
-      "id": "road_path",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["in", "class", "path", "track"]
-      ],
-      "layout": {"line-cap": "square", "line-join": "bevel"},
-      "paint": {
-        "line-color": "hsl(0, 0%, 97%)",
-        "line-dasharray": [1, 1],
-        "line-width": {"base": 1.55, "stops": [[4, 0.25], [20, 10]]}
-      }
-    },
-    {
-      "id": "road_minor",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "minzoom": 13,
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["in", "class", "minor", "service"]
-      ],
-      "layout": {"line-cap": "round", "line-join": "round"},
-      "paint": {
-        "line-color": "hsl(0, 0%, 97%)",
-        "line-width": {"base": 1.55, "stops": [[4, 0.25], [20, 30]]}
-      }
-    },
-    {
-      "id": "tunnel_minor",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "tunnel"],
-        ["==", "class", "minor_road"]
-      ],
-      "layout": {"line-cap": "butt", "line-join": "miter"},
-      "paint": {
-        "line-color": "#efefef",
-        "line-dasharray": [0.36, 0.18],
-        "line-width": {"base": 1.55, "stops": [[4, 0.25], [20, 30]]}
-      }
-    },
-    {
-      "id": "tunnel_major",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "tunnel"],
-        ["in", "class", "primary", "secondary", "tertiary", "trunk"]
-      ],
-      "layout": {"line-cap": "butt", "line-join": "miter"},
-      "paint": {
-        "line-color": "#fff",
-        "line-dasharray": [0.28, 0.14],
-        "line-width": {"base": 1.4, "stops": [[6, 0.5], [20, 30]]}
-      }
-    },
-    {
-      "id": "aeroway-area",
-      "type": "fill",
-      "metadata": {"mapbox:group": "1444849345966.4436"},
-      "source": "openmaptiles",
-      "source-layer": "aeroway",
-      "minzoom": 4,
-      "filter": [
-        "all",
-        ["==", "$type", "Polygon"],
-        ["in", "class", "runway", "taxiway"]
-      ],
-      "layout": {"visibility": "visible"},
-      "paint": {
-        "fill-color": "rgba(255, 255, 255, 1)",
-        "fill-opacity": {"base": 1, "stops": [[13, 0], [14, 1]]}
-      }
-    },
-    {
-      "id": "aeroway-taxiway",
-      "type": "line",
-      "metadata": {"mapbox:group": "1444849345966.4436"},
-      "source": "openmaptiles",
-      "source-layer": "aeroway",
-      "minzoom": 12,
-      "filter": [
-        "all",
-        ["in", "class", "taxiway"],
-        ["==", "$type", "LineString"]
-      ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round",
-        "visibility": "visible"
-      },
-      "paint": {
-        "line-color": "rgba(255, 255, 255, 1)",
-        "line-opacity": 1,
-        "line-width": {"base": 1.5, "stops": [[12, 1], [17, 10]]}
-      }
-    },
-    {
-      "id": "aeroway-runway",
-      "type": "line",
-      "metadata": {"mapbox:group": "1444849345966.4436"},
-      "source": "openmaptiles",
-      "source-layer": "aeroway",
-      "minzoom": 4,
-      "filter": [
-        "all",
-        ["in", "class", "runway"],
-        ["==", "$type", "LineString"]
-      ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round",
-        "visibility": "visible"
-      },
-      "paint": {
-        "line-color": "rgba(255, 255, 255, 1)",
-        "line-opacity": 1,
-        "line-width": {"base": 1.5, "stops": [[11, 4], [17, 50]]}
-      }
-    },
-    {
-      "id": "road_trunk_primary",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["in", "class", "trunk", "primary"]
-      ],
-      "layout": {"line-cap": "round", "line-join": "round"},
-      "paint": {
-        "line-color": "#fff",
-        "line-width": {"base": 1.4, "stops": [[6, 0.5], [20, 30]]}
-      }
-    },
-    {
-      "id": "road_secondary_tertiary",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["in", "class", "secondary", "tertiary"]
-      ],
-      "layout": {"line-cap": "round", "line-join": "round"},
-      "paint": {
-        "line-color": "#fff",
-        "line-width": {"base": 1.4, "stops": [[6, 0.5], [20, 20]]}
-      }
-    },
-    {
-      "id": "road_major_motorway",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "class", "motorway"]
-      ],
-      "layout": {"line-cap": "round", "line-join": "round"},
-      "paint": {
-        "line-color": "hsl(0, 0%, 100%)",
-        "line-offset": 0,
-        "line-width": {"base": 1.4, "stops": [[8, 1], [16, 10]]}
-      }
-    },
-    {
-      "id": "railway-transit",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "class", "transit"],
-        ["!=", "brunnel", "tunnel"]
-      ],
-      "layout": {"visibility": "visible"},
-      "paint": {
-        "line-color": "hsl(34, 12%, 66%)",
-        "line-opacity": {"base": 1, "stops": [[11, 0], [16, 1]]}
-      }
-    },
-    {
-      "id": "railway",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": ["==", "class", "rail"],
-      "layout": {"visibility": "visible"},
-      "paint": {
-        "line-color": "hsl(34, 12%, 66%)",
-        "line-opacity": {"base": 1, "stops": [[11, 0], [16, 1]]}
-      }
-    },
-    {
-      "id": "waterway-bridge-case",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "waterway",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "bridge"]
-      ],
-      "layout": {"line-cap": "butt", "line-join": "miter"},
-      "paint": {
-        "line-color": "#bbbbbb",
-        "line-gap-width": {"base": 1.55, "stops": [[4, 0.25], [20, 30]]},
-        "line-width": {"base": 1.6, "stops": [[12, 0.5], [20, 10]]}
-      }
-    },
-    {
-      "id": "waterway-bridge",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "waterway",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "bridge"]
-      ],
-      "layout": {"line-cap": "round", "line-join": "round"},
-      "paint": {
-        "line-color": "hsl(205, 56%, 73%)",
-        "line-width": {"base": 1.55, "stops": [[4, 0.25], [20, 30]]}
-      }
-    },
-    {
-      "id": "bridge_minor case",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "bridge"],
-        ["==", "class", "minor_road"]
-      ],
-      "layout": {"line-cap": "butt", "line-join": "miter"},
-      "paint": {
-        "line-color": "#dedede",
-        "line-gap-width": {"base": 1.55, "stops": [[4, 0.25], [20, 30]]},
-        "line-width": {"base": 1.6, "stops": [[12, 0.5], [20, 10]]}
-      }
-    },
-    {
-      "id": "bridge_major case",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "bridge"],
-        ["in", "class", "primary", "secondary", "tertiary", "trunk"]
-      ],
-      "layout": {"line-cap": "butt", "line-join": "miter"},
-      "paint": {
-        "line-color": "#dedede",
-        "line-gap-width": {"base": 1.55, "stops": [[4, 0.25], [20, 30]]},
-        "line-width": {"base": 1.6, "stops": [[12, 0.5], [20, 10]]}
-      }
-    },
-    {
-      "id": "bridge_minor",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "bridge"],
-        ["==", "class", "minor_road"]
-      ],
-      "layout": {"line-cap": "round", "line-join": "round"},
-      "paint": {
-        "line-color": "#efefef",
-        "line-width": {"base": 1.55, "stops": [[4, 0.25], [20, 30]]}
-      }
-    },
-    {
-      "id": "bridge_major",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "transportation",
-      "filter": [
-        "all",
-        ["==", "$type", "LineString"],
-        ["==", "brunnel", "bridge"],
-        ["in", "class", "primary", "secondary", "tertiary", "trunk"]
-      ],
-      "layout": {"line-cap": "round", "line-join": "round"},
-      "paint": {
-        "line-color": "#fff",
-        "line-width": {"base": 1.4, "stops": [[6, 0.5], [20, 30]]}
-      }
-    },
-    {
-      "id": "admin_sub",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "boundary",
-      "filter": ["in", "admin_level", 4, 6, 8],
-      "layout": {"visibility": "visible"},
-      "paint": {"line-color": "hsla(0, 0%, 60%, 0.5)", "line-dasharray": [2, 1]}
-    },
-    {
-      "id": "admin_country_z0-4",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "boundary",
-      "minzoom": 0,
-      "maxzoom": 5,
-      "filter": [
-        "all",
-        ["<=", "admin_level", 2],
-        ["==", "$type", "LineString"],
-        ["!has", "claimed_by"]
-      ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round",
-        "visibility": "visible"
-      },
-      "paint": {
-        "line-color": "hsl(0, 0%, 60%)",
-        "line-width": {"base": 1.3, "stops": [[3, 0.5], [22, 15]]}
-      }
-    },
-    {
-      "id": "admin_country_z5-",
-      "type": "line",
-      "source": "openmaptiles",
-      "source-layer": "boundary",
-      "minzoom": 5,
-      "filter": [
-        "all",
-        ["<=", "admin_level", 2],
-        ["==", "$type", "LineString"]
-      ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round",
-        "visibility": "visible"
-      },
-      "paint": {
-        "line-color": "hsl(0, 0%, 60%)",
-        "line-width": {"base": 1.3, "stops": [[3, 0.5], [22, 15]]}
-      }
-    },
-    {
-      "id": "poi_label",
-      "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "poi",
-      "minzoom": 14,
-      "filter": ["all", ["==", "$type", "Point"], ["==", "rank", 1]],
-      "layout": {
-        "icon-size": 1,
-        "text-anchor": "top",
-        "text-field": "{name:latin}\n{name:nonlatin}",
-        "text-font": ["Noto Sans Regular"],
-        "text-max-width": 8,
-        "text-offset": [0, 0.5],
-        "text-size": 11,
-        "visibility": "visible"
-      },
-      "paint": {
-        "text-color": "#666",
-        "text-halo-blur": 1,
-        "text-halo-color": "rgba(255,255,255,0.75)",
-        "text-halo-width": 1
-      }
-    },
-    {
-      "id": "airport-label",
-      "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "aerodrome_label",
-      "minzoom": 10,
-      "filter": ["all", ["has", "iata"]],
-      "layout": {
-        "icon-size": 1,
-        "text-anchor": "top",
-        "text-field": "{name:latin}\n{name:nonlatin}",
-        "text-font": ["Noto Sans Regular"],
-        "text-max-width": 8,
-        "text-offset": [0, 0.5],
-        "text-size": 11,
-        "visibility": "visible"
-      },
-      "paint": {
-        "text-color": "#666",
-        "text-halo-blur": 1,
-        "text-halo-color": "rgba(255,255,255,0.75)",
-        "text-halo-width": 1
-      }
-    },
-    {
-      "id": "road_major_label",
-      "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "transportation_name",
-      "minzoom": 13,
-      "filter": ["==", "$type", "LineString"],
-      "layout": {
-        "symbol-placement": "line",
-        "text-field": "{name:latin} {name:nonlatin}",
-        "text-font": ["Noto Sans Regular"],
-        "text-letter-spacing": 0.1,
-        "text-rotation-alignment": "map",
-        "text-size": {"base": 1.4, "stops": [[10, 8], [20, 14]]},
-        "text-transform": "uppercase",
-        "visibility": "visible"
-      },
-      "paint": {
-        "text-color": "#000",
-        "text-halo-color": "hsl(0, 0%, 100%)",
-        "text-halo-width": 2
-      }
-    },
-    {
-      "id": "place_label_other",
-      "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "place",
-      "minzoom": 8,
-      "filter": [
-        "all",
-        ["==", "$type", "Point"],
-        ["!in", "class", "city", "state", "country", "continent"]
-      ],
-      "layout": {
-        "text-anchor": "center",
-        "text-field": "{name:latin}\n{name:nonlatin}",
-        "text-font": ["Noto Sans Regular"],
-        "text-max-width": 6,
-        "text-size": {"stops": [[6, 10], [12, 14]]},
-        "visibility": "visible"
-      },
-      "paint": {
-        "text-color": "hsl(0, 0%, 25%)",
-        "text-halo-blur": 0,
-        "text-halo-color": "hsl(0, 0%, 100%)",
-        "text-halo-width": 2
-      }
-    },
-    {
-      "id": "place_label_city",
-      "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "place",
-      "maxzoom": 16,
-      "filter": ["all", ["==", "$type", "Point"], ["==", "class", "city"]],
-      "layout": {
-        "text-field": "{name:latin}\n{name:nonlatin}",
-        "text-font": ["Noto Sans Regular"],
-        "text-max-width": 10,
-        "text-size": {"stops": [[3, 12], [8, 16]]}
-      },
-      "paint": {
-        "text-color": "hsl(0, 0%, 0%)",
-        "text-halo-blur": 0,
-        "text-halo-color": "hsla(0, 0%, 100%, 0.75)",
-        "text-halo-width": 2
-      }
-    },
-    {
-      "id": "country_label-other",
-      "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "place",
-      "maxzoom": 12,
-      "filter": [
-        "all",
-        ["==", "$type", "Point"],
-        ["==", "class", "country"],
-        ["!has", "iso_a2"]
-      ],
-      "layout": {
-        "text-field": "{name:latin}",
-        "text-font": ["Noto Sans Regular"],
-        "text-max-width": 10,
-        "text-size": {"stops": [[3, 12], [8, 22]]},
-        "visibility": "visible"
-      },
-      "paint": {
-        "text-color": "hsl(0, 0%, 13%)",
-        "text-halo-blur": 0,
-        "text-halo-color": "rgba(255,255,255,0.75)",
-        "text-halo-width": 2
-      }
-    },
-    {
-      "id": "country_label",
-      "type": "symbol",
-      "source": "openmaptiles",
-      "source-layer": "place",
-      "maxzoom": 12,
-      "filter": [
-        "all",
-        ["==", "$type", "Point"],
-        ["==", "class", "country"],
-        ["has", "iso_a2"]
-      ],
-      "layout": {
-        "text-field": "{name:latin}",
-        "text-font": ["Noto Sans Bold"],
-        "text-max-width": 10,
-        "text-size": {"stops": [[3, 12], [8, 22]]},
-        "visibility": "visible"
-      },
-      "paint": {
-        "text-color": "hsl(0, 0%, 13%)",
-        "text-halo-blur": 0,
-        "text-halo-color": "rgba(255,255,255,0.75)",
-        "text-halo-width": 2
-      }
+
+      const arrivedBD = flightT >= 0.99;
+      const targetCenter = arrivedBD ? BD_CENTER : arcCoords[idx];
+      const targetZoom = arrivedBD ? 6.4 : (4.8 - Math.sin(flightT * Math.PI) * 1.1);
+      const targetPitch = arrivedBD ? 40 : (36 + Math.sin(flightT * Math.PI) * 8);
+
+      // Rotate to 45 deg, then after 3 seconds rotate to -45 deg (repeating every 3s)
+      const rotationPhase = Math.floor(totalElapsed / 3000) % 2;
+      const targetBearing = rotationPhase === 0 ? 45 : -45;
+
+      const alpha = 1 - Math.exp(-dt * 0.0085);
+      smoothCenter[0] = lerp(smoothCenter[0], targetCenter[0], alpha);
+      smoothCenter[1] = lerp(smoothCenter[1], targetCenter[1], alpha);
+      smoothZoom = lerp(smoothZoom, targetZoom, alpha);
+      smoothPitch = lerp(smoothPitch, targetPitch, alpha);
+      smoothBearing = lerp(smoothBearing, targetBearing, alpha);
+
+      map.jumpTo({
+        center: smoothCenter,
+        zoom: smoothZoom,
+        pitch: smoothPitch,
+        bearing: smoothBearing
+      });
     }
-  ],
-  "id": "basic"
-}
+
+    function loop(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+
+      if (isPlaying) {
+        elapsedInScene += dt;
+        totalElapsed += dt;
+        const dur = SCENE_DURATIONS[currentScene];
+
+        applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
+        updateSceneHud();
+
+        if (currentScene === 2) {
+          const target = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / (dur / S4_MONTHS.length)));
+          if (target !== s4CurrentMonthIdx) { s4CurrentMonthIdx = target; renderS4Month(target, true); }
+        }
+        if (currentScene === 4) {
+          updateS6Timeline(Math.min(3, Math.floor((elapsedInScene / dur) * 4)), true);
+        }
+
+        if (elapsedInScene >= dur) {
+          const next = currentScene + 1;
+          if (next >= SCENE_DURATIONS.length) {
+            totalElapsed = 0;
+            smoothBearing = 45;
+            lastRouteIdx = -1;
+            applyScene(0, true);
+          } else {
+            applyScene(next, true);
+          }
+        }
+
+        updateMapFlight(totalElapsed / TOTAL_DURATION, dt);
+        progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
+        timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    const togglePlayBtn = document.getElementById("togglePlayBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
+    soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
+    restartBtn.addEventListener("click", () => { totalElapsed = 0; smoothBearing = 45; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
+
+    applyScene(0, false);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
