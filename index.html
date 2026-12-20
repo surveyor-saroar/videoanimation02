@@ -29,7 +29,7 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
-    /* Fixed Center Country Callout (Does NOT move with map rotation/pan) */
+    /* Fixed Center Motion-Pro Lower Callout Style (Static relative to map rotation) */
     .country-callout-stage {
       position: fixed;
       inset: 0;
@@ -43,13 +43,13 @@
 
     .country-callout {
       position: relative;
-      width: 248px;
-      height: 288px;
+      width: 440px;
+      height: 230px;
       background: transparent;
       opacity: 0;
-      transform: translate3d(0, 14px, 0) scale(0.76);
-      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.48));
-      transition: opacity 0.35s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 10px, 0) scale(0.95);
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+      transition: opacity 0.32s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, opacity;
     }
 
@@ -60,7 +60,7 @@
 
     .country-callout.is-exiting {
       opacity: 0;
-      transform: translate3d(0, -10px, 0) scale(0.92);
+      transform: translate3d(0, -8px, 0) scale(0.96);
     }
 
     .country-callout svg {
@@ -70,86 +70,99 @@
       overflow: visible;
     }
 
-    .callout-ring-draw {
-      stroke-dasharray: 760;
-      stroke-dashoffset: 760;
+    .callout-leader-path {
+      stroke-dasharray: 560;
+      stroke-dashoffset: 560;
     }
 
-    .country-callout.is-visible .callout-ring-draw {
-      animation: calloutRingDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .country-callout.is-visible .callout-leader-path {
+      animation: calloutLeaderDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .callout-tab-pop {
-      transform-origin: 78px 72px;
+    .callout-anchor-ring {
+      transform-origin: 54px 176px;
       transform: scale(0.2);
       opacity: 0;
     }
 
-    .country-callout.is-visible .callout-tab-pop {
-      animation: calloutTabPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+    .country-callout.is-visible .callout-anchor-ring {
+      animation: calloutAnchorPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
     }
 
-    .callout-label-wrap {
+    .callout-pill-box {
       position: absolute;
-      left: 50%;
-      top: 56%;
-      transform: translate(-50%, -50%);
-      width: 74%;
+      left: 196px;
+      top: 14px;
+      min-width: 198px;
+      padding: 6px 26px 8px;
+      border-radius: 999px;
+      border: 3px solid rgba(255, 255, 255, 0.94);
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(4px);
       text-align: center;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+      opacity: 0;
+      transform: translateX(-18px) scale(0.92);
+    }
+
+    .country-callout.is-visible .callout-pill-box {
+      animation: calloutPillReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
     }
 
     .callout-country-name {
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 35px;
+      font-size: 32px;
       font-weight: 800;
-      line-height: 1.08;
-      color: #14181f;
-      letter-spacing: 0.3px;
+      line-height: 1.05;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .callout-sub-badge {
+      position: absolute;
+      left: 222px;
+      top: 66px;
+      padding: 3px 16px;
+      background: #27325c;
+      border-left: 4px solid #facc15;
+      transform: skewX(-24deg) translateX(-16px);
       opacity: 0;
-      transform: translateY(10px) scale(0.9);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      font-family: 'Oswald', 'Mina', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #e2e8f0;
+      text-transform: uppercase;
     }
 
-    .country-callout.is-visible .callout-country-name {
-      animation: calloutTextReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
+    .callout-sub-badge span {
+      display: inline-block;
+      transform: skewX(24deg);
     }
 
-    .callout-pulse-bar {
-      width: 0%;
-      height: 4px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #ff5b8b 0%, #b8d427 100%);
+    .country-callout.is-visible .callout-sub-badge {
+      animation: calloutBadgeReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
     }
 
-    .country-callout.is-visible .callout-pulse-bar {
-      animation: calloutBarGrow 2.65s ease-out 0.25s forwards;
-    }
-
-    @keyframes calloutRingDraw {
-      0% { stroke-dashoffset: 760; }
+    @keyframes calloutLeaderDraw {
+      0% { stroke-dashoffset: 560; }
       100% { stroke-dashoffset: 0; }
     }
 
-    @keyframes calloutTabPop {
-      0% { opacity: 0; transform: scale(0.2) rotate(-14deg); }
-      70% { opacity: 1; transform: scale(1.08) rotate(2deg); }
-      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    @keyframes calloutAnchorPop {
+      0% { opacity: 0; transform: scale(0.2); }
+      75% { opacity: 1; transform: scale(1.12); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    @keyframes calloutTextReveal {
-      0% { opacity: 0; transform: translateY(10px) scale(0.9); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes calloutPillReveal {
+      0% { opacity: 0; transform: translateX(-18px) scale(0.92); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
     }
 
-    @keyframes calloutBarGrow {
-      0% { width: 0%; opacity: 0.9; }
-      85% { width: 82%; opacity: 1; }
-      100% { width: 82%; opacity: 0; }
+    @keyframes calloutBadgeReveal {
+      0% { opacity: 0; transform: skewX(-24deg) translateX(-16px); }
+      100% { opacity: 1; transform: skewX(-24deg) translateX(0); }
     }
 
     .landscape-stage {
@@ -371,35 +384,31 @@
   <div id="map"></div>
   <div class="map-vignette"></div>
 
-  <!-- Fixed Center Callout (No white background box, static relative to map rotation) -->
+  <!-- Fixed Center Lower Callout Style (No white background box, static relative to map rotation) -->
   <div class="country-callout-stage" aria-hidden="true">
     <div class="country-callout" id="countryCallout">
-      <svg viewBox="0 0 240 280" fill="none">
-        <!-- Lime-yellow pin ring with bottom pointer -->
+      <svg viewBox="0 0 440 230" fill="none">
+        <!-- Angled leader line from pin anchor to capsule -->
         <path
-          class="callout-ring-draw"
-          d="M120 22 C176 22 218 64 218 120 C218 168 184 205 147 216 L134 268 L112 215 C63 209 22 170 22 120 C22 64 64 22 120 22 Z"
-          fill="rgba(255, 255, 255, 0.92)"
-          stroke="#c8dc28"
-          stroke-width="20"
+          class="callout-leader-path"
+          d="M68 164 L148 84 Q162 70 182 70 L205 70"
+          stroke="rgba(255, 255, 255, 0.94)"
+          stroke-width="3.2"
+          stroke-linecap="round"
           stroke-linejoin="round"
         />
-        <!-- Folded curl shadow -->
-        <path
-          class="callout-tab-pop"
-          d="M52 124 C56 96 76 74 106 67 C94 98 83 118 52 124 Z"
-          fill="#c2c6cc"
-        />
-        <!-- Top-left pink sticker tab -->
-        <path
-          class="callout-tab-pop"
-          d="M34 74 L84 22 L123 64 L74 114 Z"
-          fill="#f95f8b"
-        />
+        <!-- Double-ring anchor pin -->
+        <g class="callout-anchor-ring">
+          <circle cx="54" cy="176" r="18" fill="rgba(15, 23, 42, 0.65)" stroke="#ffffff" stroke-width="3.2" />
+          <circle cx="54" cy="176" r="7" fill="#facc15" />
+        </g>
       </svg>
-      <div class="callout-label-wrap">
-        <div class="callout-country-name" id="countryCalloutText">ইউরোপ</div>
-        <div class="callout-pulse-bar"></div>
+
+      <div class="callout-pill-box">
+        <div class="callout-country-name" id="countryCalloutText">সাইপ্রাস</div>
+      </div>
+      <div class="callout-sub-badge">
+        <span id="countryCalloutSub">CENTER MARKER</span>
       </div>
     </div>
   </div>
@@ -731,31 +740,51 @@
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
 
-    // Static center callout controller: Europe (0-3s), Bangladesh (3-6s), repeat cycle
+    // Static center lower-style callout controller:
+    // 0-3s: সাইপ্রাস (Cyprus center), then flight transitions, 15.1s-18.1s (or after arrival): বাংলাদেশ (Bangladesh center)
     const countryCalloutEl = document.getElementById("countryCallout");
     const countryCalloutTextEl = document.getElementById("countryCalloutText");
-    let activeCalloutLabel = "";
-    let calloutExitTimer = null;
+    const countryCalloutSubEl = document.getElementById("countryCalloutSub");
+    let activeCalloutKey = "";
 
-    function updateCountryCallout(elapsedMs) {
-      const cycleMs = 6000; // 3s Europe + 3s Bangladesh
-      const pos = elapsedMs % cycleMs;
-      const nextLabel = pos < 3000 ? "ইউরোপ" : "বাংলাদেশ";
-      const localPos = pos < 3000 ? pos : pos - 3000;
+    function updateCountryCallout(elapsedMs, flightT) {
+      let nextKey = "";
+      let label = "";
+      let sub = "";
+      let exiting = false;
 
-      if (nextLabel !== activeCalloutLabel) {
-        activeCalloutLabel = nextLabel;
-        clearTimeout(calloutExitTimer);
+      if (elapsedMs < 3000) {
+        nextKey = "cyprus";
+        label = "সাইপ্রাস";
+        sub = "CYPRUS CENTER";
+        exiting = elapsedMs >= 2650;
+      } else if (flightT >= 0.99 && elapsedMs < TOTAL_DURATION) {
+        const bdLocal = elapsedMs - Math.round(TOTAL_DURATION * 0.36);
+        if (bdLocal >= 0 && bdLocal < 3200) {
+          nextKey = "bd";
+          label = "বাংলাদেশ";
+          sub = "BANGLADESH CENTER";
+          exiting = bdLocal >= 2850;
+        }
+      }
+
+      if (!nextKey) {
+        activeCalloutKey = "";
         countryCalloutEl.classList.remove("is-visible", "is-exiting");
-        countryCalloutTextEl.textContent = nextLabel;
+        return;
+      }
+
+      if (nextKey !== activeCalloutKey) {
+        activeCalloutKey = nextKey;
+        countryCalloutEl.classList.remove("is-visible", "is-exiting");
+        countryCalloutTextEl.textContent = label;
+        countryCalloutSubEl.textContent = sub;
         void countryCalloutEl.offsetWidth;
         countryCalloutEl.classList.add("is-visible");
-        SoundFX.playTick(nextLabel === "ইউরোপ" ? 620 : 740, 0.07);
+        SoundFX.playTick(nextKey === "cyprus" ? 600 : 760, 0.07);
       }
 
-      if (localPos >= 2650 && !countryCalloutEl.classList.contains("is-exiting")) {
-        countryCalloutEl.classList.add("is-exiting");
-      }
+      countryCalloutEl.classList.toggle("is-exiting", exiting);
     }
 
     function playVideosInContainer(el) {
@@ -861,6 +890,8 @@
         pitch: smoothPitch,
         bearing: targetBearing
       });
+
+      return flightT;
     }
 
     function loop(now) {
@@ -875,7 +906,6 @@
 
         applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
         updateSceneHud();
-        updateCountryCallout(totalElapsed);
 
         if (currentScene === 2) {
           const target = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / (dur / S4_MONTHS.length)));
@@ -889,7 +919,7 @@
           const next = currentScene + 1;
           if (next >= SCENE_DURATIONS.length) {
             totalElapsed = 0;
-            activeCalloutLabel = "";
+            activeCalloutKey = "";
             lastRouteIdx = -1;
             applyScene(0, true);
           } else {
@@ -897,7 +927,8 @@
           }
         }
 
-        updateMapFlight(totalElapsed / TOTAL_DURATION, dt);
+        const flightT = updateMapFlight(totalElapsed / TOTAL_DURATION, dt);
+        updateCountryCallout(totalElapsed, flightT);
         progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
         timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
       }
@@ -909,10 +940,10 @@
     const restartBtn = document.getElementById("restartBtn");
     togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
     soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
-    restartBtn.addEventListener("click", () => { totalElapsed = 0; activeCalloutLabel = ""; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
+    restartBtn.addEventListener("click", () => { totalElapsed = 0; activeCalloutKey = ""; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
 
     applyScene(0, false);
-    updateCountryCallout(0);
+    updateCountryCallout(0, 0);
     requestAnimationFrame(loop);
   </script>
 </body>
