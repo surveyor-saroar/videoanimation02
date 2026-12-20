@@ -156,7 +156,7 @@
       position: relative; width: 100%; flex: 1; padding-top: 2px;
       display: flex; align-items: flex-start; justify-content: center;
       transform-style: preserve-3d;
-      transform: rotateX(27deg) rotateZ(-20deg) translate3d(0, 0, -24px) scale(0.88);
+      transform: rotateX(24deg) rotateZ(-12deg) translate3d(0, 0, -10px) scale(0.89);
       will-change: transform;
     }
     .top-accent-pill {
@@ -478,8 +478,8 @@
       },
       center: CYPRUS_CENTER,
       zoom: 4.8,
-      pitch: 36,
-      bearing: 45,
+      pitch: 24,
+      bearing: 12,
       interactive: false,
       fadeDuration: 0
     });
@@ -598,18 +598,18 @@
 
     let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1;
     let smoothCenter = [...CYPRUS_CENTER];
-    let smoothPitch = 36;
+    let smoothPitch = 24;
     let smoothZoom = 4.8;
     let lastRouteIdx = -1;
 
-    // 45° -> -45° (10s) -> 45° (10s) smooth pendulum cycle
-    const ROTATION_CYCLE_MS = 10000;
+    // হালকা পেন্ডুলাম রোটেশন: +12° -> -12° (14s) -> +12° (14s)
+    const ROTATION_CYCLE_MS = 14000;
     function getSlowBearing(elapsedMs) {
       const phase = (elapsedMs % (ROTATION_CYCLE_MS * 2)) / ROTATION_CYCLE_MS;
       if (phase <= 1) {
-        return lerp(45, -45, smoothstep(phase));
+        return lerp(12, -12, smoothstep(phase));
       }
-      return lerp(-45, 45, smoothstep(phase - 1));
+      return lerp(-12, 12, smoothstep(phase - 1));
     }
 
     function lerp(a, b, t) { return a + (b - a) * t; }
@@ -633,7 +633,7 @@
     function applyIsometricCamera(idx, p) {
       const cam = cameraEls[idx]; if (!cam) return;
       const wave = Math.sin(p * Math.PI);
-      cam.style.transform = `rotateX(${(25 + wave * 6).toFixed(2)}deg) rotateZ(${(-20 + p * 10).toFixed(2)}deg) translate3d(${((p - 0.5) * 20).toFixed(1)}px, ${((0.5 - p) * 8).toFixed(1)}px, ${(wave * 18).toFixed(1)}px) scale(${(0.87 + wave * 0.05).toFixed(3)})`;
+      cam.style.transform = `rotateX(${(24 + wave * 2).toFixed(2)}deg) rotateZ(${(-12 + p * 4).toFixed(2)}deg) translate3d(${((p - 0.5) * 8).toFixed(1)}px, ${((0.5 - p) * 4).toFixed(1)}px, ${(wave * 6).toFixed(1)}px) scale(${(0.89 + wave * 0.02).toFixed(3)})`;
     }
     function applyScene(idx, playSound = true) {
       currentScene = idx; elapsedInScene = 0; s4CurrentMonthIdx = -1; updateSceneHud();
@@ -663,11 +663,11 @@
 
       const arrivedBD = flightT >= 0.99;
       const targetCenter = arrivedBD ? BD_CENTER : arcCoords[idx];
-      const targetZoom = arrivedBD ? 6.4 : (4.8 - Math.sin(flightT * Math.PI) * 1.1);
-      const targetPitch = arrivedBD ? 40 : (36 + Math.sin(flightT * Math.PI) * 8);
+      const targetZoom = arrivedBD ? 6.2 : (4.8 - Math.sin(flightT * Math.PI) * 0.45);
+      const targetPitch = arrivedBD ? 28 : (24 + Math.sin(flightT * Math.PI) * 3);
       const targetBearing = getSlowBearing(totalElapsed);
 
-      const alpha = 1 - Math.exp(-dt * 0.0085);
+      const alpha = 1 - Math.exp(-dt * 0.004);
       smoothCenter[0] = lerp(smoothCenter[0], targetCenter[0], alpha);
       smoothCenter[1] = lerp(smoothCenter[1], targetCenter[1], alpha);
       smoothZoom = lerp(smoothZoom, targetZoom, alpha);
