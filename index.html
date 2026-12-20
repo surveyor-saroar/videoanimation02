@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + 12:16 Borderless Isometric Animation (No API Key)</title>
+  <title>Map + 12:16 Borderless Isometric Animation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -530,7 +530,7 @@
   </div>
 
   <script>
-    // High-DPI Smooth MapLibre GL Setup (OpenStreetMap - No API Key)
+    // High-DPI Smooth MapLibre GL Setup
     const CYPRUS_CENTER = [33.4299, 35.1856];
     const BD_CENTER = [90.3563, 23.6850];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -541,19 +541,21 @@
       style: {
         version: 8,
         sources: {
-          osm: {
+          carto: {
             type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
-            attribution: "&copy; OpenStreetMap contributors"
+            tiles: [
+              "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+              "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png"
+            ],
+            tileSize: 512
           }
         },
-        layers: [{ id: "osm-layer", type: "raster", source: "osm" }]
+        layers: [{ id: "carto-layer", type: "raster", source: "carto" }]
       },
       center: CYPRUS_CENTER,
       zoom: 4.8,
       pitch: 36,
-      bearing: 0,
+      bearing: 45,
       interactive: false,
       fadeDuration: 0
     });
@@ -633,9 +635,6 @@
     const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600]; // Total = 42.0s
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
-    // Bangladesh post-arrival 90-degree rotation targets synced to scenes
-    const BD_SCENE_BEARINGS = [0, 0, 90, 180, 270, 360];
-
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
     const sceneHudEls = Array.from(document.querySelectorAll("[data-scene-hud]"));
     const s4CalPhase = document.getElementById("s4CalPhase");
@@ -671,7 +670,7 @@
 
     let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1;
     let smoothCenter = [...CYPRUS_CENTER];
-    let smoothBearing = 0;
+    let smoothBearing = 45;
     let smoothPitch = 36;
     let smoothZoom = 4.8;
     let lastRouteIdx = -1;
@@ -730,13 +729,9 @@
       const targetZoom = arrivedBD ? 6.4 : (4.8 - Math.sin(flightT * Math.PI) * 1.1);
       const targetPitch = arrivedBD ? 40 : (36 + Math.sin(flightT * Math.PI) * 8);
 
-      let targetBearing = 0;
-      if (arrivedBD) {
-        const sceneProgress = Math.min(1, elapsedInScene / SCENE_DURATIONS[currentScene]);
-        const prevB = BD_SCENE_BEARINGS[Math.max(0, currentScene - 1)];
-        const currB = BD_SCENE_BEARINGS[currentScene];
-        targetBearing = lerp(prevB, currB, smoothstep(sceneProgress));
-      }
+      // Rotate to 45 deg, then after 3 seconds rotate to -45 deg (repeating every 3s)
+      const rotationPhase = Math.floor(totalElapsed / 3000) % 2;
+      const targetBearing = rotationPhase === 0 ? 45 : -45;
 
       const alpha = 1 - Math.exp(-dt * 0.0085);
       smoothCenter[0] = lerp(smoothCenter[0], targetCenter[0], alpha);
@@ -778,7 +773,7 @@
           const next = currentScene + 1;
           if (next >= SCENE_DURATIONS.length) {
             totalElapsed = 0;
-            smoothBearing = 0;
+            smoothBearing = 45;
             lastRouteIdx = -1;
             applyScene(0, true);
           } else {
@@ -786,4 +781,22 @@
           }
         }
 
-        updateMapFlight(totalElapsed
+        updateMapFlight(totalElapsed / TOTAL_DURATION, dt);
+        progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
+        timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    const togglePlayBtn = document.getElementById("togglePlayBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
+    soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
+    restartBtn.addEventListener("click", () => { totalElapsed = 0; smoothBearing = 45; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
+
+    applyScene(0, false);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
