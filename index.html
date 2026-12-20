@@ -11,135 +11,74 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
+      width: 100vw; height: 100vh; overflow: hidden;
       background-color: #0b1120;
       font-family: 'Mina', 'Hind Siliguri', sans-serif;
       color: #ffffff;
     }
 
-    /* Live Map Background */
     #map {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      transform: translateZ(0);
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 1; transform: translateZ(0);
     }
 
     .map-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.14) 0%, rgba(5, 8, 16, 0.68) 100%);
+      position: fixed; inset: 0; z-index: 5; pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
     .landscape-stage {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: transparent;
-      z-index: 10;
-      pointer-events: none;
+      position: relative; width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; background: transparent; z-index: 10; pointer-events: none;
     }
 
     .canvas-9x16 {
-      position: relative;
-      height: 100vh;
-      aspect-ratio: 12 / 16;
-      overflow: hidden;
-      background: transparent;
-      perspective: 1400px;
-      transform-style: preserve-3d;
+      position: relative; height: 100vh; aspect-ratio: 12 / 16;
+      overflow: hidden; background: transparent;
+      perspective: 1400px; transform-style: preserve-3d;
     }
 
     .card-bg-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
-      pointer-events: none;
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0; pointer-events: none;
     }
 
     .scene-time-hud {
-      position: relative;
-      z-index: 27;
-      margin-top: 18px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(17, 18, 20, 0.78);
+      position: relative; z-index: 27; margin-top: 18px; padding: 4px 12px;
+      border-radius: 999px; background: rgba(17, 18, 20, 0.78);
       border: 1px solid rgba(250, 204, 21, 0.55);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: #facc15;
-      pointer-events: none;
-      flex-shrink: 0;
+      font-size: 13px; font-weight: 700; line-height: 1.2;
+      color: #facc15; pointer-events: none; flex-shrink: 0;
     }
 
     .iso-scene {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; visibility: hidden; pointer-events: none;
       transform-style: preserve-3d;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.45s ease,
-                  visibility 0.45s ease;
+                  opacity 0.45s ease, visibility 0.45s ease;
     }
-
     .iso-scene[data-dir="left"] { transform: translate3d(-110%, 0, 0); }
     .iso-scene[data-dir="right"] { transform: translate3d(110%, 0, 0); }
     .iso-scene[data-dir="bottom"] { transform: translate3d(0, 110%, 0); }
     .iso-scene[data-dir="top"] { transform: translate3d(0, -110%, 0); }
     .iso-scene[data-dir="diag"] { transform: translate3d(-75%, 65%, 0); }
-
-    .iso-scene.is-active {
-      opacity: 1;
-      visibility: visible;
-      transform: translate3d(0, 0, 0);
-    }
+    .iso-scene.is-active { opacity: 1; visibility: visible; transform: translate3d(0, 0, 0); }
 
     .transition-glow-overlay {
-      position: absolute;
-      inset: -12%;
-      z-index: 12;
-      pointer-events: none;
-      opacity: 0;
+      position: absolute; inset: -12%; z-index: 12; pointer-events: none; opacity: 0;
       background:
         radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(250, 204, 21, 0.24) 28%, rgba(56, 189, 248, 0.14) 55%, transparent 78%),
         linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.28) 48%, rgba(250, 204, 21, 0.22) 54%, transparent 78%);
-      filter: blur(18px);
-      mix-blend-mode: screen;
+      filter: blur(18px); mix-blend-mode: screen;
     }
-    .iso-scene.is-active .transition-glow-overlay {
-      animation: bgTransitionGlowBurst 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
-    }
+    .iso-scene.is-active .transition-glow-overlay { animation: bgTransitionGlowBurst 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
     @keyframes bgTransitionGlowBurst {
       0% { opacity: 0; transform: translate3d(-18%, 6%, 0) scale(0.92); }
       28% { opacity: 0.95; transform: translate3d(0%, 0%, 0) scale(1.06); }
@@ -148,19 +87,13 @@
     }
 
     .tiles-mirror-overlay {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      z-index: 15;
-      pointer-events: none;
-      overflow: hidden;
+      position: absolute; inset: 0;
+      display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
+      z-index: 15; pointer-events: none; overflow: hidden;
     }
     .mirror-tile {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(250, 204, 21, 0.10) 50%, rgba(255, 255, 255, 0.06) 100%);
-      border: 0.5px solid rgba(255, 255, 255, 0.15);
-      opacity: 0;
+      border: 0.5px solid rgba(255, 255, 255, 0.15); opacity: 0;
     }
     .iso-scene.is-active .mirror-tile.tile-odd { animation: tileSlideMirrorLeftStill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
     .iso-scene.is-active .mirror-tile.tile-even { animation: tileSlideMirrorRightStill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
@@ -176,17 +109,9 @@
     }
 
     .normal-bg-title {
-      position: relative;
-      z-index: 26;
-      width: 94%;
-      margin-top: 0.85in;
-      margin-bottom: 10px;
-      text-align: center;
-      pointer-events: none;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      position: relative; z-index: 26; width: 94%; margin-top: 0.85in; margin-bottom: 10px;
+      text-align: center; pointer-events: none; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center;
     }
     .guest-bird-block { display: inline-flex; flex-direction: column; align-items: center; margin-bottom: 7px; opacity: 0; }
     .iso-scene.is-active .guest-bird-block { animation: headerFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
@@ -530,7 +455,6 @@
   </div>
 
   <script>
-    // High-DPI Smooth MapLibre GL Setup
     const CYPRUS_CENTER = [33.4299, 35.1856];
     const BD_CENTER = [90.3563, 23.6850];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -541,16 +465,16 @@
       style: {
         version: 8,
         sources: {
-          carto: {
+          esri: {
             type: "raster",
             tiles: [
-              "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
-              "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png"
+              "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
             ],
-            tileSize: 512
+            tileSize: 256,
+            attribution: "Tiles &copy; Esri"
           }
         },
-        layers: [{ id: "carto-layer", type: "raster", source: "carto" }]
+        layers: [{ id: "esri-layer", type: "raster", source: "esri" }]
       },
       center: CYPRUS_CENTER,
       zoom: 4.8,
@@ -560,10 +484,15 @@
       fadeDuration: 0
     });
 
+    map.on("error", (e) => {
+      console.error("Map error:", e?.error?.status || "", e?.error?.message || e);
+    });
+
     const fullArc = turf.greatCircle(turf.point(CYPRUS_CENTER), turf.point(BD_CENTER), { npoints: 360 });
     const arcCoords = fullArc.geometry.coordinates;
 
     map.on("load", async () => {
+      map.resize();
       map.addSource("flight-route", {
         type: "geojson",
         data: { type: "Feature", geometry: { type: "LineString", coordinates: [CYPRUS_CENTER, CYPRUS_CENTER] } }
@@ -597,7 +526,6 @@
       } catch (e) {}
     });
 
-    // Sound FX
     const SoundFX = (() => {
       let ctx = null, enabled = true;
       function ensureCtx() {
@@ -632,7 +560,7 @@
 
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7];
-    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600]; // Total = 42.0s
+    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600];
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
@@ -670,10 +598,19 @@
 
     let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1;
     let smoothCenter = [...CYPRUS_CENTER];
-    let smoothBearing = 45;
     let smoothPitch = 36;
     let smoothZoom = 4.8;
     let lastRouteIdx = -1;
+
+    // 45° -> -45° (10s) -> 45° (10s) smooth pendulum cycle
+    const ROTATION_CYCLE_MS = 10000;
+    function getSlowBearing(elapsedMs) {
+      const phase = (elapsedMs % (ROTATION_CYCLE_MS * 2)) / ROTATION_CYCLE_MS;
+      if (phase <= 1) {
+        return lerp(45, -45, smoothstep(phase));
+      }
+      return lerp(-45, 45, smoothstep(phase - 1));
+    }
 
     function lerp(a, b, t) { return a + (b - a) * t; }
     function smoothstep(t) { return t * t * (3 - 2 * t); }
@@ -728,23 +665,19 @@
       const targetCenter = arrivedBD ? BD_CENTER : arcCoords[idx];
       const targetZoom = arrivedBD ? 6.4 : (4.8 - Math.sin(flightT * Math.PI) * 1.1);
       const targetPitch = arrivedBD ? 40 : (36 + Math.sin(flightT * Math.PI) * 8);
-
-      // Rotate to 45 deg, then after 3 seconds rotate to -45 deg (repeating every 3s)
-      const rotationPhase = Math.floor(totalElapsed / 3000) % 2;
-      const targetBearing = rotationPhase === 0 ? 45 : -45;
+      const targetBearing = getSlowBearing(totalElapsed);
 
       const alpha = 1 - Math.exp(-dt * 0.0085);
       smoothCenter[0] = lerp(smoothCenter[0], targetCenter[0], alpha);
       smoothCenter[1] = lerp(smoothCenter[1], targetCenter[1], alpha);
       smoothZoom = lerp(smoothZoom, targetZoom, alpha);
       smoothPitch = lerp(smoothPitch, targetPitch, alpha);
-      smoothBearing = lerp(smoothBearing, targetBearing, alpha);
 
       map.jumpTo({
         center: smoothCenter,
         zoom: smoothZoom,
         pitch: smoothPitch,
-        bearing: smoothBearing
+        bearing: targetBearing
       });
     }
 
@@ -773,7 +706,6 @@
           const next = currentScene + 1;
           if (next >= SCENE_DURATIONS.length) {
             totalElapsed = 0;
-            smoothBearing = 45;
             lastRouteIdx = -1;
             applyScene(0, true);
           } else {
@@ -793,7 +725,7 @@
     const restartBtn = document.getElementById("restartBtn");
     togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
     soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
-    restartBtn.addEventListener("click", () => { totalElapsed = 0; smoothBearing = 45; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
+    restartBtn.addEventListener("click", () => { totalElapsed = 0; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
 
     applyScene(0, false);
     requestAnimationFrame(loop);
