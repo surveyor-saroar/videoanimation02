@@ -33,9 +33,9 @@
       width: 100%;
       height: 100%;
       z-index: 1;
+      transform: translateZ(0);
     }
 
-    /* Subtle dark vignette so titles & cards pop cleanly over the map */
     .map-vignette {
       position: fixed;
       inset: 0;
@@ -57,7 +57,6 @@
       pointer-events: none;
     }
 
-    /* Updated Aspect Ratio: 12 / 16 */
     .canvas-9x16 {
       position: relative;
       height: 100vh;
@@ -255,7 +254,7 @@
     #scene1.is-active .s1-side-underline { animation: birdBrushSweepAndFix 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s 1 forwards; }
     #scene1 .s1-main-card { --pill-color: #ffd166; position: relative; width: 78%; height: 76%; transform: translateZ(20px) scale(0.7); transform-origin: center top; background: rgba(20, 20, 22, 0.9); border-radius: 18px; box-shadow: -14px 22px 44px rgba(0, 0, 0, 0.72); overflow: hidden; }
 
-    /* SCENE 2 (Single Card) */
+    /* SCENE 2 */
     #scene2 .s2-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 2px 0 10px; transform-style: preserve-3d; }
     #scene2 .s2-carousel-stage { position: relative; width: 100%; height: 90%; display: flex; align-items: flex-start; justify-content: center; transform-style: preserve-3d; }
     #scene2 .s2-card { position: absolute; width: 66%; height: 92%; border-radius: 16px; overflow: hidden; box-shadow: -12px 18px 36px rgba(0, 0, 0, 0.68); background: #141416; --pill-color: #ff9f1c; transform: translate3d(0, 0, 24px) scale(0.7); transform-origin: center top; opacity: 1; z-index: 5; }
@@ -305,7 +304,7 @@
     .s6-swatch { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(0, 0, 0, 0.2); }
     .s6-ai-icon { width: 78px; height: 78px; border-radius: 14px; background: #ff9a00; border: 4px solid #330000; color: #330000; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; }
 
-    /* SCENE 7 (Single Card) */
+    /* SCENE 7 */
     #scene7 .s7-wrap { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; transform-style: preserve-3d; }
     #scene7 .s7-card-group { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; padding-top: 4px; transform-style: preserve-3d; }
     #scene7 .s7-card { position: absolute; width: 58%; aspect-ratio: 3 / 4; border-radius: 18px; background: #161b26; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.78); overflow: hidden; opacity: 1; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
@@ -364,7 +363,7 @@
         </div>
       </section>
 
-      <!-- SCENE 2 (Single Card Only) -->
+      <!-- SCENE 2 -->
       <section class="iso-scene" id="scene2" data-dir="left">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
@@ -488,7 +487,7 @@
         </div>
       </section>
 
-      <!-- SCENE 7 (Single Card Only) -->
+      <!-- SCENE 7 -->
       <section class="iso-scene" id="scene7" data-dir="bottom">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
@@ -531,39 +530,70 @@
   </div>
 
   <script>
-    // MapLibre GL Flight Setup (No Callouts, No Birds)
+    // High-DPI Smooth MapLibre GL Setup
     const CYPRUS_CENTER = [33.4299, 35.1856];
     const BD_CENTER = [90.3563, 23.6850];
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
     const map = new maplibregl.Map({
       container: "map",
+      pixelRatio: dpr,
       style: {
         version: 8,
         sources: {
-          osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256 }
+          carto: {
+            type: "raster",
+            tiles: [
+              "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+              "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png"
+            ],
+            tileSize: 512
+          }
         },
-        layers: [{ id: "osm-layer", type: "raster", source: "osm" }]
+        layers: [{ id: "carto-layer", type: "raster", source: "carto" }]
       },
       center: CYPRUS_CENTER,
-      zoom: 5.5,
-      pitch: 42,
+      zoom: 4.8,
+      pitch: 36,
       bearing: 0,
-      interactive: false
+      interactive: false,
+      fadeDuration: 0
     });
 
-    const fullArc = turf.greatCircle(turf.point(CYPRUS_CENTER), turf.point(BD_CENTER), { npoints: 240 });
+    const fullArc = turf.greatCircle(turf.point(CYPRUS_CENTER), turf.point(BD_CENTER), { npoints: 360 });
     const arcCoords = fullArc.geometry.coordinates;
 
     map.on("load", async () => {
-      map.addSource("flight-route", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: [CYPRUS_CENTER, CYPRUS_CENTER] } } });
-      map.addLayer({ id: "flight-route-glow", type: "line", source: "flight-route", paint: { "line-color": "#c084fc", "line-width": 8, "line-opacity": 0.35, "line-blur": 4 } });
-      map.addLayer({ id: "flight-route-line", type: "line", source: "flight-route", paint: { "line-color": "#e9d5ff", "line-width": 3, "line-dasharray": [2, 1.5] } });
+      map.addSource("flight-route", {
+        type: "geojson",
+        data: { type: "Feature", geometry: { type: "LineString", coordinates: [CYPRUS_CENTER, CYPRUS_CENTER] } }
+      });
+      map.addLayer({
+        id: "flight-route-glow",
+        type: "line",
+        source: "flight-route",
+        paint: { "line-color": "#c084fc", "line-width": 6, "line-opacity": 0.3, "line-blur": 3 }
+      });
+      map.addLayer({
+        id: "flight-route-line",
+        type: "line",
+        source: "flight-route",
+        paint: { "line-color": "#e9d5ff", "line-width": 2.2, "line-dasharray": [2, 1.5] }
+      });
+
       try {
         const res = await fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson");
         const countries = await res.json();
         const cyprus = countries.features.find(f => f.properties?.["ISO3166-1-Alpha-2"] === "CY");
         const bd = countries.features.find(f => f.properties?.["ISO3166-1-Alpha-2"] === "BD");
-        if (cyprus) { map.addSource("cy-b", { type: "geojson", data: cyprus }); map.addLayer({ id: "cy-l", type: "line", source: "cy-b", paint: { "line-color": "#a855f7", "line-width": 3 } }); }
-        if (bd) { map.addSource("bd-b", { type: "geojson", data: bd }); map.addLayer({ id: "bd-l", type: "line", source: "bd-b", paint: { "line-color": "#34d399", "line-width": 3.5 } }); }
+        if (cyprus) {
+          map.addSource("cy-b", { type: "geojson", data: cyprus });
+          map.addLayer({ id: "cy-l", type: "line", source: "cy-b", paint: { "line-color": "#a855f7", "line-width": 1.6 } });
+        }
+        if (bd) {
+          map.addSource("bd-b", { type: "geojson", data: bd });
+          map.addLayer({ id: "bd-l", type: "line", source: "bd-b", paint: { "line-color": "#fbbf24", "line-width": 1.5 } });
+        }
       } catch (e) {}
     });
 
@@ -600,11 +630,13 @@
       { month: "December", year: "2026", startOffset: 1, days: 31, highlight: [16, 17] }
     ];
 
-    // Active Scenes: 1, 2, 4, 5, 6, 7 (Scene 3 removed)
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7];
     const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600]; // Total = 42.0s
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
+
+    // Bangladesh post-arrival 90-degree rotation targets synced to scenes (indices 2..5)
+    const BD_SCENE_BEARINGS = [0, 0, 90, 180, 270, 360];
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
     const sceneHudEls = Array.from(document.querySelectorAll("[data-scene-hud]"));
@@ -640,6 +672,14 @@
     }
 
     let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1;
+    let smoothCenter = [...CYPRUS_CENTER];
+    let smoothBearing = 0;
+    let smoothPitch = 36;
+    let smoothZoom = 4.8;
+    let lastRouteIdx = -1;
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smoothstep(t) { return t * t * (3 - 2 * t); }
 
     function format00Time(ms) {
       const c = Math.max(0, ms), sec = Math.floor(c / 1000), h = Math.floor((c % 1000) / 10);
@@ -671,32 +711,84 @@
       applyIsometricCamera(idx, 0);
     }
 
-    function updateMapFlight(totalT) {
-      const flightT = Math.min(totalT / 0.5, 1);
-      const ease = flightT < 0.5 ? 2 * flightT * flightT : 1 - Math.pow(-2 * flightT + 2, 2) / 2;
+    function updateMapFlight(totalT, dt) {
+      const flightT = Math.min(totalT / 0.36, 1);
+      const ease = smoothstep(flightT);
       const idx = Math.max(1, Math.min(arcCoords.length - 1, Math.floor(ease * (arcCoords.length - 1))));
-      const coords = arcCoords.slice(0, idx + 1);
-      const head = coords[coords.length - 1];
-      const routeSrc = map.getSource("flight-route");
-      if (routeSrc) routeSrc.setData({ type: "Feature", geometry: { type: "LineString", coordinates: coords } });
-      map.jumpTo({ center: head, zoom: 5.5 - Math.sin(flightT * Math.PI) * 1.8, pitch: 42 + Math.sin(flightT * Math.PI) * 14, bearing: -25 * Math.pow(flightT, 2) });
+
+      if (idx !== lastRouteIdx) {
+        lastRouteIdx = idx;
+        const routeSrc = map.getSource("flight-route");
+        if (routeSrc) {
+          routeSrc.setData({
+            type: "Feature",
+            geometry: { type: "LineString", coordinates: arcCoords.slice(0, idx + 1) }
+          });
+        }
+      }
+
+      const arrivedBD = flightT >= 0.99;
+      const targetCenter = arrivedBD ? BD_CENTER : arcCoords[idx];
+      const targetZoom = arrivedBD ? 6.4 : (4.8 - Math.sin(flightT * Math.PI) * 1.1);
+      const targetPitch = arrivedBD ? 40 : (36 + Math.sin(flightT * Math.PI) * 8);
+
+      let targetBearing = 0;
+      if (arrivedBD) {
+        const sceneProgress = Math.min(1, elapsedInScene / SCENE_DURATIONS[currentScene]);
+        const prevB = BD_SCENE_BEARINGS[Math.max(0, currentScene - 1)];
+        const currB = BD_SCENE_BEARINGS[currentScene];
+        targetBearing = lerp(prevB, currB, smoothstep(sceneProgress));
+      }
+
+      const alpha = 1 - Math.exp(-dt * 0.0085);
+      smoothCenter[0] = lerp(smoothCenter[0], targetCenter[0], alpha);
+      smoothCenter[1] = lerp(smoothCenter[1], targetCenter[1], alpha);
+      smoothZoom = lerp(smoothZoom, targetZoom, alpha);
+      smoothPitch = lerp(smoothPitch, targetPitch, alpha);
+      smoothBearing = lerp(smoothBearing, targetBearing, alpha);
+
+      map.jumpTo({
+        center: smoothCenter,
+        zoom: smoothZoom,
+        pitch: smoothPitch,
+        bearing: smoothBearing
+      });
     }
 
     function loop(now) {
-      if (!lastTime) lastTime = now; const dt = now - lastTime; lastTime = now;
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+
       if (isPlaying) {
-        elapsedInScene += dt; totalElapsed += dt;
+        elapsedInScene += dt;
+        totalElapsed += dt;
         const dur = SCENE_DURATIONS[currentScene];
+
         applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
         updateSceneHud();
-        if (currentScene === 2) { const target = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / (dur / S4_MONTHS.length))); if (target !== s4CurrentMonthIdx) { s4CurrentMonthIdx = target; renderS4Month(target, true); } }
-        if (currentScene === 4) updateS6Timeline(Math.min(3, Math.floor((elapsedInScene / dur) * 4)), true);
+
+        if (currentScene === 2) {
+          const target = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / (dur / S4_MONTHS.length)));
+          if (target !== s4CurrentMonthIdx) { s4CurrentMonthIdx = target; renderS4Month(target, true); }
+        }
+        if (currentScene === 4) {
+          updateS6Timeline(Math.min(3, Math.floor((elapsedInScene / dur) * 4)), true);
+        }
+
         if (elapsedInScene >= dur) {
           const next = currentScene + 1;
-          if (next >= SCENE_DURATIONS.length) { totalElapsed = 0; applyScene(0, true); }
-          else applyScene(next, true);
+          if (next >= SCENE_DURATIONS.length) {
+            totalElapsed = 0;
+            smoothBearing = 0;
+            lastRouteIdx = -1;
+            applyScene(0, true);
+          } else {
+            applyScene(next, true);
+          }
         }
-        updateMapFlight(totalElapsed / TOTAL_DURATION);
+
+        updateMapFlight(totalElapsed / TOTAL_DURATION, dt);
         progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
         timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
       }
@@ -708,9 +800,10 @@
     const restartBtn = document.getElementById("restartBtn");
     togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
     soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
-    restartBtn.addEventListener("click", () => { totalElapsed = 0; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
+    restartBtn.addEventListener("click", () => { totalElapsed = 0; smoothBearing = 0; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
 
-    applyScene(0, false); requestAnimationFrame(loop);
+    applyScene(0, false);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
