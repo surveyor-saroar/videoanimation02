@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + 12:16 Borderless Isometric Animation</title>
+  <title>Map + 12:16 Borderless Isometric Animation (No API Key)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -530,7 +530,7 @@
   </div>
 
   <script>
-    // High-DPI Smooth MapLibre GL Setup
+    // High-DPI Smooth MapLibre GL Setup (OpenStreetMap - No API Key)
     const CYPRUS_CENTER = [33.4299, 35.1856];
     const BD_CENTER = [90.3563, 23.6850];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -541,16 +541,14 @@
       style: {
         version: 8,
         sources: {
-          carto: {
+          osm: {
             type: "raster",
-            tiles: [
-              "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
-              "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png"
-            ],
-            tileSize: 512
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            attribution: "&copy; OpenStreetMap contributors"
           }
         },
-        layers: [{ id: "carto-layer", type: "raster", source: "carto" }]
+        layers: [{ id: "osm-layer", type: "raster", source: "osm" }]
       },
       center: CYPRUS_CENTER,
       zoom: 4.8,
@@ -635,7 +633,7 @@
     const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600]; // Total = 42.0s
     const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
 
-    // Bangladesh post-arrival 90-degree rotation targets synced to scenes (indices 2..5)
+    // Bangladesh post-arrival 90-degree rotation targets synced to scenes
     const BD_SCENE_BEARINGS = [0, 0, 90, 180, 270, 360];
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
@@ -788,22 +786,4 @@
           }
         }
 
-        updateMapFlight(totalElapsed / TOTAL_DURATION, dt);
-        progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
-        timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
-      }
-      requestAnimationFrame(loop);
-    }
-
-    const togglePlayBtn = document.getElementById("togglePlayBtn");
-    const soundBtn = document.getElementById("soundBtn");
-    const restartBtn = document.getElementById("restartBtn");
-    togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
-    soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
-    restartBtn.addEventListener("click", () => { totalElapsed = 0; smoothBearing = 0; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
-
-    applyScene(0, false);
-    requestAnimationFrame(loop);
-  </script>
-</body>
-</html>
+        updateMapFlight(totalElapsed
