@@ -29,7 +29,7 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
-    /* Fixed Center Motion-Pro Lower Callout Style (Static relative to map rotation) */
+    /* Fixed Center Motion-Pro Lower Callout Style (25% Smaller, Static relative to map rotation) */
     .country-callout-stage {
       position: fixed;
       inset: 0;
@@ -47,7 +47,7 @@
       height: 230px;
       background: transparent;
       opacity: 0;
-      transform: translate3d(0, 10px, 0) scale(0.95);
+      transform: translate3d(0, 10px, 0) scale(0.71);
       filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
       transition: opacity 0.32s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, opacity;
@@ -55,12 +55,12 @@
 
     .country-callout.is-visible {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0) scale(0.75);
     }
 
     .country-callout.is-exiting {
       opacity: 0;
-      transform: translate3d(0, -8px, 0) scale(0.96);
+      transform: translate3d(0, -8px, 0) scale(0.72);
     }
 
     .country-callout svg {
@@ -365,10 +365,10 @@
     .s6-swatch { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(0, 0, 0, 0.2); }
     .s6-ai-icon { width: 78px; height: 78px; border-radius: 14px; background: #ff9a00; border: 4px solid #330000; color: #330000; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; }
 
-    /* SCENE 7 */
+    /* SCENE 7 (Card 25% smaller: 58% -> 43.5%) */
     #scene7 .s7-wrap { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; transform-style: preserve-3d; }
     #scene7 .s7-card-group { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; padding-top: 4px; transform-style: preserve-3d; }
-    #scene7 .s7-card { position: absolute; width: 58%; aspect-ratio: 3 / 4; border-radius: 18px; background: #161b26; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.78); overflow: hidden; opacity: 1; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
+    #scene7 .s7-card { position: absolute; width: 43.5%; aspect-ratio: 3 / 4; border-radius: 18px; background: #161b26; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: -14px 18px 38px rgba(0, 0, 0, 0.78); overflow: hidden; opacity: 1; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
     #scene7 .s7-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
     /* Controls */
@@ -384,11 +384,10 @@
   <div id="map"></div>
   <div class="map-vignette"></div>
 
-  <!-- Fixed Center Lower Callout Style (No white background box, static relative to map rotation) -->
+  <!-- Fixed Center Lower Callout Style (25% Smaller, No white background box, static relative to map rotation) -->
   <div class="country-callout-stage" aria-hidden="true">
     <div class="country-callout" id="countryCallout">
       <svg viewBox="0 0 440 230" fill="none">
-        <!-- Angled leader line from pin anchor to capsule -->
         <path
           class="callout-leader-path"
           d="M68 164 L148 84 Q162 70 182 70 L205 70"
@@ -397,7 +396,6 @@
           stroke-linecap="round"
           stroke-linejoin="round"
         />
-        <!-- Double-ring anchor pin -->
         <g class="callout-anchor-ring">
           <circle cx="54" cy="176" r="18" fill="rgba(15, 23, 42, 0.65)" stroke="#ffffff" stroke-width="3.2" />
           <circle cx="54" cy="176" r="7" fill="#facc15" />
@@ -408,7 +406,7 @@
         <div class="callout-country-name" id="countryCalloutText">সাইপ্রাস</div>
       </div>
       <div class="callout-sub-badge">
-        <span id="countryCalloutSub">CENTER MARKER</span>
+        <span id="countryCalloutSub">CYPRUS CENTER</span>
       </div>
     </div>
   </div>
@@ -416,7 +414,7 @@
   <div class="landscape-stage">
     <div class="canvas-9x16">
       <!-- SCENE 1 -->
-      <section class="iso-scene is-active" id="scene1" data-dir="right">
+      <section class="iso-scene" id="scene1" data-dir="right">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
           <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
@@ -615,7 +613,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 42.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 49.0s</div>
     </div>
   </div>
 
@@ -725,8 +723,10 @@
 
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7];
+    const INTRO_DURATION = 7000; // 0-1s Cyprus hold -> 1-3s Cyprus callout -> 3-5s Flight -> 5-7s BD callout -> Scene 1 starts
     const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600];
-    const TOTAL_DURATION = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
+    const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
+    const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
     const sceneHudEls = Array.from(document.querySelectorAll("[data-scene-hud]"));
@@ -740,32 +740,27 @@
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
 
-    // Static center lower-style callout controller:
-    // 0-3s: সাইপ্রাস (Cyprus center), then flight transitions, 15.1s-18.1s (or after arrival): বাংলাদেশ (Bangladesh center)
     const countryCalloutEl = document.getElementById("countryCallout");
     const countryCalloutTextEl = document.getElementById("countryCalloutText");
     const countryCalloutSubEl = document.getElementById("countryCalloutSub");
     let activeCalloutKey = "";
 
-    function updateCountryCallout(elapsedMs, flightT) {
+    function updateCountryCallout(elapsedMs) {
       let nextKey = "";
       let label = "";
       let sub = "";
       let exiting = false;
 
-      if (elapsedMs < 3000) {
+      if (elapsedMs >= 1000 && elapsedMs < 3000) {
         nextKey = "cyprus";
         label = "সাইপ্রাস";
         sub = "CYPRUS CENTER";
         exiting = elapsedMs >= 2650;
-      } else if (flightT >= 0.99 && elapsedMs < TOTAL_DURATION) {
-        const bdLocal = elapsedMs - Math.round(TOTAL_DURATION * 0.36);
-        if (bdLocal >= 0 && bdLocal < 3200) {
-          nextKey = "bd";
-          label = "বাংলাদেশ";
-          sub = "BANGLADESH CENTER";
-          exiting = bdLocal >= 2850;
-        }
+      } else if (elapsedMs >= 5000 && elapsedMs < INTRO_DURATION) {
+        nextKey = "bd";
+        label = "বাংলাদেশ";
+        sub = "BANGLADESH CENTER";
+        exiting = elapsedMs >= 6650;
       }
 
       if (!nextKey) {
@@ -808,7 +803,7 @@
       if (tick) SoundFX.playTick(540 + idx * 45, 0.05);
     }
 
-    let currentScene = 0, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1;
+    let currentScene = -1, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null, s6StepIdx = -1;
     let smoothCenter = [...CYPRUS_CENTER];
     let smoothPitch = 24;
     let smoothZoom = 4.8;
@@ -817,9 +812,7 @@
     const ROTATION_CYCLE_MS = 14000;
     function getSlowBearing(elapsedMs) {
       const phase = (elapsedMs % (ROTATION_CYCLE_MS * 2)) / ROTATION_CYCLE_MS;
-      if (phase <= 1) {
-        return lerp(12, -12, smoothstep(phase));
-      }
+      if (phase <= 1) return lerp(12, -12, smoothstep(phase));
       return lerp(-12, 12, smoothstep(phase - 1));
     }
 
@@ -846,6 +839,12 @@
       const wave = Math.sin(p * Math.PI);
       cam.style.transform = `rotateX(${(24 + wave * 2).toFixed(2)}deg) rotateZ(${(-12 + p * 4).toFixed(2)}deg) translate3d(${((p - 0.5) * 8).toFixed(1)}px, ${((0.5 - p) * 4).toFixed(1)}px, ${(wave * 6).toFixed(1)}px) scale(${(0.89 + wave * 0.02).toFixed(3)})`;
     }
+    function clearScenes() {
+      currentScene = -1;
+      elapsedInScene = 0;
+      sceneEls.forEach(sec => sec.classList.remove("is-active"));
+      updateSceneHud();
+    }
     function applyScene(idx, playSound = true) {
       currentScene = idx; elapsedInScene = 0; s4CurrentMonthIdx = -1; updateSceneHud();
       sceneEls.forEach((sec, i) => { sec.classList.remove("is-active"); if (i === idx) { void sec.offsetWidth; sec.classList.add("is-active"); } });
@@ -856,8 +855,13 @@
       applyIsometricCamera(idx, 0);
     }
 
-    function updateMapFlight(totalT, dt) {
-      const flightT = Math.min(totalT / 0.36, 1);
+    function updateMapFlight(elapsedMs, dt) {
+      // 0-3s: stay at Cyprus, 3-5s: fly to Bangladesh, 5s+: stay at Bangladesh
+      let flightT = 0;
+      if (elapsedMs > 3000) {
+        flightT = Math.min((elapsedMs - 3000) / 2000, 1);
+      }
+
       const ease = smoothstep(flightT);
       const idx = Math.max(1, Math.min(arcCoords.length - 1, Math.floor(ease * (arcCoords.length - 1))));
 
@@ -867,18 +871,18 @@
         if (routeSrc) {
           routeSrc.setData({
             type: "Feature",
-            geometry: { type: "LineString", coordinates: arcCoords.slice(0, idx + 1) }
+            geometry: { type: "LineString", coordinates: flightT === 0 ? [CYPRUS_CENTER, CYPRUS_CENTER] : arcCoords.slice(0, idx + 1) }
           });
         }
       }
 
       const arrivedBD = flightT >= 0.99;
-      const targetCenter = arrivedBD ? BD_CENTER : arcCoords[idx];
-      const targetZoom = arrivedBD ? 6.2 : (4.8 - Math.sin(flightT * Math.PI) * 0.45);
+      const targetCenter = flightT === 0 ? CYPRUS_CENTER : (arrivedBD ? BD_CENTER : arcCoords[idx]);
+      const targetZoom = arrivedBD ? 6.2 : (flightT === 0 ? 4.8 : (4.8 - Math.sin(flightT * Math.PI) * 0.45));
       const targetPitch = arrivedBD ? 28 : (24 + Math.sin(flightT * Math.PI) * 3);
-      const targetBearing = getSlowBearing(totalElapsed);
+      const targetBearing = getSlowBearing(elapsedMs);
 
-      const alpha = 1 - Math.exp(-dt * 0.004);
+      const alpha = 1 - Math.exp(-dt * 0.005);
       smoothCenter[0] = lerp(smoothCenter[0], targetCenter[0], alpha);
       smoothCenter[1] = lerp(smoothCenter[1], targetCenter[1], alpha);
       smoothZoom = lerp(smoothZoom, targetZoom, alpha);
@@ -890,8 +894,6 @@
         pitch: smoothPitch,
         bearing: targetBearing
       });
-
-      return flightT;
     }
 
     function loop(now) {
@@ -900,35 +902,45 @@
       lastTime = now;
 
       if (isPlaying) {
-        elapsedInScene += dt;
         totalElapsed += dt;
-        const dur = SCENE_DURATIONS[currentScene];
 
-        applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
-        updateSceneHud();
-
-        if (currentScene === 2) {
-          const target = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / (dur / S4_MONTHS.length)));
-          if (target !== s4CurrentMonthIdx) { s4CurrentMonthIdx = target; renderS4Month(target, true); }
-        }
-        if (currentScene === 4) {
-          updateS6Timeline(Math.min(3, Math.floor((elapsedInScene / dur) * 4)), true);
-        }
-
-        if (elapsedInScene >= dur) {
-          const next = currentScene + 1;
-          if (next >= SCENE_DURATIONS.length) {
-            totalElapsed = 0;
-            activeCalloutKey = "";
-            lastRouteIdx = -1;
+        if (totalElapsed < INTRO_DURATION) {
+          if (currentScene !== -1) clearScenes();
+        } else {
+          if (currentScene === -1) {
             applyScene(0, true);
           } else {
-            applyScene(next, true);
+            elapsedInScene += dt;
+            const dur = SCENE_DURATIONS[currentScene];
+
+            applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
+            updateSceneHud();
+
+            if (currentScene === 2) {
+              const target = Math.min(S4_MONTHS.length - 1, Math.floor(elapsedInScene / (dur / S4_MONTHS.length)));
+              if (target !== s4CurrentMonthIdx) { s4CurrentMonthIdx = target; renderS4Month(target, true); }
+            }
+            if (currentScene === 4) {
+              updateS6Timeline(Math.min(3, Math.floor((elapsedInScene / dur) * 4)), true);
+            }
+
+            if (elapsedInScene >= dur) {
+              const next = currentScene + 1;
+              if (next >= SCENE_DURATIONS.length) {
+                totalElapsed = 0;
+                activeCalloutKey = "";
+                lastRouteIdx = -1;
+                smoothCenter = [...CYPRUS_CENTER];
+                clearScenes();
+              } else {
+                applyScene(next, true);
+              }
+            }
           }
         }
 
-        const flightT = updateMapFlight(totalElapsed / TOTAL_DURATION, dt);
-        updateCountryCallout(totalElapsed, flightT);
+        updateMapFlight(totalElapsed, dt);
+        updateCountryCallout(totalElapsed);
         progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
         timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
       }
@@ -940,10 +952,19 @@
     const restartBtn = document.getElementById("restartBtn");
     togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
     soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
-    restartBtn.addEventListener("click", () => { totalElapsed = 0; activeCalloutKey = ""; lastRouteIdx = -1; isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); applyScene(0, true); });
+    restartBtn.addEventListener("click", () => {
+      totalElapsed = 0;
+      activeCalloutKey = "";
+      lastRouteIdx = -1;
+      smoothCenter = [...CYPRUS_CENTER];
+      isPlaying = true;
+      togglePlayBtn.textContent = "PAUSE";
+      lastTime = performance.now();
+      clearScenes();
+    });
 
-    applyScene(0, false);
-    updateCountryCallout(0, 0);
+    clearScenes();
+    updateCountryCallout(0);
     requestAnimationFrame(loop);
   </script>
 </body>
