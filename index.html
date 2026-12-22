@@ -227,6 +227,7 @@
       position: absolute; inset: 0; width: 100%; height: 100%;
       opacity: 0; visibility: hidden; pointer-events: none;
       transform-style: preserve-3d;
+      overflow: hidden;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
                   opacity 0.45s ease, visibility 0.45s ease;
@@ -320,12 +321,13 @@
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
-    /* Full 12:16 Isometric Camera Plane (no empty gaps) */
+    /* Full 12:16 Isometric Camera Plane (overscan to cover bottom-left & tilt edges) */
     .iso-camera {
       position: absolute; inset: 0; width: 100%; height: 100%;
       display: flex; align-items: center; justify-content: center;
       transform-style: preserve-3d;
-      transform: rotateX(24deg) rotateZ(-12deg) translate3d(0, 0, -10px) scale(1.18);
+      overflow: hidden;
+      transform: rotateX(24deg) rotateZ(-12deg) translate3d(-2%, 3%, -10px) scale(1.4);
       transform-origin: center center;
       will-change: transform;
       z-index: 6;
@@ -358,12 +360,12 @@
     .iso-scene[data-dir="diag"] .iso-video-12x16 { --in-x: -14%; --in-y: 14%; --out-x: 14%; --out-y: -14%; }
 
     @keyframes isoVideoEnter {
-      0% { opacity: 0; transform: translate3d(var(--in-x, 0%), var(--in-y, 14%), -40px) scale(1.12); }
-      100% { opacity: 1; transform: translate3d(0, 0, 16px) scale(1.06); }
+      0% { opacity: 0; transform: translate3d(var(--in-x, 0%), var(--in-y, 14%), -40px) scale(1.22); }
+      100% { opacity: 1; transform: translate3d(0, 0, 16px) scale(1.16); }
     }
     @keyframes isoVideoExit {
-      0% { opacity: 1; transform: translate3d(0, 0, 16px) scale(1.06); }
-      100% { opacity: 0; transform: translate3d(var(--out-x, 0%), var(--out-y, -14%), -30px) scale(1.14); }
+      0% { opacity: 1; transform: translate3d(0, 0, 16px) scale(1.16); }
+      100% { opacity: 0; transform: translate3d(var(--out-x, 0%), var(--out-y, -14%), -30px) scale(1.24); }
     }
 
     /* Controls */
@@ -804,7 +806,7 @@
     function applyIsometricCamera(idx, p) {
       const cam = cameraEls[idx]; if (!cam) return;
       const wave = Math.sin(p * Math.PI);
-      cam.style.transform = `rotateX(${(24 + wave * 1.5).toFixed(2)}deg) rotateZ(${(-12 + p * 3).toFixed(2)}deg) translate3d(${((p - 0.5) * 6).toFixed(1)}px, ${((0.5 - p) * 3).toFixed(1)}px, ${(wave * 4).toFixed(1)}px) scale(${(1.18 + wave * 0.02).toFixed(3)})`;
+      cam.style.transform = `rotateX(${(24 + wave * 1.5).toFixed(2)}deg) rotateZ(${(-12 + p * 3).toFixed(2)}deg) translate3d(${(-2 + (p - 0.5) * 1.5).toFixed(2)}%, ${(3 + (0.5 - p) * 1.2).toFixed(2)}%, ${(wave * 4).toFixed(1)}px) scale(${(1.4 + wave * 0.03).toFixed(3)})`;
     }
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
