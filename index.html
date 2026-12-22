@@ -220,23 +220,25 @@
       transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Scene 7: 60° Feathered Wipe (fast wipe at 2s to center, hold 10s, smooth return) */
+    /* Scene 7: 60° Top-Left Smooth Feathered Wipe (3s start -> come to center -> hold 10s -> return up) */
     #scene7 .iso-camera {
-      --wipe-pos: 118%;
-      --wipe-feather: 18%;
+      --wipe-pos: 0%;
+      --wipe-feather: 24%;
       -webkit-mask-image: linear-gradient(
-        60deg,
+        150deg,
         rgba(0, 0, 0, 0) 0%,
-        rgba(0, 0, 0, 0) calc(var(--wipe-pos) - var(--wipe-feather)),
-        rgba(0, 0, 0, 0.52) calc(var(--wipe-pos) - var(--wipe-feather) * 0.45),
+        rgba(0, 0, 0, 0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))),
+        rgba(0, 0, 0, 0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)),
+        rgba(0, 0, 0, 0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)),
         rgba(0, 0, 0, 1) var(--wipe-pos),
         rgba(0, 0, 0, 1) 100%
       );
       mask-image: linear-gradient(
-        60deg,
+        150deg,
         rgba(0, 0, 0, 0) 0%,
-        rgba(0, 0, 0, 0) calc(var(--wipe-pos) - var(--wipe-feather)),
-        rgba(0, 0, 0, 0.52) calc(var(--wipe-pos) - var(--wipe-feather) * 0.45),
+        rgba(0, 0, 0, 0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))),
+        rgba(0, 0, 0, 0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)),
+        rgba(0, 0, 0, 0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)),
         rgba(0, 0, 0, 1) var(--wipe-pos),
         rgba(0, 0, 0, 1) 100%
       );
@@ -247,14 +249,14 @@
       opacity: 0;
       --seam-pos: 50%;
       background: linear-gradient(
-        60deg,
-        transparent calc(var(--seam-pos) - 11%),
-        rgba(255, 255, 255, 0.16) calc(var(--seam-pos) - 3.5%),
-        rgba(250, 204, 21, 0.28) var(--seam-pos),
-        rgba(255, 255, 255, 0.16) calc(var(--seam-pos) + 3.5%),
-        transparent calc(var(--seam-pos) + 11%)
+        150deg,
+        transparent calc(var(--seam-pos) - 12%),
+        rgba(255, 255, 255, 0.14) calc(var(--seam-pos) - 4%),
+        rgba(250, 204, 21, 0.24) var(--seam-pos),
+        rgba(255, 255, 255, 0.14) calc(var(--seam-pos) + 4%),
+        transparent calc(var(--seam-pos) + 12%)
       );
-      filter: blur(16px);
+      filter: blur(18px);
       mix-blend-mode: screen;
       transition: opacity 0.25s ease;
     }
@@ -633,45 +635,45 @@
     function updateScene7Wipe(sceneMs) {
       const cam = cameraEls[5];
       if (!cam) return;
-      const START_WIPE = 2000;
-      const FAST_WIPE_DUR = 550;
-      const HOLD_DUR = 10000;
-      const RETURN_DUR = 2000;
-      const HOLD_START = START_WIPE + FAST_WIPE_DUR;
+      const START_WIPE = 3000;       // সিন ৭ শুরু হওয়ার ৩ সেকেন্ড পর শুরু
+      const ENTER_DUR = 600;         // বাম কোণ থেকে স্মুথলি মাঝে আসার সময়
+      const HOLD_DUR = 10000;        // মাঝে ১০ সেকেন্ড স্থির থাকবে
+      const RETURN_DUR = 1600;       // মাঝ থেকে উপরের পজিশনে ফেরার সময়
+      const HOLD_START = START_WIPE + ENTER_DUR;
       const RETURN_START = HOLD_START + HOLD_DUR;
       const RETURN_END = RETURN_START + RETURN_DUR;
 
-      let wipePos = 118;
+      let wipePos = 0;
       let seamOpacity = 0;
 
       if (sceneMs < START_WIPE) {
-        wipePos = 118;
+        wipePos = 0;
         seamOpacity = 0;
         scene7WipeActive = false;
       } else if (sceneMs < HOLD_START) {
-        const t = (sceneMs - START_WIPE) / FAST_WIPE_DUR;
+        const t = (sceneMs - START_WIPE) / ENTER_DUR;
         const easeOut = 1 - Math.pow(1 - t, 3);
-        wipePos = lerp(118, 50, easeOut);
-        seamOpacity = Math.sin(t * Math.PI) * 0.9;
+        wipePos = lerp(0, 56, easeOut);
+        seamOpacity = Math.sin(t * Math.PI) * 0.85;
         scene7WipeActive = true;
       } else if (sceneMs < RETURN_START) {
-        wipePos = 50;
-        seamOpacity = 0.48;
+        wipePos = 56;
+        seamOpacity = 0.45;
         scene7WipeActive = true;
       } else if (sceneMs < RETURN_END) {
         const t = (sceneMs - RETURN_START) / RETURN_DUR;
         const smooth = smoothstep(t);
-        wipePos = lerp(50, 118, smooth);
-        seamOpacity = (1 - smooth) * 0.55;
+        wipePos = lerp(56, 0, smooth);
+        seamOpacity = (1 - smooth) * 0.5;
         scene7WipeActive = t < 0.96;
       } else {
-        wipePos = 118;
+        wipePos = 0;
         seamOpacity = 0;
         scene7WipeActive = false;
       }
 
       cam.style.setProperty("--wipe-pos", `${wipePos.toFixed(2)}%`);
-      cam.style.setProperty("--wipe-feather", "18%");
+      cam.style.setProperty("--wipe-feather", "24%");
       if (scene7SeamEl) {
         scene7SeamEl.style.setProperty("--seam-pos", `${wipePos.toFixed(2)}%`);
         scene7SeamEl.style.opacity = seamOpacity.toFixed(2);
@@ -696,7 +698,7 @@
         const dur = SCENE_DURATIONS[currentScene] || 1;
         const p = Math.min(1, elapsedInScene / dur);
         const wave = Math.sin(p * Math.PI);
-        dbgSourceEl.textContent = (currentScene === 5 && scene7WipeActive) ? "SCENE 7 (60° WIPE)" : `ISO SCENE ${sceneNumbers[currentScene]}`;
+        dbgSourceEl.textContent = (currentScene === 5 && scene7WipeActive) ? "SCENE 7 (60° TL WIPE)" : `ISO SCENE ${sceneNumbers[currentScene]}`;
         dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`;
         dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
         dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`;
