@@ -84,7 +84,6 @@
     .country-callout.is-visible .callout-leader-path { animation: calloutLeaderDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .callout-anchor-ring { transform-origin: 54px 176px; transform: scale(0.2); opacity: 0; }
     .country-callout.is-visible .callout-anchor-ring { animation: calloutAnchorPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards; }
-    /* হালকা রেডিয়াসের মধ্যে স্কয়ার শেপ */
     .callout-pill-box {
       position: absolute; left: 196px; top: 14px; min-width: 198px; padding: 6px 26px 8px;
       border-radius: 6px; border: 3px solid rgba(255, 255, 255, 0.94);
@@ -210,91 +209,103 @@
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
-    /* Scene 6: 4-inch Curved Timeline with 3 Equal Nodes (Oct, Nov, Dec) */
-    #scene6 {
-      justify-content: flex-start;
-    }
-    .scene6-curve-stage {
-      position: absolute;
-      inset: 0;
+    /* Scene 6: 4-inch Curved Nodes + Digital Thermometer Meter over Map */
+    #scene6 { justify-content: flex-start; }
+    .scene6-stage {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      flex: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 20;
+      gap: 22px;
+      padding: 12px 16px 46px;
       pointer-events: none;
     }
     .scene6-curve-wrap {
       width: 4in;
-      max-width: 92%;
-      height: auto;
-      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.7));
+      max-width: 94%;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.72));
     }
-    .scene6-curve-wrap svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      overflow: visible;
-    }
-    .s6-curve-glow {
-      stroke-dasharray: 420;
-      stroke-dashoffset: 420;
-    }
-    .s6-curve-path {
-      stroke-dasharray: 420;
-      stroke-dashoffset: 420;
-    }
+    .scene6-curve-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .s6-curve-glow, .s6-curve-path { stroke-dasharray: 420; stroke-dashoffset: 420; }
     #scene6.is-active .s6-curve-glow,
-    #scene6.is-active .s6-curve-path {
-      animation: s6CurveDraw 4.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
-    }
-    @keyframes s6CurveDraw {
-      0% { stroke-dashoffset: 420; }
-      100% { stroke-dashoffset: 0; }
-    }
+    #scene6.is-active .s6-curve-path { animation: s6CurveDraw 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards; }
+    @keyframes s6CurveDraw { 0% { stroke-dashoffset: 420; } 100% { stroke-dashoffset: 0; } }
 
-    .s6-node {
-      opacity: 0;
-      transform-box: fill-box;
-      transform-origin: center center;
-      transform: scale(0.35);
-    }
-    #scene6.is-active .s6-node-1 {
-      animation: s6NodePop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
-    }
-    #scene6.is-active .s6-node-2 {
-      animation: s6NodePop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards;
-    }
-    #scene6.is-active .s6-node-3 {
-      animation: s6NodePop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 3.95s forwards;
-    }
+    .s6-node { opacity: 0; transform-box: fill-box; transform-origin: center center; transform: scale(0.3); }
+    #scene6.is-active .s6-node-1 { animation: s6NodePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
+    #scene6.is-active .s6-node-2 { animation: s6NodePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards; }
+    #scene6.is-active .s6-node-3 { animation: s6NodePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 2.15s forwards; }
     @keyframes s6NodePop {
-      0% { opacity: 0; transform: scale(0.35); }
-      72% { opacity: 1; transform: scale(1.16); }
+      0% { opacity: 0; transform: scale(0.3); }
+      72% { opacity: 1; transform: scale(1.18); }
       100% { opacity: 1; transform: scale(1); }
     }
-
     .s6-label {
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      fill: #ffffff;
-      text-anchor: middle;
-      opacity: 0;
+      font-size: 20px; font-weight: 800; fill: #ffffff; text-anchor: middle; opacity: 0;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95));
     }
-    #scene6.is-active .s6-label-1 {
-      animation: s6LabelFade 0.55s ease 0.85s forwards;
+    #scene6.is-active .s6-label-1 { animation: s6LabelFade 0.45s ease 0.45s forwards; }
+    #scene6.is-active .s6-label-2 { animation: s6LabelFade 0.45s ease 1.35s forwards; }
+    #scene6.is-active .s6-label-3 { animation: s6LabelFade 0.45s ease 2.25s forwards; }
+    @keyframes s6LabelFade { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+
+    /* Thermometer Meter (appears 3s after nodes start) */
+    .temp-meter-card {
+      width: 92%;
+      max-width: 540px;
+      padding: 16px 18px 14px;
+      border-radius: 14px;
+      background: rgba(29, 43, 118, 0.86);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #scene6.is-active .s6-label-2 {
-      animation: s6LabelFade 0.55s ease 2.55s forwards;
+    .temp-meter-card.is-meter-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
-    #scene6.is-active .s6-label-3 {
-      animation: s6LabelFade 0.55s ease 4.25s forwards;
+    .temp-compare-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
     }
-    @keyframes s6LabelFade {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
+    .temp-badge {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      text-align: center;
     }
+    .temp-badge-title { font-size: 12.5px; color: #cbd5e1; font-weight: 700; }
+    .temp-badge-val { font-size: 18px; font-weight: 800; line-height: 1.2; }
+    .temp-badge.bd .temp-badge-val { color: #facc15; }
+    .temp-badge.eu .temp-badge-val { color: #38bdf8; }
+
+    .temp-meter-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .meter-mercury-bar {
+      transform-origin: 84px 44px;
+      transform: scaleX(0);
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .temp-meter-card.is-meter-visible .meter-mercury-bar { transform: scaleX(1); }
+
+    .meter-drop-item {
+      opacity: 0;
+      transform: translateY(-22px);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .meter-drop-item.is-dropped { opacity: 1; transform: translateY(0); }
 
     .iso-camera {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -307,7 +318,7 @@
       transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Scene 7: 60° Top-Left Smooth Feathered Wipe (3s start -> come to center -> hold 10s -> return up) */
+    /* Scene 7: 60° Top-Left Smooth Feathered Wipe */
     #scene7 .iso-camera {
       --wipe-pos: 0%;
       --wipe-feather: 24%;
@@ -483,37 +494,105 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 6: 4-inch Curved Line with 3 Equal Nodes (Oct, Nov, Dec) over Map -->
+      <!-- SCENE 6: Curved Nodes (Oct, Nov, Dec) + 3s Later Digital Thermometer Meter -->
       <section class="iso-scene" id="scene6">
         <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
-        <div class="scene6-curve-stage">
+        <div class="scene6-stage">
           <div class="scene6-curve-wrap">
-            <svg viewBox="0 0 384 130" fill="none">
-              <!-- Glow Curve -->
-              <path class="s6-curve-glow" d="M 32 76 Q 192 22 352 76" stroke="#facc15" stroke-width="10" stroke-linecap="round" opacity="0.32" />
-              <!-- Main Curved Reference Line -->
-              <path class="s6-curve-path" d="M 32 76 Q 192 22 352 76" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+            <svg viewBox="0 0 384 128" fill="none">
+              <path class="s6-curve-glow" d="M 32 74 Q 192 20 352 74" stroke="#facc15" stroke-width="10" stroke-linecap="round" opacity="0.32" />
+              <path class="s6-curve-path" d="M 32 74 Q 192 20 352 74" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
 
-              <!-- Node 1: অক্টোবর -->
               <g class="s6-node s6-node-1">
-                <circle cx="32" cy="76" r="13" fill="rgba(15, 23, 42, 0.85)" stroke="#ffffff" stroke-width="3.2" />
-                <circle cx="32" cy="76" r="5.5" fill="#facc15" />
+                <circle cx="32" cy="74" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" />
+                <circle cx="32" cy="74" r="5.5" fill="#facc15" />
               </g>
-              <text class="s6-label s6-label-1" x="32" y="114">অক্টোবর</text>
+              <text class="s6-label s6-label-1" x="32" y="112">অক্টোবর</text>
 
-              <!-- Node 2: নভেম্বর -->
               <g class="s6-node s6-node-2">
-                <circle cx="192" cy="49" r="13" fill="rgba(15, 23, 42, 0.85)" stroke="#ffffff" stroke-width="3.2" />
-                <circle cx="192" cy="49" r="5.5" fill="#facc15" />
+                <circle cx="192" cy="47" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" />
+                <circle cx="192" cy="47" r="5.5" fill="#facc15" />
               </g>
-              <text class="s6-label s6-label-2" x="192" y="88">নভেম্বর</text>
+              <text class="s6-label s6-label-2" x="192" y="86">নভেম্বর</text>
 
-              <!-- Node 3: ডিসেম্বর -->
               <g class="s6-node s6-node-3">
-                <circle cx="352" cy="76" r="13" fill="rgba(15, 23, 42, 0.85)" stroke="#ffffff" stroke-width="3.2" />
-                <circle cx="352" cy="76" r="5.5" fill="#facc15" />
+                <circle cx="352" cy="74" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" />
+                <circle cx="352" cy="74" r="5.5" fill="#facc15" />
               </g>
-              <text class="s6-label s6-label-3" x="352" y="114">ডিসেম্বর</text>
+              <text class="s6-label s6-label-3" x="352" y="112">ডিসেম্বর</text>
+            </svg>
+          </div>
+
+          <div class="temp-meter-card" id="scene6TempMeter">
+            <div class="temp-compare-row">
+              <div class="temp-badge bd">
+                <div class="temp-badge-title">বাংলাদেশ (শীতকাল)</div>
+                <div class="temp-badge-val">৫–১৫°C</div>
+              </div>
+              <div class="temp-badge eu">
+                <div class="temp-badge-title">ইউরোপ (শীতকাল)</div>
+                <div class="temp-badge-val">-০–৭°C</div>
+              </div>
+            </div>
+
+            <svg class="temp-meter-svg" viewBox="0 0 640 215" fill="none">
+              <!-- Thermometer Capsule -->
+              <rect x="64" y="16" width="556" height="56" rx="28" fill="#ffffff" />
+              <circle cx="64" cy="44" r="42" fill="#ffffff" />
+              <!-- Red Bulb & Mercury Bar -->
+              <circle cx="64" cy="44" r="26" fill="#dc2626" />
+              <rect class="meter-mercury-bar" x="84" y="37" width="490" height="14" rx="7" fill="#dc2626" />
+
+              <!-- Highlight Bands on Scale: Europe (-0-7°C) & Bangladesh (5-15°C) -->
+              <rect class="meter-drop-item" data-meter-step="0" x="218" y="88" width="110" height="22" rx="5" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.5" />
+              <rect class="meter-drop-item" data-meter-step="1" x="380" y="88" width="136" height="22" rx="5" fill="rgba(250, 204, 21, 0.25)" stroke="#facc15" stroke-width="1.5" />
+
+              <!-- Scale Nodes & Drop-Down Icons -->
+              <g class="meter-drop-item" data-meter-step="0">
+                <circle cx="145" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
+                <line x1="145" y1="84" x2="145" y2="152" stroke="#ffffff" stroke-width="2.2" />
+                <text x="145" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">-35°C</text>
+                <path d="M137 166 L153 166 L145 196 Z" fill="#ffffff" />
+              </g>
+
+              <g class="meter-drop-item" data-meter-step="1">
+                <circle cx="235" cy="78" r="6" fill="#1d2b76" stroke="#38bdf8" stroke-width="2.5" />
+                <line x1="235" y1="84" x2="235" y2="152" stroke="#38bdf8" stroke-width="2.2" />
+                <text x="235" y="104" fill="#38bdf8" font-size="13" font-weight="800" text-anchor="middle">-0–7°C</text>
+                <ellipse cx="235" cy="178" rx="14" ry="8" fill="#ffffff" />
+                <polygon points="248,178 258,171 258,185" fill="#ffffff" />
+              </g>
+
+              <g class="meter-drop-item" data-meter-step="2">
+                <circle cx="322" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
+                <line x1="322" y1="84" x2="322" y2="152" stroke="#ffffff" stroke-width="2.2" />
+                <text x="322" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">0°C</text>
+                <circle cx="316" cy="178" r="5" fill="#ffffff" />
+                <circle cx="326" cy="172" r="5" fill="#ffffff" />
+                <circle cx="326" cy="184" r="5" fill="#ffffff" />
+              </g>
+
+              <g class="meter-drop-item" data-meter-step="3">
+                <circle cx="412" cy="78" r="6" fill="#1d2b76" stroke="#facc15" stroke-width="2.5" />
+                <line x1="412" y1="84" x2="412" y2="152" stroke="#facc15" stroke-width="2.2" />
+                <text x="412" y="104" fill="#facc15" font-size="13" font-weight="800" text-anchor="middle">5–15°C</text>
+                <path d="M401 186 Q412 168 424 176 Q415 188 401 186 Z" fill="#ffffff" />
+              </g>
+
+              <g class="meter-drop-item" data-meter-step="4">
+                <circle cx="502" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
+                <line x1="502" y1="84" x2="502" y2="152" stroke="#ffffff" stroke-width="2.2" />
+                <text x="502" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">30°C</text>
+                <rect x="494" y="164" width="16" height="24" rx="4" stroke="#ffffff" stroke-width="2.4" />
+                <line x1="490" y1="192" x2="514" y2="192" stroke="#ffffff" stroke-width="2.4" />
+              </g>
+
+              <g class="meter-drop-item" data-meter-step="5">
+                <circle cx="582" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
+                <line x1="582" y1="84" x2="582" y2="152" stroke="#ffffff" stroke-width="2.2" />
+                <rect x="574" y="168" width="16" height="22" rx="3" fill="#ffffff" />
+                <rect x="577" y="162" width="10" height="6" rx="1.5" fill="#facc15" />
+              </g>
             </svg>
           </div>
         </div>
@@ -552,7 +631,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 48.2s</div>
+      <div class="time-label" id="timeLabel">0.0s / 53.7s</div>
     </div>
   </div>
 
@@ -627,6 +706,30 @@
         g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.05, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
         o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + dur + 0.01);
       }
+      function playNodePop(step = 0) {
+        const c = ensureCtx(); if (!c) return;
+        const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = "sine";
+        const base = 520 + step * 130;
+        o.frequency.setValueAtTime(base, now);
+        o.frequency.exponentialRampToValueAtTime(base * 1.35, now + 0.11);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.08, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
+        o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.17);
+      }
+      function playMeterDrop(step = 0) {
+        const c = ensureCtx(); if (!c) return;
+        const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = "triangle";
+        const f = 780 - step * 45;
+        o.frequency.setValueAtTime(f, now);
+        o.frequency.exponentialRampToValueAtTime(Math.max(260, f * 0.65), now + 0.12);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.06, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+        o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.16);
+      }
       function playCounterTick(progress = 0) {
         const c = ensureCtx(); if (!c) return;
         const now = c.currentTime;
@@ -639,19 +742,21 @@
         g.gain.setValueAtTime(0.0008, now); g.gain.linearRampToValueAtTime(0.018, now + 0.006); g.gain.exponentialRampToValueAtTime(0.0004, now + 0.032);
         o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.036);
       }
-      return { playWhoosh, playTick, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
+      return { playWhoosh, playTick, playNodePop, playMeterDrop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7];
     const INTRO_DURATION = 7000;
-    /* Scene 6 এখন 7000ms (7 সেকেন্ড) */
-    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7000, 15600];
+    /* Scene 6: 12500ms (nodes + 3s later meter + icon cascade) */
+    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 12500, 15600];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
     const scene7SeamEl = document.getElementById("scene7Seam");
+    const scene6TempMeterEl = document.getElementById("scene6TempMeter");
+    const meterDropItems = Array.from(document.querySelectorAll(".meter-drop-item"));
     const sceneHudEls = Array.from(document.querySelectorAll("[data-scene-hud]"));
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
@@ -720,6 +825,46 @@
     let currentScene = -1, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null;
     let smoothCenter = [...CYPRUS_CENTER], smoothPitch = 24, smoothZoom = 4.8, lastRouteIdx = -1, exitTimer = null;
     let scene7WipeActive = false;
+    let s6NodeSoundMask = 0;
+    let s6MeterShown = false;
+    let s6DropSoundMask = 0;
+
+    function resetScene6Meter() {
+      s6NodeSoundMask = 0;
+      s6MeterShown = false;
+      s6DropSoundMask = 0;
+      scene6TempMeterEl?.classList.remove("is-meter-visible");
+      meterDropItems.forEach(item => item.classList.remove("is-dropped"));
+    }
+
+    function updateScene6Timeline(sceneMs) {
+      const nodeTimes = [350, 1250, 2150];
+      nodeTimes.forEach((t, idx) => {
+        if (sceneMs >= t && (s6NodeSoundMask & (1 << idx)) === 0) {
+          s6NodeSoundMask |= (1 << idx);
+          SoundFX.playNodePop(idx);
+        }
+      });
+
+      const meterStart = 3000;
+      if (sceneMs >= meterStart) {
+        if (!s6MeterShown) {
+          s6MeterShown = true;
+          scene6TempMeterEl?.classList.add("is-meter-visible");
+          SoundFX.playWhoosh(280, 620, 0.25);
+        }
+        meterDropItems.forEach((item, idx) => {
+          const dropAt = meterStart + 250 + idx * 320;
+          if (sceneMs >= dropAt) {
+            item.classList.add("is-dropped");
+            if ((s6DropSoundMask & (1 << idx)) === 0) {
+              s6DropSoundMask |= (1 << idx);
+              SoundFX.playMeterDrop(idx);
+            }
+          }
+        });
+      }
+    }
 
     const ROTATION_CYCLE_MS = 14000;
     function getSlowBearing(elapsedMs) {
@@ -749,23 +894,16 @@
       const RETURN_START = HOLD_START + HOLD_DUR;
       const RETURN_END = RETURN_START + RETURN_DUR;
 
-      let wipePos = 0;
-      let seamOpacity = 0;
-
+      let wipePos = 0, seamOpacity = 0;
       if (sceneMs < START_WIPE) {
-        wipePos = 0;
-        seamOpacity = 0;
-        scene7WipeActive = false;
+        wipePos = 0; seamOpacity = 0; scene7WipeActive = false;
       } else if (sceneMs < HOLD_START) {
         const t = (sceneMs - START_WIPE) / ENTER_DUR;
-        const easeOut = 1 - Math.pow(1 - t, 3);
-        wipePos = lerp(0, 56, easeOut);
+        wipePos = lerp(0, 56, 1 - Math.pow(1 - t, 3));
         seamOpacity = Math.sin(t * Math.PI) * 0.85;
         scene7WipeActive = true;
       } else if (sceneMs < RETURN_START) {
-        wipePos = 56;
-        seamOpacity = 0.45;
-        scene7WipeActive = true;
+        wipePos = 56; seamOpacity = 0.45; scene7WipeActive = true;
       } else if (sceneMs < RETURN_END) {
         const t = (sceneMs - RETURN_START) / RETURN_DUR;
         const smooth = smoothstep(t);
@@ -773,9 +911,7 @@
         seamOpacity = (1 - smooth) * 0.5;
         scene7WipeActive = t < 0.96;
       } else {
-        wipePos = 0;
-        seamOpacity = 0;
-        scene7WipeActive = false;
+        wipePos = 0; seamOpacity = 0; scene7WipeActive = false;
       }
 
       cam.style.setProperty("--wipe-pos", `${wipePos.toFixed(2)}%`);
@@ -795,7 +931,7 @@
     function updateCameraDebugHud(elapsedMs) {
       if (!dbgSourceEl) return;
       if (currentScene === -1 || currentScene === 4) {
-        dbgSourceEl.textContent = currentScene === 4 ? "SCENE 6 (MAP CURVE)" : "MAP CAMERA (0–7s)";
+        dbgSourceEl.textContent = currentScene === 4 ? "SCENE 6 (TEMP METER)" : "MAP CAMERA (0–7s)";
         dbgZoomEl.textContent = smoothZoom.toFixed(2);
         dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`;
@@ -814,6 +950,7 @@
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
       currentScene = -1; elapsedInScene = 0; scene7WipeActive = false;
+      resetScene6Meter();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
     }
@@ -821,6 +958,7 @@
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
       if (idx !== 5) scene7WipeActive = false;
+      if (idx === 4) resetScene6Meter();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
       sceneEls.forEach((sec, i) => {
@@ -837,6 +975,7 @@
       });
       if (playSound) SoundFX.playWhoosh(200, 440, 0.22);
       playVideosInContainer(sceneEls[idx]);
+      if (idx === 4) updateScene6Timeline(0);
       if (idx === 5) updateScene7Wipe(0);
       applyIsometricCamera(idx, 0);
     }
@@ -880,6 +1019,9 @@
             elapsedInScene += dt;
             const dur = SCENE_DURATIONS[currentScene];
 
+            if (currentScene === 4) {
+              updateScene6Timeline(elapsedInScene);
+            }
             if (currentScene === 5) {
               updateScene7Wipe(elapsedInScene);
             }
