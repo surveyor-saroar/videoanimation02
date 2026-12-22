@@ -333,7 +333,7 @@
       z-index: 6;
     }
 
-    /* Full 12:16 Center-Scaled Video */
+    /* Full 12:16 Center-Scaled Video with Fade + Camera Lens Blur */
     .iso-video-12x16 {
       position: relative;
       width: 100%;
@@ -343,14 +343,15 @@
       background: #0b1120;
       transform-origin: center center;
       opacity: 0;
-      will-change: transform, opacity;
+      filter: blur(22px);
+      will-change: transform, opacity, filter;
     }
 
     .iso-scene.is-active .iso-video-12x16 {
-      animation: isoVideoEnter 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: isoVideoEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .iso-scene.is-exiting .iso-video-12x16 {
-      animation: isoVideoExit 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: isoVideoExit 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
 
     .iso-scene[data-dir="right"] .iso-video-12x16 { --in-x: 18%; --in-y: 0%; --out-x: -18%; --out-y: 0%; }
@@ -360,12 +361,36 @@
     .iso-scene[data-dir="diag"] .iso-video-12x16 { --in-x: -14%; --in-y: 14%; --out-x: 14%; --out-y: -14%; }
 
     @keyframes isoVideoEnter {
-      0% { opacity: 0; transform: translate3d(var(--in-x, 0%), var(--in-y, 14%), -40px) scale(1.22); }
-      100% { opacity: 1; transform: translate3d(0, 0, 16px) scale(1.16); }
+      0% {
+        opacity: 0;
+        filter: blur(22px) brightness(1.18);
+        transform: translate3d(var(--in-x, 0%), var(--in-y, 14%), -40px) scale(1.26);
+      }
+      55% {
+        opacity: 0.92;
+        filter: blur(6px) brightness(1.05);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0px) brightness(1);
+        transform: translate3d(0, 0, 16px) scale(1.16);
+      }
     }
     @keyframes isoVideoExit {
-      0% { opacity: 1; transform: translate3d(0, 0, 16px) scale(1.16); }
-      100% { opacity: 0; transform: translate3d(var(--out-x, 0%), var(--out-y, -14%), -30px) scale(1.24); }
+      0% {
+        opacity: 1;
+        filter: blur(0px) brightness(1);
+        transform: translate3d(0, 0, 16px) scale(1.16);
+      }
+      50% {
+        opacity: 0.55;
+        filter: blur(10px) brightness(1.08);
+      }
+      100% {
+        opacity: 0;
+        filter: blur(24px) brightness(1.2);
+        transform: translate3d(var(--out-x, 0%), var(--out-y, -14%), -30px) scale(1.28);
+      }
     }
 
     /* Controls */
@@ -832,7 +857,7 @@
           sec.classList.add("is-exiting");
           exitTimer = setTimeout(() => {
             sec.classList.remove("is-active", "is-exiting");
-          }, 450);
+          }, 550);
         } else {
           sec.classList.remove("is-active", "is-exiting");
         }
@@ -903,7 +928,7 @@
             applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
             updateSceneHud();
 
-            if (elapsedInScene >= dur - 450 && elapsedInScene - dt < dur - 450) {
+            if (elapsedInScene >= dur - 550 && elapsedInScene - dt < dur - 550) {
               sceneEls[currentScene]?.classList.add("is-exiting");
             }
 
