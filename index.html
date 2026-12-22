@@ -209,7 +209,7 @@
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
-    /* Scene 6: 4-inch Curved Nodes + Digital Thermometer Meter over Map */
+    /* Scene 6: Cardless Curved Nodes + Thermometer Meter Directly Over Map */
     #scene6 { justify-content: flex-start; }
     .scene6-stage {
       position: relative;
@@ -220,14 +220,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 22px;
+      gap: 20px;
       padding: 12px 16px 46px;
       pointer-events: none;
     }
     .scene6-curve-wrap {
       width: 4in;
       max-width: 94%;
-      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.78));
     }
     .scene6-curve-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
     .s6-curve-glow, .s6-curve-path { stroke-dasharray: 420; stroke-dashoffset: 420; }
@@ -254,43 +254,38 @@
     #scene6.is-active .s6-label-3 { animation: s6LabelFade 0.45s ease 2.25s forwards; }
     @keyframes s6LabelFade { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
 
-    /* Thermometer Meter (appears 3s after nodes start) */
-    .temp-meter-card {
-      width: 92%;
-      max-width: 540px;
-      padding: 16px 18px 14px;
-      border-radius: 14px;
-      background: rgba(29, 43, 118, 0.86);
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(8px);
+    /* Cardless Thermometer Overlay (no background card, no border) */
+    .temp-meter-overlay {
+      width: 94%;
+      max-width: 560px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       opacity: 0;
       transform: translateY(18px) scale(0.96);
+      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.85));
       transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .temp-meter-card.is-meter-visible {
+    .temp-meter-overlay.is-meter-visible {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
-    .temp-compare-row {
+    .temp-compare-inline {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 18px;
+      margin-bottom: 10px;
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
-    .temp-badge {
+    .temp-inline-item {
       flex: 1;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.18);
       text-align: center;
     }
-    .temp-badge-title { font-size: 12.5px; color: #cbd5e1; font-weight: 700; }
-    .temp-badge-val { font-size: 18px; font-weight: 800; line-height: 1.2; }
-    .temp-badge.bd .temp-badge-val { color: #facc15; }
-    .temp-badge.eu .temp-badge-val { color: #38bdf8; }
+    .temp-inline-title { font-size: 13px; color: #f8fafc; font-weight: 700; }
+    .temp-inline-val { font-size: 20px; font-weight: 800; line-height: 1.15; }
+    .temp-inline-item.bd .temp-inline-val { color: #facc15; }
+    .temp-inline-item.eu .temp-inline-val { color: #38bdf8; }
 
     .temp-meter-svg { width: 100%; height: auto; display: block; overflow: visible; }
     .meter-mercury-bar {
@@ -298,7 +293,7 @@
       transform: scaleX(0);
       transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .temp-meter-card.is-meter-visible .meter-mercury-bar { transform: scaleX(1); }
+    .temp-meter-overlay.is-meter-visible .meter-mercury-bar { transform: scaleX(1); }
 
     .meter-drop-item {
       opacity: 0;
@@ -494,7 +489,7 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 6: Curved Nodes (Oct, Nov, Dec) + 3s Later Digital Thermometer Meter -->
+      <!-- SCENE 6: Curved Nodes (Oct, Nov, Dec) + Cardless Thermometer Animation Over Map -->
       <section class="iso-scene" id="scene6">
         <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
         <div class="scene6-stage">
@@ -523,31 +518,27 @@
             </svg>
           </div>
 
-          <div class="temp-meter-card" id="scene6TempMeter">
-            <div class="temp-compare-row">
-              <div class="temp-badge bd">
-                <div class="temp-badge-title">বাংলাদেশ (শীতকাল)</div>
-                <div class="temp-badge-val">৫–১৫°C</div>
+          <div class="temp-meter-overlay" id="scene6TempMeter">
+            <div class="temp-compare-inline">
+              <div class="temp-inline-item bd">
+                <div class="temp-inline-title">বাংলাদেশ (শীতকাল)</div>
+                <div class="temp-inline-val">৫–১৫°C</div>
               </div>
-              <div class="temp-badge eu">
-                <div class="temp-badge-title">ইউরোপ (শীতকাল)</div>
-                <div class="temp-badge-val">-০–৭°C</div>
+              <div class="temp-inline-item eu">
+                <div class="temp-inline-title">ইউরোপ (শীতকাল)</div>
+                <div class="temp-inline-val">-০–৭°C</div>
               </div>
             </div>
 
             <svg class="temp-meter-svg" viewBox="0 0 640 215" fill="none">
-              <!-- Thermometer Capsule -->
               <rect x="64" y="16" width="556" height="56" rx="28" fill="#ffffff" />
               <circle cx="64" cy="44" r="42" fill="#ffffff" />
-              <!-- Red Bulb & Mercury Bar -->
               <circle cx="64" cy="44" r="26" fill="#dc2626" />
               <rect class="meter-mercury-bar" x="84" y="37" width="490" height="14" rx="7" fill="#dc2626" />
 
-              <!-- Highlight Bands on Scale: Europe (-0-7°C) & Bangladesh (5-15°C) -->
               <rect class="meter-drop-item" data-meter-step="0" x="218" y="88" width="110" height="22" rx="5" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.5" />
               <rect class="meter-drop-item" data-meter-step="1" x="380" y="88" width="136" height="22" rx="5" fill="rgba(250, 204, 21, 0.25)" stroke="#facc15" stroke-width="1.5" />
 
-              <!-- Scale Nodes & Drop-Down Icons -->
               <g class="meter-drop-item" data-meter-step="0">
                 <circle cx="145" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
                 <line x1="145" y1="84" x2="145" y2="152" stroke="#ffffff" stroke-width="2.2" />
@@ -631,7 +622,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 53.7s</div>
+      <div class="time-label" id="timeLabel">0.0s / 60.7s</div>
     </div>
   </div>
 
@@ -748,8 +739,8 @@
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7];
     const INTRO_DURATION = 7000;
-    /* Scene 6: 12500ms (nodes + 3s later meter + icon cascade) */
-    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 12500, 15600];
+    /* Scene 6: 12500 + 7000 = 19500ms */
+    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 19500, 15600];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
