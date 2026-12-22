@@ -84,9 +84,10 @@
     .country-callout.is-visible .callout-leader-path { animation: calloutLeaderDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .callout-anchor-ring { transform-origin: 54px 176px; transform: scale(0.2); opacity: 0; }
     .country-callout.is-visible .callout-anchor-ring { animation: calloutAnchorPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards; }
+    /* হালকা রেডিয়াসের মধ্যে স্কয়ার শেপ */
     .callout-pill-box {
       position: absolute; left: 196px; top: 14px; min-width: 198px; padding: 6px 26px 8px;
-      border-radius: 999px; border: 3px solid rgba(255, 255, 255, 0.94);
+      border-radius: 6px; border: 3px solid rgba(255, 255, 255, 0.94);
       background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(4px);
       text-align: center; opacity: 0; transform: translateX(-18px) scale(0.92);
     }
@@ -208,6 +209,92 @@
     .iso-scene:not(#scene1).is-active .title-stage-2 .yellow-sweep-word { animation: singleWordInkShift 0.8s cubic-bezier(0.22, 1, 0.36, 1) 4.15s 1 forwards; }
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
+
+    /* Scene 6: 4-inch Curved Timeline with 3 Equal Nodes (Oct, Nov, Dec) */
+    #scene6 {
+      justify-content: flex-start;
+    }
+    .scene6-curve-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .scene6-curve-wrap {
+      width: 4in;
+      max-width: 92%;
+      height: auto;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.7));
+    }
+    .scene6-curve-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .s6-curve-glow {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+    }
+    .s6-curve-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+    }
+    #scene6.is-active .s6-curve-glow,
+    #scene6.is-active .s6-curve-path {
+      animation: s6CurveDraw 4.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+    @keyframes s6CurveDraw {
+      0% { stroke-dashoffset: 420; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .s6-node {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center center;
+      transform: scale(0.35);
+    }
+    #scene6.is-active .s6-node-1 {
+      animation: s6NodePop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+    }
+    #scene6.is-active .s6-node-2 {
+      animation: s6NodePop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards;
+    }
+    #scene6.is-active .s6-node-3 {
+      animation: s6NodePop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 3.95s forwards;
+    }
+    @keyframes s6NodePop {
+      0% { opacity: 0; transform: scale(0.35); }
+      72% { opacity: 1; transform: scale(1.16); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .s6-label {
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      fill: #ffffff;
+      text-anchor: middle;
+      opacity: 0;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95));
+    }
+    #scene6.is-active .s6-label-1 {
+      animation: s6LabelFade 0.55s ease 0.85s forwards;
+    }
+    #scene6.is-active .s6-label-2 {
+      animation: s6LabelFade 0.55s ease 2.55s forwards;
+    }
+    #scene6.is-active .s6-label-3 {
+      animation: s6LabelFade 0.55s ease 4.25s forwards;
+    }
+    @keyframes s6LabelFade {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
 
     .iso-camera {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -396,22 +483,40 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 6 -->
+      <!-- SCENE 6: 4-inch Curved Line with 3 Equal Nodes (Oct, Nov, Dec) over Map -->
       <section class="iso-scene" id="scene6">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
         <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
+        <div class="scene6-curve-stage">
+          <div class="scene6-curve-wrap">
+            <svg viewBox="0 0 384 130" fill="none">
+              <!-- Glow Curve -->
+              <path class="s6-curve-glow" d="M 32 76 Q 192 22 352 76" stroke="#facc15" stroke-width="10" stroke-linecap="round" opacity="0.32" />
+              <!-- Main Curved Reference Line -->
+              <path class="s6-curve-path" d="M 32 76 Q 192 22 352 76" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+
+              <!-- Node 1: অক্টোবর -->
+              <g class="s6-node s6-node-1">
+                <circle cx="32" cy="76" r="13" fill="rgba(15, 23, 42, 0.85)" stroke="#ffffff" stroke-width="3.2" />
+                <circle cx="32" cy="76" r="5.5" fill="#facc15" />
+              </g>
+              <text class="s6-label s6-label-1" x="32" y="114">অক্টোবর</text>
+
+              <!-- Node 2: নভেম্বর -->
+              <g class="s6-node s6-node-2">
+                <circle cx="192" cy="49" r="13" fill="rgba(15, 23, 42, 0.85)" stroke="#ffffff" stroke-width="3.2" />
+                <circle cx="192" cy="49" r="5.5" fill="#facc15" />
+              </g>
+              <text class="s6-label s6-label-2" x="192" y="88">নভেম্বর</text>
+
+              <!-- Node 3: ডিসেম্বর -->
+              <g class="s6-node s6-node-3">
+                <circle cx="352" cy="76" r="13" fill="rgba(15, 23, 42, 0.85)" stroke="#ffffff" stroke-width="3.2" />
+                <circle cx="352" cy="76" r="5.5" fill="#facc15" />
+              </g>
+              <text class="s6-label s6-label-3" x="352" y="114">ডিসেম্বর</text>
+            </svg>
           </div>
         </div>
-        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
       <!-- SCENE 7 -->
@@ -447,7 +552,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 49.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 48.2s</div>
     </div>
   </div>
 
@@ -540,7 +645,8 @@
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7];
     const INTRO_DURATION = 7000;
-    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600];
+    /* Scene 6 এখন 7000ms (7 সেকেন্ড) */
+    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7000, 15600];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
@@ -635,10 +741,10 @@
     function updateScene7Wipe(sceneMs) {
       const cam = cameraEls[5];
       if (!cam) return;
-      const START_WIPE = 3000;       // সিন ৭ শুরু হওয়ার ৩ সেকেন্ড পর শুরু
-      const ENTER_DUR = 600;         // বাম কোণ থেকে স্মুথলি মাঝে আসার সময়
-      const HOLD_DUR = 10000;        // মাঝে ১০ সেকেন্ড স্থির থাকবে
-      const RETURN_DUR = 1600;       // মাঝ থেকে উপরের পজিশনে ফেরার সময়
+      const START_WIPE = 3000;
+      const ENTER_DUR = 600;
+      const HOLD_DUR = 10000;
+      const RETURN_DUR = 1600;
       const HOLD_START = START_WIPE + ENTER_DUR;
       const RETURN_START = HOLD_START + HOLD_DUR;
       const RETURN_END = RETURN_START + RETURN_DUR;
@@ -688,8 +794,8 @@
     }
     function updateCameraDebugHud(elapsedMs) {
       if (!dbgSourceEl) return;
-      if (currentScene === -1) {
-        dbgSourceEl.textContent = "MAP CAMERA (0–7s)";
+      if (currentScene === -1 || currentScene === 4) {
+        dbgSourceEl.textContent = currentScene === 4 ? "SCENE 6 (MAP CURVE)" : "MAP CAMERA (0–7s)";
         dbgZoomEl.textContent = smoothZoom.toFixed(2);
         dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`;
