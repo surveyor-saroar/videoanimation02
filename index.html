@@ -223,21 +223,19 @@
       color: #facc15; pointer-events: none; flex-shrink: 0;
     }
 
+    /* Center-only scene container (no directional slide-in/out) */
     .iso-scene {
       position: absolute; inset: 0; width: 100%; height: 100%;
       opacity: 0; visibility: hidden; pointer-events: none;
       transform-style: preserve-3d;
       overflow: hidden;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.45s ease, visibility 0.45s ease;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
     }
-    .iso-scene[data-dir="left"] { transform: translate3d(-110%, 0, 0); }
-    .iso-scene[data-dir="right"] { transform: translate3d(110%, 0, 0); }
-    .iso-scene[data-dir="bottom"] { transform: translate3d(0, 110%, 0); }
-    .iso-scene[data-dir="top"] { transform: translate3d(0, -110%, 0); }
-    .iso-scene[data-dir="diag"] { transform: translate3d(-75%, 65%, 0); }
-    .iso-scene.is-active { opacity: 1; visibility: visible; transform: translate3d(0, 0, 0); }
+    .iso-scene.is-active {
+      opacity: 1; visibility: visible; transform: translate3d(0, 0, 0);
+    }
 
     .transition-glow-overlay {
       position: absolute; inset: -12%; z-index: 12; pointer-events: none; opacity: 0;
@@ -248,10 +246,10 @@
     }
     .iso-scene.is-active .transition-glow-overlay { animation: bgTransitionGlowBurst 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
     @keyframes bgTransitionGlowBurst {
-      0% { opacity: 0; transform: translate3d(-18%, 6%, 0) scale(0.92); }
-      28% { opacity: 0.95; transform: translate3d(0%, 0%, 0) scale(1.06); }
-      68% { opacity: 0.38; transform: translate3d(10%, -3%, 0) scale(1.02); }
-      100% { opacity: 0; transform: translate3d(18%, -6%, 0) scale(1); }
+      0% { opacity: 0; transform: scale(0.95); }
+      28% { opacity: 0.9; transform: scale(1.04); }
+      68% { opacity: 0.35; transform: scale(1.01); }
+      100% { opacity: 0; transform: scale(1); }
     }
 
     .tiles-mirror-overlay {
@@ -260,20 +258,14 @@
       z-index: 15; pointer-events: none; overflow: hidden;
     }
     .mirror-tile {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(250, 204, 21, 0.10) 50%, rgba(255, 255, 255, 0.06) 100%);
-      border: 0.5px solid rgba(255, 255, 255, 0.15); opacity: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(250, 204, 21, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.12); opacity: 0;
     }
-    .iso-scene.is-active .mirror-tile.tile-odd { animation: tileSlideMirrorLeftStill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
-    .iso-scene.is-active .mirror-tile.tile-even { animation: tileSlideMirrorRightStill 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
-    @keyframes tileSlideMirrorLeftStill {
-      0% { opacity: 0.85; transform: translate3d(65%, 0, 12px) scaleX(-1); }
-      45% { opacity: 0.42; }
-      100% { opacity: 0.10; transform: translate3d(-18%, 0, 0) scaleX(1); }
-    }
-    @keyframes tileSlideMirrorRightStill {
-      0% { opacity: 0.85; transform: translate3d(-65%, 0, 12px) scaleX(-1); }
-      45% { opacity: 0.42; }
-      100% { opacity: 0.10; transform: translate3d(18%, 0, 0) scaleX(1); }
+    .iso-scene.is-active .mirror-tile { animation: tileCenterFade 1.2s ease 1 forwards; }
+    @keyframes tileCenterFade {
+      0% { opacity: 0.55; }
+      50% { opacity: 0.22; }
+      100% { opacity: 0.04; }
     }
 
     /* Title stays in the exact same position above the video */
@@ -333,7 +325,7 @@
       z-index: 6;
     }
 
-    /* Full 12:16 Center-Scaled Video with Fade + Camera Lens Blur */
+    /* Center-only Fade-In / Fade-Out + Camera Lens Blur */
     .iso-video-12x16 {
       position: relative;
       width: 100%;
@@ -343,32 +335,28 @@
       background: #0b1120;
       transform-origin: center center;
       opacity: 0;
-      filter: blur(22px);
+      filter: blur(20px) brightness(1.12);
+      transform: translate3d(0, 0, 16px) scale(1.19);
       will-change: transform, opacity, filter;
     }
 
     .iso-scene.is-active .iso-video-12x16 {
-      animation: isoVideoEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: isoVideoCenterFadeIn 1.1s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
     }
     .iso-scene.is-exiting .iso-video-12x16 {
-      animation: isoVideoExit 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: isoVideoCenterFadeOut 0.85s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
     }
 
-    .iso-scene[data-dir="right"] .iso-video-12x16 { --in-x: 18%; --in-y: 0%; --out-x: -18%; --out-y: 0%; }
-    .iso-scene[data-dir="left"] .iso-video-12x16 { --in-x: -18%; --in-y: 0%; --out-x: 18%; --out-y: 0%; }
-    .iso-scene[data-dir="top"] .iso-video-12x16 { --in-x: 0%; --in-y: -18%; --out-x: 0%; --out-y: 18%; }
-    .iso-scene[data-dir="bottom"] .iso-video-12x16 { --in-x: 0%; --in-y: 18%; --out-x: 0%; --out-y: -18%; }
-    .iso-scene[data-dir="diag"] .iso-video-12x16 { --in-x: -14%; --in-y: 14%; --out-x: 14%; --out-y: -14%; }
-
-    @keyframes isoVideoEnter {
+    @keyframes isoVideoCenterFadeIn {
       0% {
         opacity: 0;
-        filter: blur(22px) brightness(1.18);
-        transform: translate3d(var(--in-x, 0%), var(--in-y, 14%), -40px) scale(1.26);
+        filter: blur(20px) brightness(1.12);
+        transform: translate3d(0, 0, 16px) scale(1.19);
       }
       55% {
-        opacity: 0.92;
-        filter: blur(6px) brightness(1.05);
+        opacity: 0.85;
+        filter: blur(5px) brightness(1.03);
+        transform: translate3d(0, 0, 16px) scale(1.17);
       }
       100% {
         opacity: 1;
@@ -376,20 +364,22 @@
         transform: translate3d(0, 0, 16px) scale(1.16);
       }
     }
-    @keyframes isoVideoExit {
+
+    @keyframes isoVideoCenterFadeOut {
       0% {
         opacity: 1;
         filter: blur(0px) brightness(1);
         transform: translate3d(0, 0, 16px) scale(1.16);
       }
-      50% {
-        opacity: 0.55;
-        filter: blur(10px) brightness(1.08);
+      55% {
+        opacity: 0.45;
+        filter: blur(9px) brightness(1.05);
+        transform: translate3d(0, 0, 16px) scale(1.18);
       }
       100% {
         opacity: 0;
-        filter: blur(24px) brightness(1.2);
-        transform: translate3d(var(--out-x, 0%), var(--out-y, -14%), -30px) scale(1.28);
+        filter: blur(22px) brightness(1.14);
+        transform: translate3d(0, 0, 16px) scale(1.2);
       }
     }
 
@@ -442,13 +432,13 @@
   <div class="landscape-stage">
     <div class="canvas-9x16">
       <!-- SCENE 1 -->
-      <section class="iso-scene" id="scene1" data-dir="right">
+      <section class="iso-scene" id="scene1">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
         </div>
         <div class="scene-time-hud" data-scene-hud="0">সিন ১ - টাইম 00.00</div>
         <div class="normal-bg-title">
@@ -472,13 +462,13 @@
       </section>
 
       <!-- SCENE 2 -->
-      <section class="iso-scene" id="scene2" data-dir="left">
+      <section class="iso-scene" id="scene2">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
         </div>
         <div class="scene-time-hud" data-scene-hud="1">সিন ২ - টাইম 00.00</div>
         <div class="normal-bg-title">
@@ -497,13 +487,13 @@
       </section>
 
       <!-- SCENE 4 -->
-      <section class="iso-scene" id="scene4" data-dir="top">
+      <section class="iso-scene" id="scene4">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
         </div>
         <div class="scene-time-hud" data-scene-hud="2">সিন ৪ - টাইম 00.00</div>
         <div class="normal-bg-title">
@@ -522,13 +512,13 @@
       </section>
 
       <!-- SCENE 5 -->
-      <section class="iso-scene" id="scene5" data-dir="diag">
+      <section class="iso-scene" id="scene5">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
         </div>
         <div class="scene-time-hud" data-scene-hud="3">সিন ৫ - টাইম 00.00</div>
         <div class="normal-bg-title">
@@ -547,13 +537,13 @@
       </section>
 
       <!-- SCENE 6 -->
-      <section class="iso-scene" id="scene6" data-dir="right">
+      <section class="iso-scene" id="scene6">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
         </div>
         <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
         <div class="normal-bg-title">
@@ -572,13 +562,13 @@
       </section>
 
       <!-- SCENE 7 -->
-      <section class="iso-scene" id="scene7" data-dir="bottom">
+      <section class="iso-scene" id="scene7">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay">
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-odd"></span><span class="mirror-tile tile-even"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
-          <span class="mirror-tile tile-even"></span><span class="mirror-tile tile-odd"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
+          <span class="mirror-tile"></span><span class="mirror-tile"></span>
         </div>
         <div class="scene-time-hud" data-scene-hud="5">সিন ৭ - টাইম 00.00</div>
         <div class="normal-bg-title">
@@ -857,7 +847,7 @@
           sec.classList.add("is-exiting");
           exitTimer = setTimeout(() => {
             sec.classList.remove("is-active", "is-exiting");
-          }, 550);
+          }, 850);
         } else {
           sec.classList.remove("is-active", "is-exiting");
         }
@@ -928,7 +918,7 @@
             applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
             updateSceneHud();
 
-            if (elapsedInScene >= dur - 550 && elapsedInScene - dt < dur - 550) {
+            if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) {
               sceneEls[currentScene]?.classList.add("is-exiting");
             }
 
