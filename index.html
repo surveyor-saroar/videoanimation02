@@ -217,35 +217,35 @@
       transform-origin: center center;
       will-change: transform, opacity, mask-image;
       z-index: 6;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Scene 7: 45° Feathered Linear Wipe / Soft Cross-Dissolve Split (2s to 7s) */
+    /* Scene 7: 45° Feathered Linear Wipe / Soft Cross-Dissolve Split (3s to 7s, top map blend) */
     #scene7 .iso-camera {
-      -webkit-mask-image: linear-gradient(45deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 100%);
-      mask-image: linear-gradient(45deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 100%);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                  -webkit-mask-image 0.55s ease,
-                  mask-image 0.55s ease;
+      -webkit-mask-image: linear-gradient(135deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 100%);
+      mask-image: linear-gradient(135deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 100%);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  -webkit-mask-image 0.75s ease,
+                  mask-image 0.75s ease;
     }
 
     #scene7.is-feather-split .iso-camera {
       -webkit-mask-image: linear-gradient(
-        45deg,
-        rgba(0, 0, 0, 0.12) 0%,
-        rgba(0, 0, 0, 0.25) 36%,
-        rgba(0, 0, 0, 0.62) 48%,
-        rgba(0, 0, 0, 0.92) 56%,
-        rgba(0, 0, 0, 1) 70%,
+        135deg,
+        rgba(0, 0, 0, 0.08) 0%,
+        rgba(0, 0, 0, 0.22) 34%,
+        rgba(0, 0, 0, 0.58) 48%,
+        rgba(0, 0, 0, 0.92) 58%,
+        rgba(0, 0, 0, 1) 72%,
         rgba(0, 0, 0, 1) 100%
       );
       mask-image: linear-gradient(
-        45deg,
-        rgba(0, 0, 0, 0.12) 0%,
-        rgba(0, 0, 0, 0.25) 36%,
-        rgba(0, 0, 0, 0.62) 48%,
-        rgba(0, 0, 0, 0.92) 56%,
-        rgba(0, 0, 0, 1) 70%,
+        135deg,
+        rgba(0, 0, 0, 0.08) 0%,
+        rgba(0, 0, 0, 0.22) 34%,
+        rgba(0, 0, 0, 0.58) 48%,
+        rgba(0, 0, 0, 0.92) 58%,
+        rgba(0, 0, 0, 1) 72%,
         rgba(0, 0, 0, 1) 100%
       );
     }
@@ -254,7 +254,7 @@
       position: absolute; inset: -25%; z-index: 8; pointer-events: none;
       opacity: 0;
       background: linear-gradient(
-        45deg,
+        135deg,
         transparent 38%,
         rgba(255, 255, 255, 0.14) 47%,
         rgba(250, 204, 21, 0.18) 50%,
@@ -263,9 +263,9 @@
       );
       filter: blur(18px);
       mix-blend-mode: screen;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.65s ease;
     }
-    #scene7.is-feather-split .feather-split-seam { opacity: 0.75; }
+    #scene7.is-feather-split .feather-split-seam { opacity: 0.78; }
 
     .iso-video-12x16 {
       position: relative; width: 100%; height: 100%; object-fit: cover; object-position: center center;
@@ -638,9 +638,9 @@
     function applyIsometricCamera(idx, p) {
       const cam = cameraEls[idx]; if (!cam) return;
       const wave = Math.sin(p * Math.PI);
-      const splitActive = idx === 5 && elapsedInScene >= 2000 && elapsedInScene < 7000;
-      const dropY = splitActive ? 7 : 3;
-      const camScale = splitActive ? 1.34 : 1.4;
+      const splitActive = idx === 5 && elapsedInScene >= 3000 && elapsedInScene < 7000;
+      const dropY = splitActive ? 8 : 3;
+      const camScale = splitActive ? 1.33 : 1.4;
       cam.style.transform = `rotateX(${(24 + wave * 1.5).toFixed(2)}deg) rotateZ(${(-12 + p * 3).toFixed(2)}deg) translate3d(${(-2 + (p - 0.5) * 1.5).toFixed(2)}%, ${(dropY + (0.5 - p) * 1.2).toFixed(2)}%, ${(wave * 4).toFixed(1)}px) scale(${(camScale + wave * 0.03).toFixed(3)})`;
     }
     function updateCameraDebugHud(elapsedMs) {
@@ -655,8 +655,8 @@
         const dur = SCENE_DURATIONS[currentScene] || 1;
         const p = Math.min(1, elapsedInScene / dur);
         const wave = Math.sin(p * Math.PI);
-        const splitActive = currentScene === 5 && elapsedInScene >= 2000 && elapsedInScene < 7000;
-        const baseScale = splitActive ? 1.34 : 1.4;
+        const splitActive = currentScene === 5 && elapsedInScene >= 3000 && elapsedInScene < 7000;
+        const baseScale = splitActive ? 1.33 : 1.4;
         dbgSourceEl.textContent = splitActive ? "SCENE 7 (45° SPLIT)" : `ISO SCENE ${sceneNumbers[currentScene]}`;
         dbgZoomEl.textContent = `${(baseScale + wave * 0.03).toFixed(2)}x`;
         dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
@@ -732,8 +732,9 @@
             elapsedInScene += dt;
             const dur = SCENE_DURATIONS[currentScene];
 
+            // Scene 7: 3s after start for 4s (3000ms - 7000ms) 45° Feathered Linear Wipe top map blend
             if (currentScene === 5) {
-              const splitActive = elapsedInScene >= 2000 && elapsedInScene < 7000;
+              const splitActive = elapsedInScene >= 3000 && elapsedInScene < 7000;
               sceneEls[5]?.classList.toggle("is-feather-split", splitActive);
             }
 
