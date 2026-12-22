@@ -209,7 +209,7 @@
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
-    /* Scene 6: Centered Under Title — Nodes (1-3s, -20%) & Thermometer (5-7s, -25%), Total 10s */
+    /* Scene 6: Centered Under Title — Nodes (1-3s, -20%) & Thermometer (5-7s, further -25%), Total 10s */
     #scene6 { justify-content: flex-start; }
     .scene6-stage {
       position: relative;
@@ -264,7 +264,7 @@
     #scene6.is-active .s6-label-3 { animation: s6LabelFade 0.38s ease 2.58s forwards; }
     @keyframes s6LabelFade { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
 
-    /* Cardless Thermometer Overlay (starts at 5s, runs 5-7s, 25% smaller, centered under title) */
+    /* Cardless Thermometer Overlay (starts at 5s, runs 5-7s, further 25% smaller: 0.75 * 0.75 = 0.5625) */
     .temp-meter-overlay {
       position: absolute;
       top: 12px;
@@ -276,7 +276,7 @@
       box-shadow: none;
       opacity: 0;
       visibility: hidden;
-      transform: translateX(-50%) translateY(14px) scale(0.75); /* 25% smaller */
+      transform: translateX(-50%) translateY(14px) scale(0.5625);
       transform-origin: center top;
       filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.85));
       transition: opacity 0.38s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
@@ -284,7 +284,7 @@
     .temp-meter-overlay.is-meter-visible {
       opacity: 1;
       visibility: visible;
-      transform: translateX(-50%) translateY(0) scale(0.75);
+      transform: translateX(-50%) translateY(0) scale(0.5625);
     }
     .temp-compare-inline {
       display: flex;
@@ -502,7 +502,7 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 6: Centered Under Title — Nodes (1-3s, -20%) + Thermometer (5-7s, -25%), Total 10s -->
+      <!-- SCENE 6: Centered Under Title — Nodes (1-3s, -20%) + Thermometer (5-7s, further -25%), Total 10s -->
       <section class="iso-scene" id="scene6">
         <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
         <div class="normal-bg-title">
