@@ -29,7 +29,7 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
-    /* Flight Distance Counter Badge (25px, just below title area on map) */
+    /* Flight Distance Counter (30px, borderless/transparent directly on screen) */
     .flight-distance-hud {
       position: fixed;
       top: calc(0.85in + 102px);
@@ -39,17 +39,16 @@
       display: inline-flex;
       align-items: baseline;
       gap: 8px;
-      padding: 6px 18px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1.5px solid rgba(250, 204, 21, 0.75);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 25px;
+      font-size: 30px;
       font-weight: 800;
       line-height: 1.1;
       color: #facc15;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
       opacity: 0;
       transform: translate3d(-50%, 10px, 0) scale(0.95);
       transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -60,9 +59,10 @@
       transform: translate3d(-50%, 0, 0) scale(1);
     }
     .flight-distance-unit {
-      font-size: 25px;
+      font-size: 30px;
       font-weight: 700;
       color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
     }
 
     /* Fixed Center Motion-Pro Lower Callout Style (25% Smaller, Static relative to map rotation) */
@@ -420,7 +420,7 @@
   <div id="map"></div>
   <div class="map-vignette"></div>
 
-  <!-- Scrolling Distance Counter (4s to 7s: 1 -> 6500 কিঃমিঃ) -->
+  <!-- Scrolling Distance Counter (4s to 7s: 1 -> 6500 কিঃমিঃ, 30px, borderless) -->
   <div class="flight-distance-hud" id="flightDistanceHud" aria-hidden="true">
     <span id="flightDistanceValue">1</span>
     <span class="flight-distance-unit">কিঃমিঃ</span>
@@ -732,7 +732,7 @@
     });
 
     const SoundFX = (() => {
-      let ctx = null, enabled = true;
+      let ctx = null, enabled = true, lastCounterSoundAt = 0;
       function ensureCtx() {
         if (!enabled) return null;
         if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
@@ -753,7 +753,22 @@
         g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.05, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
         o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + dur + 0.01);
       }
-      return { playWhoosh, playTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
+      function playCounterTick(progress = 0) {
+        const c = ensureCtx(); if (!c) return;
+        const now = c.currentTime;
+        if (now - lastCounterSoundAt < 0.055) return;
+        lastCounterSoundAt = now;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "square";
+        const freq = 640 + progress * 520;
+        o.frequency.setValueAtTime(freq, now);
+        o.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.025);
+        g.gain.setValueAtTime(0.0008, now);
+        g.gain.linearRampToValueAtTime(0.018, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + 0.032);
+        o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.036);
+      }
+      return { playWhoosh, playTick, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
     const S4_MONTHS = [
@@ -765,7 +780,7 @@
 
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7];
-    const INTRO_DURATION = 7000; // 0-1s Cyprus hold -> 1-3s Cyprus callout -> 3-5s Flight -> 5-7s BD callout -> Scene 1 starts
+    const INTRO_DURATION = 7000;
     const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 7800, 15600];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
@@ -782,7 +797,6 @@
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
 
-    // Scrolling Distance Counter: 1s after flight starts (4000ms) for 3s (until 7000ms), 1 -> 6500 কিঃমিঃ
     const flightDistanceHudEl = document.getElementById("flightDistanceHud");
     const flightDistanceValueEl = document.getElementById("flightDistanceValue");
     let lastDisplayedKm = -1;
@@ -806,6 +820,7 @@
       if (km !== lastDisplayedKm) {
         lastDisplayedKm = km;
         flightDistanceValueEl.textContent = km.toLocaleString("bn-BD");
+        SoundFX.playCounterTick(progress);
       }
     }
 
