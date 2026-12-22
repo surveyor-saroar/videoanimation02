@@ -29,6 +29,42 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
+    /* Flight Distance Counter Badge (25px, just below title area on map) */
+    .flight-distance-hud {
+      position: fixed;
+      top: calc(0.85in + 102px);
+      left: 50%;
+      z-index: 25;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(250, 204, 21, 0.75);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #facc15;
+      opacity: 0;
+      transform: translate3d(-50%, 10px, 0) scale(0.95);
+      transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .flight-distance-hud.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    .flight-distance-unit {
+      font-size: 25px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
     /* Fixed Center Motion-Pro Lower Callout Style (25% Smaller, Static relative to map rotation) */
     .country-callout-stage {
       position: fixed;
@@ -383,6 +419,12 @@
 <body>
   <div id="map"></div>
   <div class="map-vignette"></div>
+
+  <!-- Scrolling Distance Counter (4s to 7s: 1 -> 6500 কিঃমিঃ) -->
+  <div class="flight-distance-hud" id="flightDistanceHud" aria-hidden="true">
+    <span id="flightDistanceValue">1</span>
+    <span class="flight-distance-unit">কিঃমিঃ</span>
+  </div>
 
   <!-- Fixed Center Lower Callout Style (25% Smaller, No white background box, static relative to map rotation) -->
   <div class="country-callout-stage" aria-hidden="true">
@@ -740,6 +782,33 @@
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
 
+    // Scrolling Distance Counter: 1s after flight starts (4000ms) for 3s (until 7000ms), 1 -> 6500 কিঃমিঃ
+    const flightDistanceHudEl = document.getElementById("flightDistanceHud");
+    const flightDistanceValueEl = document.getElementById("flightDistanceValue");
+    let lastDisplayedKm = -1;
+
+    function updateFlightDistanceHud(elapsedMs) {
+      const startMs = 4000;
+      const durationMs = 3000;
+      const endMs = startMs + durationMs;
+
+      if (elapsedMs < startMs || elapsedMs >= endMs) {
+        flightDistanceHudEl.classList.remove("is-visible");
+        lastDisplayedKm = -1;
+        return;
+      }
+
+      const progress = Math.min(1, Math.max(0, (elapsedMs - startMs) / durationMs));
+      const eased = 1 - Math.pow(1 - progress, 2.2);
+      const km = Math.max(1, Math.min(6500, Math.round(1 + eased * 6499)));
+
+      flightDistanceHudEl.classList.add("is-visible");
+      if (km !== lastDisplayedKm) {
+        lastDisplayedKm = km;
+        flightDistanceValueEl.textContent = km.toLocaleString("bn-BD");
+      }
+    }
+
     const countryCalloutEl = document.getElementById("countryCallout");
     const countryCalloutTextEl = document.getElementById("countryCalloutText");
     const countryCalloutSubEl = document.getElementById("countryCalloutSub");
@@ -856,7 +925,6 @@
     }
 
     function updateMapFlight(elapsedMs, dt) {
-      // 0-3s: stay at Cyprus, 3-5s: fly to Bangladesh, 5s+: stay at Bangladesh
       let flightT = 0;
       if (elapsedMs > 3000) {
         flightT = Math.min((elapsedMs - 3000) / 2000, 1);
@@ -929,6 +997,7 @@
               if (next >= SCENE_DURATIONS.length) {
                 totalElapsed = 0;
                 activeCalloutKey = "";
+                lastDisplayedKm = -1;
                 lastRouteIdx = -1;
                 smoothCenter = [...CYPRUS_CENTER];
                 clearScenes();
@@ -940,6 +1009,7 @@
         }
 
         updateMapFlight(totalElapsed, dt);
+        updateFlightDistanceHud(totalElapsed);
         updateCountryCallout(totalElapsed);
         progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
         timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
@@ -955,6 +1025,7 @@
     restartBtn.addEventListener("click", () => {
       totalElapsed = 0;
       activeCalloutKey = "";
+      lastDisplayedKm = -1;
       lastRouteIdx = -1;
       smoothCenter = [...CYPRUS_CENTER];
       isPlaying = true;
@@ -964,6 +1035,7 @@
     });
 
     clearScenes();
+    updateFlightDistanceHud(0);
     updateCountryCallout(0);
     requestAnimationFrame(loop);
   </script>
