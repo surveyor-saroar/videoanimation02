@@ -209,7 +209,7 @@
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
-    /* Scene 6: Cardless Curved Nodes + Thermometer Meter Directly Over Map */
+    /* Scene 6: Centered Under Title — Nodes (1-3s, -20%) & Thermometer (5-7s, -25%), Total 10s */
     #scene6 { justify-content: flex-start; }
     .scene6-stage {
       position: relative;
@@ -217,28 +217,38 @@
       width: 100%;
       flex: 1;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      gap: 20px;
-      padding: 12px 16px 46px;
+      padding-top: 22px;
       pointer-events: none;
     }
     .scene6-curve-wrap {
+      position: absolute;
+      top: 22px;
+      left: 50%;
       width: 4in;
       max-width: 94%;
       filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.78));
+      opacity: 1;
+      transform: translateX(-50%) scale(0.8); /* 20% smaller */
+      transform-origin: center top;
+      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+    }
+    .scene6-curve-wrap.is-nodes-hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-14px) scale(0.8);
+      visibility: hidden;
     }
     .scene6-curve-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
     .s6-curve-glow, .s6-curve-path { stroke-dasharray: 420; stroke-dashoffset: 420; }
     #scene6.is-active .s6-curve-glow,
-    #scene6.is-active .s6-curve-path { animation: s6CurveDraw 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards; }
+    #scene6.is-active .s6-curve-path { animation: s6CurveDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards; }
     @keyframes s6CurveDraw { 0% { stroke-dashoffset: 420; } 100% { stroke-dashoffset: 0; } }
 
     .s6-node { opacity: 0; transform-box: fill-box; transform-origin: center center; transform: scale(0.3); }
-    #scene6.is-active .s6-node-1 { animation: s6NodePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
-    #scene6.is-active .s6-node-2 { animation: s6NodePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards; }
-    #scene6.is-active .s6-node-3 { animation: s6NodePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 2.15s forwards; }
+    #scene6.is-active .s6-node-1 { animation: s6NodePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.0s forwards; }
+    #scene6.is-active .s6-node-2 { animation: s6NodePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards; }
+    #scene6.is-active .s6-node-3 { animation: s6NodePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 2.5s forwards; }
     @keyframes s6NodePop {
       0% { opacity: 0; transform: scale(0.3); }
       72% { opacity: 1; transform: scale(1.18); }
@@ -249,26 +259,32 @@
       font-size: 20px; font-weight: 800; fill: #ffffff; text-anchor: middle; opacity: 0;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95));
     }
-    #scene6.is-active .s6-label-1 { animation: s6LabelFade 0.45s ease 0.45s forwards; }
-    #scene6.is-active .s6-label-2 { animation: s6LabelFade 0.45s ease 1.35s forwards; }
-    #scene6.is-active .s6-label-3 { animation: s6LabelFade 0.45s ease 2.25s forwards; }
+    #scene6.is-active .s6-label-1 { animation: s6LabelFade 0.38s ease 1.08s forwards; }
+    #scene6.is-active .s6-label-2 { animation: s6LabelFade 0.38s ease 1.83s forwards; }
+    #scene6.is-active .s6-label-3 { animation: s6LabelFade 0.38s ease 2.58s forwards; }
     @keyframes s6LabelFade { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
 
-    /* Cardless Thermometer Overlay (no background card, no border) */
+    /* Cardless Thermometer Overlay (starts at 5s, runs 5-7s, 25% smaller, centered under title) */
     .temp-meter-overlay {
+      position: absolute;
+      top: 12px;
+      left: 50%;
       width: 94%;
       max-width: 560px;
       background: transparent;
       border: none;
       box-shadow: none;
       opacity: 0;
-      transform: translateY(18px) scale(0.96);
+      visibility: hidden;
+      transform: translateX(-50%) translateY(14px) scale(0.75); /* 25% smaller */
+      transform-origin: center top;
       filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.85));
-      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.38s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
     }
     .temp-meter-overlay.is-meter-visible {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      visibility: visible;
+      transform: translateX(-50%) translateY(0) scale(0.75);
     }
     .temp-compare-inline {
       display: flex;
@@ -278,10 +294,7 @@
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
-    .temp-inline-item {
-      flex: 1;
-      text-align: center;
-    }
+    .temp-inline-item { flex: 1; text-align: center; }
     .temp-inline-title { font-size: 13px; color: #f8fafc; font-weight: 700; }
     .temp-inline-val { font-size: 20px; font-weight: 800; line-height: 1.15; }
     .temp-inline-item.bd .temp-inline-val { color: #facc15; }
@@ -297,8 +310,8 @@
 
     .meter-drop-item {
       opacity: 0;
-      transform: translateY(-22px);
-      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(-20px);
+      transition: opacity 0.35s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .meter-drop-item.is-dropped { opacity: 1; transform: translateY(0); }
 
@@ -489,11 +502,21 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 6: Curved Nodes (Oct, Nov, Dec) + Cardless Thermometer Animation Over Map -->
+      <!-- SCENE 6: Centered Under Title — Nodes (1-3s, -20%) + Thermometer (5-7s, -25%), Total 10s -->
       <section class="iso-scene" id="scene6">
         <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">শীতকালে তাপমাত্রার <span class="yellow-sweep-word">পার্থক্য</span></p><p class="title-para-sub">অক্টোবর থেকে ডিসেম্বর</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">ইউরোপ ও বাংলাদেশের <span class="yellow-sweep-word">তাপমাত্রা</span></p><p class="title-para-sub">তুলনামূলক চিত্র</p></div>
+          </div>
+        </div>
         <div class="scene6-stage">
-          <div class="scene6-curve-wrap">
+          <div class="scene6-curve-wrap" id="scene6NodesWrap">
             <svg viewBox="0 0 384 128" fill="none">
               <path class="s6-curve-glow" d="M 32 74 Q 192 20 352 74" stroke="#facc15" stroke-width="10" stroke-linecap="round" opacity="0.32" />
               <path class="s6-curve-path" d="M 32 74 Q 192 20 352 74" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
@@ -622,7 +645,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 60.7s</div>
+      <div class="time-label" id="timeLabel">0.0s / 51.2s</div>
     </div>
   </div>
 
@@ -739,13 +762,14 @@
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7];
     const INTRO_DURATION = 7000;
-    /* Scene 6: 12500 + 7000 = 19500ms */
-    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 19500, 15600];
+    /* Scene 6: Total 10s (1-3s nodes, 5-7s thermometer) */
+    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 10000, 15600];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
     const scene7SeamEl = document.getElementById("scene7Seam");
+    const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
     const scene6TempMeterEl = document.getElementById("scene6TempMeter");
     const meterDropItems = Array.from(document.querySelectorAll(".meter-drop-item"));
     const sceneHudEls = Array.from(document.querySelectorAll("[data-scene-hud]"));
@@ -820,16 +844,18 @@
     let s6MeterShown = false;
     let s6DropSoundMask = 0;
 
-    function resetScene6Meter() {
+    function resetScene6Timeline() {
       s6NodeSoundMask = 0;
       s6MeterShown = false;
       s6DropSoundMask = 0;
+      scene6NodesWrapEl?.classList.remove("is-nodes-hidden");
       scene6TempMeterEl?.classList.remove("is-meter-visible");
       meterDropItems.forEach(item => item.classList.remove("is-dropped"));
     }
 
     function updateScene6Timeline(sceneMs) {
-      const nodeTimes = [350, 1250, 2150];
+      /* Nodes pop sound: 01–03s */
+      const nodeTimes = [1000, 1750, 2500];
       nodeTimes.forEach((t, idx) => {
         if (sceneMs >= t && (s6NodeSoundMask & (1 << idx)) === 0) {
           s6NodeSoundMask |= (1 << idx);
@@ -837,24 +863,36 @@
         }
       });
 
-      const meterStart = 3000;
-      if (sceneMs >= meterStart) {
-        if (!s6MeterShown) {
-          s6MeterShown = true;
-          scene6TempMeterEl?.classList.add("is-meter-visible");
-          SoundFX.playWhoosh(280, 620, 0.25);
+      const NODES_HIDE_AT = 4650;
+      const METER_START_AT = 5000;
+
+      if (sceneMs < METER_START_AT) {
+        if (s6MeterShown) {
+          s6MeterShown = false;
+          scene6TempMeterEl?.classList.remove("is-meter-visible");
         }
-        meterDropItems.forEach((item, idx) => {
-          const dropAt = meterStart + 250 + idx * 320;
-          if (sceneMs >= dropAt) {
-            item.classList.add("is-dropped");
-            if ((s6DropSoundMask & (1 << idx)) === 0) {
-              s6DropSoundMask |= (1 << idx);
-              SoundFX.playMeterDrop(idx);
-            }
-          }
-        });
+        scene6NodesWrapEl?.classList.toggle("is-nodes-hidden", sceneMs >= NODES_HIDE_AT);
+        return;
       }
+
+      /* Thermometer animation: 05–07s */
+      scene6NodesWrapEl?.classList.add("is-nodes-hidden");
+      if (!s6MeterShown) {
+        s6MeterShown = true;
+        scene6TempMeterEl?.classList.add("is-meter-visible");
+        SoundFX.playWhoosh(280, 620, 0.25);
+      }
+
+      meterDropItems.forEach((item, idx) => {
+        const dropAt = METER_START_AT + 180 + idx * 240; // finishes within 5–7s window
+        if (sceneMs >= dropAt) {
+          item.classList.add("is-dropped");
+          if ((s6DropSoundMask & (1 << idx)) === 0) {
+            s6DropSoundMask |= (1 << idx);
+            SoundFX.playMeterDrop(idx);
+          }
+        }
+      });
     }
 
     const ROTATION_CYCLE_MS = 14000;
@@ -922,7 +960,7 @@
     function updateCameraDebugHud(elapsedMs) {
       if (!dbgSourceEl) return;
       if (currentScene === -1 || currentScene === 4) {
-        dbgSourceEl.textContent = currentScene === 4 ? "SCENE 6 (TEMP METER)" : "MAP CAMERA (0–7s)";
+        dbgSourceEl.textContent = currentScene === 4 ? (elapsedInScene < 5000 ? "SCENE 6 (NODES 1-3s)" : "SCENE 6 (METER 5-7s)") : "MAP CAMERA (0–7s)";
         dbgZoomEl.textContent = smoothZoom.toFixed(2);
         dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`;
@@ -941,7 +979,7 @@
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
       currentScene = -1; elapsedInScene = 0; scene7WipeActive = false;
-      resetScene6Meter();
+      resetScene6Timeline();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
     }
@@ -949,7 +987,7 @@
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
       if (idx !== 5) scene7WipeActive = false;
-      if (idx === 4) resetScene6Meter();
+      if (idx === 4) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
       sceneEls.forEach((sec, i) => {
