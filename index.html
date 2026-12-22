@@ -348,39 +348,55 @@
     }
 
     @keyframes isoVideoCenterFadeIn {
-      0% {
-        opacity: 0;
-        filter: blur(20px) brightness(1.12);
-        transform: translate3d(0, 0, 16px) scale(1.19);
-      }
-      55% {
-        opacity: 0.85;
-        filter: blur(5px) brightness(1.03);
-        transform: translate3d(0, 0, 16px) scale(1.17);
-      }
-      100% {
-        opacity: 1;
-        filter: blur(0px) brightness(1);
-        transform: translate3d(0, 0, 16px) scale(1.16);
-      }
+      0% { opacity: 0; filter: blur(20px) brightness(1.12); transform: translate3d(0, 0, 16px) scale(1.19); }
+      55% { opacity: 0.85; filter: blur(5px) brightness(1.03); transform: translate3d(0, 0, 16px) scale(1.17); }
+      100% { opacity: 1; filter: blur(0px) brightness(1); transform: translate3d(0, 0, 16px) scale(1.16); }
     }
 
     @keyframes isoVideoCenterFadeOut {
-      0% {
-        opacity: 1;
-        filter: blur(0px) brightness(1);
-        transform: translate3d(0, 0, 16px) scale(1.16);
-      }
-      55% {
-        opacity: 0.45;
-        filter: blur(9px) brightness(1.05);
-        transform: translate3d(0, 0, 16px) scale(1.18);
-      }
-      100% {
-        opacity: 0;
-        filter: blur(22px) brightness(1.14);
-        transform: translate3d(0, 0, 16px) scale(1.2);
-      }
+      0% { opacity: 1; filter: blur(0px) brightness(1); transform: translate3d(0, 0, 16px) scale(1.16); }
+      55% { opacity: 0.45; filter: blur(9px) brightness(1.05); transform: translate3d(0, 0, 16px) scale(1.18); }
+      100% { opacity: 0; filter: blur(22px) brightness(1.14); transform: translate3d(0, 0, 16px) scale(1.2); }
+    }
+
+    /* Left-bottom compact Camera Debug HUD (outside 12:16 canvas) */
+    .camera-debug-hud {
+      position: fixed;
+      bottom: 14px;
+      left: 18px;
+      z-index: 40;
+      min-width: 158px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      font-family: 'Inter', 'Mina', sans-serif;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      pointer-events: none;
+    }
+    .camera-debug-hud .hud-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #facc15;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 2px;
+    }
+    .camera-debug-hud .hud-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .camera-debug-hud .hud-val {
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Controls */
@@ -587,6 +603,15 @@
       </section>
     </div>
 
+    <!-- Left-bottom compact Camera Debug HUD (outside 12:16 canvas) -->
+    <div class="camera-debug-hud" id="cameraDebugHud">
+      <div class="hud-title" id="dbgSource">MAP CAMERA</div>
+      <div class="hud-row"><span>Zoom</span><span class="hud-val" id="dbgZoom">4.80</span></div>
+      <div class="hud-row"><span>Z / Depth</span><span class="hud-val" id="dbgZ">0.0px</span></div>
+      <div class="hud-row"><span>Tilt (X)</span><span class="hud-val" id="dbgTilt">24.0°</span></div>
+      <div class="hud-row"><span>Rotation</span><span class="hud-val" id="dbgRot">12.0°</span></div>
+    </div>
+
     <div class="controls">
       <button id="togglePlayBtn" type="button">PAUSE</button>
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
@@ -720,6 +745,12 @@
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
 
+    const dbgSourceEl = document.getElementById("dbgSource");
+    const dbgZoomEl = document.getElementById("dbgZoom");
+    const dbgZEl = document.getElementById("dbgZ");
+    const dbgTiltEl = document.getElementById("dbgTilt");
+    const dbgRotEl = document.getElementById("dbgRot");
+
     const flightDistanceHudEl = document.getElementById("flightDistanceHud");
     const flightDistanceValueEl = document.getElementById("flightDistanceValue");
     let lastDisplayedKm = -1;
@@ -822,6 +853,30 @@
       const cam = cameraEls[idx]; if (!cam) return;
       const wave = Math.sin(p * Math.PI);
       cam.style.transform = `rotateX(${(24 + wave * 1.5).toFixed(2)}deg) rotateZ(${(-12 + p * 3).toFixed(2)}deg) translate3d(${(-2 + (p - 0.5) * 1.5).toFixed(2)}%, ${(3 + (0.5 - p) * 1.2).toFixed(2)}%, ${(wave * 4).toFixed(1)}px) scale(${(1.4 + wave * 0.03).toFixed(3)})`;
+    }
+    function updateCameraDebugHud(elapsedMs) {
+      if (!dbgSourceEl) return;
+      if (currentScene === -1) {
+        dbgSourceEl.textContent = "MAP CAMERA (0–7s)";
+        dbgZoomEl.textContent = smoothZoom.toFixed(2);
+        dbgZEl.textContent = "0.0px";
+        dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`;
+        dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
+      } else {
+        const dur = SCENE_DURATIONS[currentScene] || 1;
+        const p = Math.min(1, elapsedInScene / dur);
+        const wave = Math.sin(p * Math.PI);
+        const scaleVal = 1.4 + wave * 0.03;
+        const zVal = wave * 4;
+        const tiltVal = 24 + wave * 1.5;
+        const rotVal = -12 + p * 3;
+
+        dbgSourceEl.textContent = `ISO SCENE ${sceneNumbers[currentScene]}`;
+        dbgZoomEl.textContent = `${scaleVal.toFixed(2)}x`;
+        dbgZEl.textContent = `${zVal.toFixed(1)}px`;
+        dbgTiltEl.textContent = `${tiltVal.toFixed(1)}°`;
+        dbgRotEl.textContent = `${rotVal.toFixed(1)}°`;
+      }
     }
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
@@ -941,6 +996,7 @@
         updateMapFlight(totalElapsed, dt);
         updateFlightDistanceHud(totalElapsed);
         updateCountryCallout(totalElapsed);
+        updateCameraDebugHud(totalElapsed);
         progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
         timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
       }
@@ -967,6 +1023,7 @@
     clearScenes();
     updateFlightDistanceHud(0);
     updateCountryCallout(0);
+    updateCameraDebugHud(0);
     requestAnimationFrame(loop);
   </script>
 </body>
