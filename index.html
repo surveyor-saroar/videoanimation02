@@ -258,20 +258,72 @@
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
-    /* SCENE 2: 3-Part Diagonal Split Transition */
-    .scene2-split-wrap {
-      position: absolute; inset: 0; z-index: 7; overflow: hidden; pointer-events: none;
+    /* ==============================================================
+       SCENE 2 (10s): Moved from Scene 11
+       Safety Strips Enter First -> Video Sits On Top + Grid + Wash + Typography
+       ============================================================== */
+    .s2-shutter-band {
+      position: absolute; left: 0; width: 100%; height: 33.34%; z-index: 9;
+      background: #ffffff; pointer-events: none;
+      transform: translate3d(-105%, 0, 0);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
-    .s2-piece {
-      position: absolute; inset: 0; overflow: hidden; will-change: transform, opacity;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    .s2-shutter-top { top: 0; }
+    .s2-shutter-mid { top: 33.33%; }
+    .s2-shutter-bot { top: 66.66%; }
+
+    .s2-white-flash {
+      position: absolute; inset: 0; z-index: 14; pointer-events: none;
+      background: #ffffff; opacity: 0;
     }
-    .s2-piece video { width: 100%; height: 100%; object-fit: cover; object-position: center center; filter: contrast(1.04) saturate(1.06); }
-    .s2-left { clip-path: polygon(0 38%, 42% 100%, 0 100%); }
-    .s2-center { clip-path: polygon(0 35%, 42% 0, 100% 62%, 100% 100%, 44% 100%); }
-    .s2-right { clip-path: polygon(44% 0, 100% 0, 100% 59%); }
-    .s2-split-lines { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 1; transition: opacity 0.3s ease; }
-    .s2-split-lines svg { width: 100%; height: 100%; display: block; }
+
+    .s2-video-top {
+      position: absolute; inset: 0; z-index: 18; overflow: hidden;
+      opacity: 0; transform: scale(1.04);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .s2-video-top video {
+      width: 100%; height: 100%; object-fit: cover; object-position: center center;
+      filter: grayscale(100%) contrast(1.08);
+    }
+
+    .s2-grid-lines {
+      position: absolute; inset: 0; z-index: 19; pointer-events: none;
+      display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(3, 1fr);
+      opacity: 0; transition: opacity 0.35s ease;
+    }
+    .s2-grid-lines span {
+      border-right: 1.5px solid rgba(255, 255, 255, 0.78);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.78);
+    }
+
+    .s2-color-wash {
+      position: absolute; inset: 0; z-index: 20; pointer-events: none;
+      background: linear-gradient(125deg, rgba(15, 23, 42, 0.22) 0%, rgba(79, 70, 229, 0.28) 52%, rgba(99, 102, 241, 0.72) 100%);
+      opacity: 0; transition: opacity 0.45s ease;
+    }
+
+    .s2-text-bar {
+      position: absolute; left: 0; bottom: 0; width: 100%; height: 22%;
+      z-index: 24; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.68) 38%, rgba(255,255,255,0.88) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 24px 22px;
+      opacity: 0; transform: translateY(22px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .s2-title-top {
+      font-family: 'Oswald', 'Inter', sans-serif;
+      font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: 1px;
+      color: #a855f7; text-transform: uppercase;
+    }
+    .s2-title-bottom {
+      font-family: 'Anton', 'Oswald', sans-serif;
+      font-size: 46px; font-weight: 800; line-height: 0.96; letter-spacing: 1px;
+      color: #7c3aed; text-transform: uppercase;
+    }
+    .s2-text-bar.is-pink .s2-title-top { color: #ec4899; }
+    .s2-text-bar.is-pink .s2-title-bottom { color: #db2777; }
 
     /* Scene 6 */
     #scene6 { justify-content: flex-start; }
@@ -339,13 +391,6 @@
       mask-image: linear-gradient(150deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))), rgba(0,0,0,0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)), rgba(0,0,0,0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)), rgba(0,0,0,1) var(--wipe-pos), rgba(0,0,0,1) 100%);
     }
 
-    /* Scene 7B */
-    #scene7b .iso-camera {
-      --hcut-pos: 0%; --hcut-feather: 18%;
-      -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather))), rgba(0,0,0,0.45) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather) * 0.45)), rgba(0,0,0,0) max(0%, calc(50% - var(--hcut-pos))), rgba(0,0,0,0) min(100%, calc(50% + var(--hcut-pos))), rgba(0,0,0,0.45) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather) * 0.45)), rgba(0,0,0,1) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather))), rgba(0,0,0,1) 100%);
-      mask-image: linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather))), rgba(0,0,0,0.45) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather) * 0.45)), rgba(0,0,0,0) max(0%, calc(50% - var(--hcut-pos))), rgba(0,0,0,0) min(100%, calc(50% + var(--hcut-pos))), rgba(0,0,0,0.45) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather) * 0.45)), rgba(0,0,0,1) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather))), rgba(0,0,0,1) 100%);
-    }
-
     /* Scene 9 */
     #scene9 .iso-camera {
       --hole-r: 0px;
@@ -359,81 +404,26 @@
     .scene9-rim-ring.is-visible { opacity: 1; }
 
     /* ==============================================================
-       SCENE 11: Safety/Shutter Enters First -> Video Sits On Top
+       SCENE 11: Previous 3-Part Diagonal Split Animation Retained
        ============================================================== */
-    .s11-shutter-band {
-      position: absolute; left: 0; width: 100%; height: 33.34%; z-index: 9;
-      background: #ffffff; pointer-events: none;
-      transform: translate3d(-105%, 0, 0);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    .scene11-split-wrap {
+      position: absolute; inset: 0; z-index: 7; overflow: hidden; pointer-events: none;
     }
-    .s11-shutter-top { top: 0; }
-    .s11-shutter-mid { top: 33.33%; }
-    .s11-shutter-bot { top: 66.66%; }
-
-    .s11-white-flash {
-      position: absolute; inset: 0; z-index: 14; pointer-events: none;
-      background: #ffffff; opacity: 0;
+    .s11-piece {
+      position: absolute; inset: 0; overflow: hidden; will-change: transform, opacity;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
     }
-
-    /* Video sits ON TOP of the safety strips that entered first */
-    .s11-video-top {
-      position: absolute; inset: 0; z-index: 18; overflow: hidden;
-      opacity: 0; transform: scale(1.04);
-      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .s11-video-top video {
-      width: 100%; height: 100%; object-fit: cover; object-position: center center;
-      filter: grayscale(100%) contrast(1.08);
-    }
-
-    .s11-grid-lines {
-      position: absolute; inset: 0; z-index: 19; pointer-events: none;
-      display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(3, 1fr);
-      opacity: 0; transition: opacity 0.35s ease;
-    }
-    .s11-grid-lines span {
-      border-right: 1.5px solid rgba(255, 255, 255, 0.78);
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.78);
-    }
-
-    .s11-color-wash {
-      position: absolute; inset: 0; z-index: 20; pointer-events: none;
-      background: linear-gradient(125deg, rgba(15, 23, 42, 0.22) 0%, rgba(79, 70, 229, 0.28) 52%, rgba(99, 102, 241, 0.72) 100%);
-      opacity: 0; transition: opacity 0.45s ease;
-    }
-
-    .s11-text-bar {
-      position: absolute; left: 0; bottom: 0; width: 100%; height: 22%;
-      z-index: 24; pointer-events: none;
-      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.68) 38%, rgba(255,255,255,0.88) 100%);
-      display: flex; flex-direction: column; justify-content: flex-end;
-      padding: 0 24px 22px;
-      opacity: 0; transform: translateY(22px);
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .s11-title-top {
-      font-family: 'Oswald', 'Inter', sans-serif;
-      font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: 1px;
-      color: #a855f7; text-transform: uppercase;
-    }
-    .s11-title-bottom {
-      font-family: 'Anton', 'Oswald', sans-serif;
-      font-size: 46px; font-weight: 800; line-height: 0.96; letter-spacing: 1px;
-      color: #7c3aed; text-transform: uppercase;
-    }
-    .s11-text-bar.is-pink .s11-title-top { color: #ec4899; }
-    .s11-text-bar.is-pink .s11-title-bottom { color: #db2777; }
+    .s11-piece video { width: 100%; height: 100%; object-fit: cover; object-position: center center; filter: contrast(1.04) saturate(1.06); }
+    .s11-left { clip-path: polygon(0 38%, 42% 100%, 0 100%); }
+    .s11-center { clip-path: polygon(0 35%, 42% 0, 100% 62%, 100% 100%, 44% 100%); }
+    .s11-right { clip-path: polygon(44% 0, 100% 0, 100% 59%); }
+    .s11-split-lines { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 1; transition: opacity 0.3s ease; }
+    .s11-split-lines svg { width: 100%; height: 100%; display: block; }
 
     .feather-split-seam {
       position: absolute; inset: -25%; z-index: 8; pointer-events: none; opacity: 0; --seam-pos: 50%;
       background: linear-gradient(150deg, transparent calc(var(--seam-pos) - 12%), rgba(255,255,255,0.14) calc(var(--seam-pos) - 4%), rgba(250,204,21,0.24) var(--seam-pos), rgba(255,255,255,0.14) calc(var(--seam-pos) + 4%), transparent calc(var(--seam-pos) + 12%));
       filter: blur(18px); mix-blend-mode: screen; transition: opacity 0.25s ease;
-    }
-    .hcut-split-seam {
-      position: absolute; inset: -10%; z-index: 8; pointer-events: none; opacity: 0; --hseam-pos: 0%;
-      background: radial-gradient(ellipse 28% 72% at calc(50% + var(--hseam-pos)) 50%, rgba(250,204,21,0.26) 0%, rgba(255,255,255,0.14) 45%, transparent 100%);
-      filter: blur(20px); mix-blend-mode: screen; transition: opacity 0.25s ease;
     }
 
     .iso-video-12x16 {
@@ -516,29 +506,22 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 2: 3-Part Diagonal Split -->
+      <!-- SCENE 2 (10s): Safety Strips Enter First -> Video Sits On Top + Grid + Wash + Typography -->
       <section class="iso-scene" id="scene2">
-        <div class="transition-glow-overlay"></div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
+        <div class="s2-shutter-band s2-shutter-top" id="s2ShutterTop"></div>
+        <div class="s2-shutter-band s2-shutter-mid" id="s2ShutterMid"></div>
+        <div class="s2-shutter-band s2-shutter-bot" id="s2ShutterBot"></div>
+        <div class="s2-white-flash" id="s2WhiteFlash"></div>
+        <div class="s2-video-top" id="s2VideoTop"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
+        <div class="s2-grid-lines" id="s2GridLines">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
-        <div class="scene2-split-wrap" id="scene2SplitWrap">
-          <div class="s2-piece s2-left" id="s2Left"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
-          <div class="s2-piece s2-center" id="s2Center"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
-          <div class="s2-piece s2-right" id="s2Right"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
-          <div class="s2-split-lines" id="s2SplitLines">
-            <svg viewBox="0 0 1200 1600" preserveAspectRatio="none" fill="none">
-              <line x1="0" y1="585" x2="520" y2="1600" stroke="#ffffff" stroke-width="14" />
-              <line x1="510" y1="0" x2="1200" y2="970" stroke="#ffffff" stroke-width="14" />
-            </svg>
-          </div>
+        <div class="s2-color-wash" id="s2ColorWash"></div>
+        <div class="s2-text-bar" id="s2TextBar">
+          <div class="s2-title-top" id="s2TitleTop">AFTER</div>
+          <div class="s2-title-bottom" id="s2TitleBottom">EFFECTS</div>
         </div>
       </section>
 
@@ -642,24 +625,6 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 7B -->
-      <section class="iso-scene" id="scene7b">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="hcut-split-seam" id="scene7BSeam" aria-hidden="true"></div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
-      </section>
-
       <!-- SCENE 9 -->
       <section class="iso-scene" id="scene9">
         <div class="transition-glow-overlay"></div>
@@ -687,22 +652,29 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 11: Safety Strips Enter First -> Video Sits On Top + Grid + Wash + Typography -->
+      <!-- SCENE 11: Previous 3-Part Diagonal Split Animation Retained -->
       <section class="iso-scene" id="scene11">
-        <div class="s11-shutter-band s11-shutter-top" id="s11ShutterTop"></div>
-        <div class="s11-shutter-band s11-shutter-mid" id="s11ShutterMid"></div>
-        <div class="s11-shutter-band s11-shutter-bot" id="s11ShutterBot"></div>
-        <div class="s11-white-flash" id="s11WhiteFlash"></div>
-        <div class="s11-video-top" id="s11VideoTop"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
-        <div class="s11-grid-lines" id="s11GridLines">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span><span></span>
+        <div class="transition-glow-overlay"></div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
+          </div>
         </div>
-        <div class="s11-color-wash" id="s11ColorWash"></div>
-        <div class="s11-text-bar" id="s11TextBar">
-          <div class="s11-title-top" id="s11TitleTop">AFTER</div>
-          <div class="s11-title-bottom" id="s11TitleBottom">EFFECTS</div>
+        <div class="scene11-split-wrap" id="scene11SplitWrap">
+          <div class="s11-piece s11-left" id="s11Left"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
+          <div class="s11-piece s11-center" id="s11Center"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
+          <div class="s11-piece s11-right" id="s11Right"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
+          <div class="s11-split-lines" id="s11SplitLines">
+            <svg viewBox="0 0 1200 1600" preserveAspectRatio="none" fill="none">
+              <line x1="0" y1="585" x2="520" y2="1600" stroke="#ffffff" stroke-width="14" />
+              <line x1="510" y1="0" x2="1200" y2="970" stroke="#ffffff" stroke-width="14" />
+            </svg>
+          </div>
         </div>
       </section>
     </div>
@@ -720,7 +692,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 90.8s</div>
+      <div class="time-label" id="timeLabel">0.0s / 80.2s</div>
     </div>
   </div>
 
@@ -824,32 +796,36 @@
       return { playWhoosh, playTick, playNodePop, playMeterDrop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene7b", "scene9", "scene11"].map(id => document.getElementById(id));
-    const sceneNumbers = [1, 2, 4, 5, 6, 7, "7B", 9, 11];
+    // Removed scene7b
+    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene9", "scene11"].map(id => document.getElementById(id));
+    const sceneNumbers = [1, 2, 4, 5, 6, 7, 9, 11];
     const INTRO_DURATION = 7000;
-    const SCENE_DURATIONS = [3800, 5000, 6000, 3200, 10000, 15600, 15600, 15600, 9000];
+    // Scene 2 = 10000ms (10s), Scene 7B removed
+    const SCENE_DURATIONS = [3800, 10000, 6000, 3200, 10000, 15600, 15600, 9000];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
-    const s2LeftEl = document.getElementById("s2Left");
-    const s2CenterEl = document.getElementById("s2Center");
-    const s2RightEl = document.getElementById("s2Right");
-    const s2SplitLinesEl = document.getElementById("s2SplitLines");
 
-    const s11VideoTopEl = document.getElementById("s11VideoTop");
-    const s11ColorWashEl = document.getElementById("s11ColorWash");
-    const s11ShutterTopEl = document.getElementById("s11ShutterTop");
-    const s11ShutterMidEl = document.getElementById("s11ShutterMid");
-    const s11ShutterBotEl = document.getElementById("s11ShutterBot");
-    const s11GridLinesEl = document.getElementById("s11GridLines");
-    const s11WhiteFlashEl = document.getElementById("s11WhiteFlash");
-    const s11TextBarEl = document.getElementById("s11TextBar");
-    const s11TitleTopEl = document.getElementById("s11TitleTop");
-    const s11TitleBottomEl = document.getElementById("s11TitleBottom");
+    // Scene 2 (Safety Strips -> Video On Top)
+    const s2VideoTopEl = document.getElementById("s2VideoTop");
+    const s2ColorWashEl = document.getElementById("s2ColorWash");
+    const s2ShutterTopEl = document.getElementById("s2ShutterTop");
+    const s2ShutterMidEl = document.getElementById("s2ShutterMid");
+    const s2ShutterBotEl = document.getElementById("s2ShutterBot");
+    const s2GridLinesEl = document.getElementById("s2GridLines");
+    const s2WhiteFlashEl = document.getElementById("s2WhiteFlash");
+    const s2TextBarEl = document.getElementById("s2TextBar");
+    const s2TitleTopEl = document.getElementById("s2TitleTop");
+    const s2TitleBottomEl = document.getElementById("s2TitleBottom");
+
+    // Scene 11 (Previous 3-part diagonal split)
+    const s11LeftEl = document.getElementById("s11Left");
+    const s11CenterEl = document.getElementById("s11Center");
+    const s11RightEl = document.getElementById("s11Right");
+    const s11SplitLinesEl = document.getElementById("s11SplitLines");
 
     const scene7SeamEl = document.getElementById("scene7Seam");
-    const scene7BSeamEl = document.getElementById("scene7BSeam");
     const scene9RefOverlayEl = document.getElementById("scene9RefOverlay");
     const scene9RimRingEl = document.getElementById("scene9RimRing");
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
@@ -952,7 +928,7 @@
 
     let currentScene = -1, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null;
     let smoothCenter = [...CYPRUS_CENTER], smoothPitch = 24, smoothZoom = 4.8, lastRouteIdx = -1, exitTimer = null;
-    let scene7WipeActive = false, scene7BHcutActive = false, scene9EffectActive = false, scene9WigglyActive = false;
+    let scene7WipeActive = false, scene9EffectActive = false, scene9WigglyActive = false;
     let s6NodeSoundMask = 0, s6MeterShown = false, s6DropSoundMask = 0;
 
     function resetScene6Timeline() {
@@ -1002,72 +978,70 @@
       updateActiveSceneButton();
     }
 
-    function updateScene2Split(sceneMs) {
-      if (!s2LeftEl || !s2CenterEl || !s2RightEl) return;
-      if (sceneMs < 2000) {
-        s2LeftEl.style.transform = "translate3d(0, 0, 0)";
-        s2LeftEl.style.opacity = "1";
-        s2RightEl.style.transform = "translate3d(0, 0, 0)";
-        s2RightEl.style.opacity = "1";
-        s2CenterEl.style.transform = "translate3d(0, 0, 0)";
-        if (s2SplitLinesEl) s2SplitLinesEl.style.opacity = "1";
-      } else if (sceneMs < 3000) {
-        s2LeftEl.style.transform = "translate3d(-115%, 65%, 0)";
-        s2LeftEl.style.opacity = "0";
-        s2RightEl.style.transform = "translate3d(115%, -65%, 0)";
-        s2RightEl.style.opacity = "0";
-        s2CenterEl.style.transform = "translate3d(0, 0, 0)";
-        if (s2SplitLinesEl) s2SplitLinesEl.style.opacity = "0";
-      } else {
-        s2LeftEl.style.opacity = "0";
-        s2RightEl.style.opacity = "0";
-        s2CenterEl.style.transform = "translate3d(0, 0.25in, 0)";
-        if (s2SplitLinesEl) s2SplitLinesEl.style.opacity = "0";
-      }
-    }
-
-    /* Scene 11: Safety strips enter first -> Video sits on top */
-    function updateScene11Slideshow(sceneMs) {
-      if (!s11ShutterTopEl) return;
+    /* Scene 2 (10s): Safety strips enter first -> Video sits on top */
+    function updateScene2Slideshow(sceneMs) {
+      if (!s2ShutterTopEl) return;
       const inSecondHalf = sceneMs >= 5000;
       const t = inSecondHalf ? sceneMs - 5000 : sceneMs;
 
-      if (s11TitleTopEl && s11TitleBottomEl && s11TextBarEl) {
+      if (s2TitleTopEl && s2TitleBottomEl && s2TextBarEl) {
         if (!inSecondHalf) {
-          s11TitleTopEl.textContent = "AFTER";
-          s11TitleBottomEl.textContent = "EFFECTS";
-          s11TextBarEl.classList.remove("is-pink");
+          s2TitleTopEl.textContent = "AFTER";
+          s2TitleBottomEl.textContent = "EFFECTS";
+          s2TextBarEl.classList.remove("is-pink");
         } else {
-          s11TitleTopEl.textContent = "EASY";
-          s11TitleBottomEl.textContent = "TUTORIAL";
-          s11TextBarEl.classList.add("is-pink");
+          s2TitleTopEl.textContent = "EASY";
+          s2TitleBottomEl.textContent = "TUTORIAL";
+          s2TextBarEl.classList.add("is-pink");
         }
       }
 
-      // 1) Safety strips enter sequentially first
       const midIn = t >= 120;
       const topBotIn = t >= 360;
-      s11ShutterMidEl.style.transform = midIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
-      s11ShutterTopEl.style.transform = topBotIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
-      s11ShutterBotEl.style.transform = topBotIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
+      s2ShutterMidEl.style.transform = midIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
+      s2ShutterTopEl.style.transform = topBotIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
+      s2ShutterBotEl.style.transform = topBotIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
 
-      // 2) White flash right after safety enters
       const flash = (t >= 520 && t < 950) ? (1 - (t - 520) / 430) * 0.92 : 0;
-      if (s11WhiteFlashEl) s11WhiteFlashEl.style.opacity = flash.toFixed(2);
+      if (s2WhiteFlashEl) s2WhiteFlashEl.style.opacity = flash.toFixed(2);
 
-      // 3) Video sits ON TOP of the safety strips
       const videoOnTop = t >= 650;
-      if (s11VideoTopEl) {
-        s11VideoTopEl.style.opacity = videoOnTop ? "1" : "0";
-        s11VideoTopEl.style.transform = videoOnTop ? "scale(1)" : "scale(1.04)";
+      if (s2VideoTopEl) {
+        s2VideoTopEl.style.opacity = videoOnTop ? "1" : "0";
+        s2VideoTopEl.style.transform = videoOnTop ? "scale(1)" : "scale(1.04)";
       }
 
-      if (s11GridLinesEl) s11GridLinesEl.style.opacity = t >= 850 ? "1" : "0";
-      if (s11ColorWashEl) s11ColorWashEl.style.opacity = t >= 1400 ? "1" : "0";
-      if (s11TextBarEl) {
+      if (s2GridLinesEl) s2GridLinesEl.style.opacity = t >= 850 ? "1" : "0";
+      if (s2ColorWashEl) s2ColorWashEl.style.opacity = t >= 1400 ? "1" : "0";
+      if (s2TextBarEl) {
         const showText = t >= 1300;
-        s11TextBarEl.style.opacity = showText ? "1" : "0";
-        s11TextBarEl.style.transform = showText ? "translateY(0)" : "translateY(22px)";
+        s2TextBarEl.style.opacity = showText ? "1" : "0";
+        s2TextBarEl.style.transform = showText ? "translateY(0)" : "translateY(22px)";
+      }
+    }
+
+    /* Scene 11: Previous 3-part diagonal split retained */
+    function updateScene11Split(sceneMs) {
+      if (!s11LeftEl || !s11CenterEl || !s11RightEl) return;
+      if (sceneMs < 2000) {
+        s11LeftEl.style.transform = "translate3d(0, 0, 0)";
+        s11LeftEl.style.opacity = "1";
+        s11RightEl.style.transform = "translate3d(0, 0, 0)";
+        s11RightEl.style.opacity = "1";
+        s11CenterEl.style.transform = "translate3d(0, 0, 0)";
+        if (s11SplitLinesEl) s11SplitLinesEl.style.opacity = "1";
+      } else if (sceneMs < 3000) {
+        s11LeftEl.style.transform = "translate3d(-115%, 65%, 0)";
+        s11LeftEl.style.opacity = "0";
+        s11RightEl.style.transform = "translate3d(115%, -65%, 0)";
+        s11RightEl.style.opacity = "0";
+        s11CenterEl.style.transform = "translate3d(0, 0, 0)";
+        if (s11SplitLinesEl) s11SplitLinesEl.style.opacity = "0";
+      } else {
+        s11LeftEl.style.opacity = "0";
+        s11RightEl.style.opacity = "0";
+        s11CenterEl.style.transform = "translate3d(0, 0.25in, 0)";
+        if (s11SplitLinesEl) s11SplitLinesEl.style.opacity = "0";
       }
     }
 
@@ -1086,23 +1060,8 @@
       if (scene7SeamEl) { scene7SeamEl.style.setProperty("--seam-pos", `${wipePos.toFixed(2)}%`); scene7SeamEl.style.opacity = seamOpacity.toFixed(2); }
     }
 
-    function updateScene7BHcut(sceneMs) {
-      const cam = cameraEls[6]; if (!cam) return;
-      const START_CUT = 2400, OPEN_DUR = 1200, HOLD_DUR = 9200, CLOSE_DUR = 1800;
-      const OPEN_END = START_CUT + OPEN_DUR, CLOSE_START = OPEN_END + HOLD_DUR, CLOSE_END = CLOSE_START + CLOSE_DUR;
-      let halfCut = 0, feather = 18, seamOpacity = 0, seamShift = 0;
-      if (sceneMs < START_CUT) { halfCut = 0; feather = 18; seamOpacity = 0; scene7BHcutActive = false; }
-      else if (sceneMs < OPEN_END) { const t = (sceneMs - START_CUT) / OPEN_DUR; const ease = smoothstep(t); halfCut = lerp(0, 42, ease); feather = lerp(18, 26, ease); seamOpacity = Math.sin(t * Math.PI) * 0.85; seamShift = Math.sin(t * Math.PI * 2) * 4; scene7BHcutActive = true; }
-      else if (sceneMs < CLOSE_START) { const pulse = Math.sin((sceneMs - OPEN_END) * 0.0022); halfCut = 42 + pulse * 6; feather = 26 + pulse * 3; seamOpacity = 0.42; seamShift = pulse * 10; scene7BHcutActive = true; }
-      else if (sceneMs < CLOSE_END) { const t = (sceneMs - CLOSE_START) / CLOSE_DUR; const ease = smoothstep(t); halfCut = lerp(42, 0, ease); feather = lerp(26, 16, ease); seamOpacity = (1 - ease) * 0.55; seamShift = (1 - ease) * 6; scene7BHcutActive = t < 0.97; }
-      else { halfCut = 0; feather = 18; seamOpacity = 0; scene7BHcutActive = false; }
-      cam.style.setProperty("--hcut-pos", `${halfCut.toFixed(2)}%`);
-      cam.style.setProperty("--hcut-feather", `${feather.toFixed(2)}%`);
-      if (scene7BSeamEl) { scene7BSeamEl.style.setProperty("--hseam-pos", `${seamShift.toFixed(2)}%`); scene7BSeamEl.style.opacity = seamOpacity.toFixed(2); }
-    }
-
     function updateScene9Effect(sceneMs) {
-      const cam = cameraEls[7]; if (!cam) return;
+      const cam = cameraEls[6]; if (!cam) return;
       const CIRCLE_START = 3000, CIRCLE_END = 10000, HOLE_START = 4000, HOLE_END = 11000, WIGGLE_END = 13200;
       scene9RefOverlayEl?.classList.toggle("is-visible", sceneMs >= CIRCLE_START && sceneMs < CIRCLE_END);
       let holeRadiusPx = 0, rimVisible = false; scene9EffectActive = false; scene9WigglyActive = false;
@@ -1119,9 +1078,9 @@
     function applyIsometricCamera(idx, p) {
       const cam = cameraEls[idx]; if (!cam) return;
       const wave = Math.sin(p * Math.PI);
-      const dropY = (idx === 5 && scene7WipeActive) || (idx === 6 && scene7BHcutActive) ? 6 : 3;
+      const dropY = (idx === 5 && scene7WipeActive) ? 6 : 3;
       let wiggleX = 0, wiggleY = 0, wiggleRot = 0;
-      if (idx === 7 && scene9WigglyActive) {
+      if (idx === 6 && scene9WigglyActive) {
         const t = elapsedInScene * 0.032;
         wiggleX = Math.sin(t * 2.1) * 2.6; wiggleY = Math.cos(t * 2.7) * 2.2; wiggleRot = Math.sin(t * 1.8) * 2.4;
       }
@@ -1138,12 +1097,11 @@
         const dur = SCENE_DURATIONS[currentScene] || 1;
         const p = Math.min(1, elapsedInScene / dur);
         const wave = Math.sin(p * Math.PI);
-        if (currentScene === 1) dbgSourceEl.textContent = elapsedInScene < 2000 ? "SCENE 2 (3-SPLIT)" : (elapsedInScene < 3000 ? "SCENE 2 (SIDES OUT)" : "SCENE 2 (DROP 0.25in)");
+        if (currentScene === 1) dbgSourceEl.textContent = elapsedInScene < 5000 ? "SCENE 2 (SHUTTER->VID)" : "SCENE 2 (GRID PART 2)";
         else if (currentScene === 5 && scene7WipeActive) dbgSourceEl.textContent = "SCENE 7 (60° TL WIPE)";
-        else if (currentScene === 6 && scene7BHcutActive) dbgSourceEl.textContent = "SCENE 7B (H-CUT FADE)";
-        else if (currentScene === 7 && scene9WigglyActive) dbgSourceEl.textContent = "SCENE 9 (WIGGLY RETURN)";
-        else if (currentScene === 7 && scene9EffectActive) dbgSourceEl.textContent = "SCENE 9 (CIRCLE HOLE)";
-        else if (currentScene === 8) dbgSourceEl.textContent = elapsedInScene < 5000 ? "SCENE 11 (SHUTTER->VID)" : "SCENE 11 (GRID PART 2)";
+        else if (currentScene === 6 && scene9WigglyActive) dbgSourceEl.textContent = "SCENE 9 (WIGGLY RETURN)";
+        else if (currentScene === 6 && scene9EffectActive) dbgSourceEl.textContent = "SCENE 9 (CIRCLE HOLE)";
+        else if (currentScene === 7) dbgSourceEl.textContent = elapsedInScene < 2000 ? "SCENE 11 (3-SPLIT)" : (elapsedInScene < 3000 ? "SCENE 11 (SIDES OUT)" : "SCENE 11 (DROP 0.25in)");
         else dbgSourceEl.textContent = `ISO SCENE ${sceneNumbers[currentScene]}`;
         dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`; dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
         dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`; dbgRotEl.textContent = `${(-12 + p * 3).toFixed(1)}°`;
@@ -1152,9 +1110,9 @@
 
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-      currentScene = -1; elapsedInScene = 0; scene7WipeActive = false; scene7BHcutActive = false; scene9EffectActive = false; scene9WigglyActive = false;
+      currentScene = -1; elapsedInScene = 0; scene7WipeActive = false; scene9EffectActive = false; scene9WigglyActive = false;
       scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible");
-      cameraEls[7]?.style.setProperty("--hole-r", "0px");
+      cameraEls[6]?.style.setProperty("--hole-r", "0px");
       resetScene6Timeline();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
@@ -1164,8 +1122,7 @@
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
       if (idx !== 5) scene7WipeActive = false;
-      if (idx !== 6) scene7BHcutActive = false;
-      if (idx !== 7) { scene9EffectActive = false; scene9WigglyActive = false; scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible"); cameraEls[7]?.style.setProperty("--hole-r", "0px"); }
+      if (idx !== 6) { scene9EffectActive = false; scene9WigglyActive = false; scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible"); cameraEls[6]?.style.setProperty("--hole-r", "0px"); }
       if (idx === 4) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
@@ -1176,12 +1133,11 @@
       });
       if (playSound) SoundFX.playWhoosh(200, 440, 0.22);
       playVideosInContainer(sceneEls[idx]);
-      if (idx === 1) updateScene2Split(0);
+      if (idx === 1) updateScene2Slideshow(0);
       if (idx === 4) updateScene6Timeline(0);
       if (idx === 5) updateScene7Wipe(0);
-      if (idx === 6) updateScene7BHcut(0);
-      if (idx === 7) updateScene9Effect(0);
-      if (idx === 8) updateScene11Slideshow(0);
+      if (idx === 6) updateScene9Effect(0);
+      if (idx === 7) updateScene11Split(0);
       applyIsometricCamera(idx, 0);
     }
 
@@ -1246,12 +1202,11 @@
           else {
             elapsedInScene += dt;
             const dur = SCENE_DURATIONS[currentScene];
-            if (currentScene === 1) updateScene2Split(elapsedInScene);
+            if (currentScene === 1) updateScene2Slideshow(elapsedInScene);
             if (currentScene === 4) updateScene6Timeline(elapsedInScene);
             if (currentScene === 5) updateScene7Wipe(elapsedInScene);
-            if (currentScene === 6) updateScene7BHcut(elapsedInScene);
-            if (currentScene === 7) updateScene9Effect(elapsedInScene);
-            if (currentScene === 8) updateScene11Slideshow(elapsedInScene);
+            if (currentScene === 6) updateScene9Effect(elapsedInScene);
+            if (currentScene === 7) updateScene11Split(elapsedInScene);
             applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
             updateSceneHud();
             if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) sceneEls[currentScene]?.classList.add("is-exiting");
