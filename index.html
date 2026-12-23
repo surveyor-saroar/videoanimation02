@@ -230,7 +230,7 @@
       max-width: 94%;
       filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.78));
       opacity: 1;
-      transform: translateX(-50%) scale(0.8); /* 20% smaller */
+      transform: translateX(-50%) scale(0.8);
       transform-origin: center top;
       transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
     }
@@ -264,7 +264,6 @@
     #scene6.is-active .s6-label-3 { animation: s6LabelFade 0.38s ease 2.58s forwards; }
     @keyframes s6LabelFade { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
 
-    /* Cardless Thermometer Overlay (starts at 5s, runs 5-7s, further 25% smaller: 0.75 * 0.75 = 0.5625) */
     .temp-meter-overlay {
       position: absolute;
       top: 12px;
@@ -350,6 +349,34 @@
       );
     }
 
+    /* Duplicate Scene 7B: Dynamic Horizontal Midpoint Cut Fade */
+    #scene7b .iso-camera {
+      --hcut-pos: 0%;
+      --hcut-feather: 18%;
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 1) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather))),
+        rgba(0, 0, 0, 0.45) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather) * 0.45)),
+        rgba(0, 0, 0, 0) max(0%, calc(50% - var(--hcut-pos))),
+        rgba(0, 0, 0, 0) min(100%, calc(50% + var(--hcut-pos))),
+        rgba(0, 0, 0, 0.45) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather) * 0.45)),
+        rgba(0, 0, 0, 1) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather))),
+        rgba(0, 0, 0, 1) 100%
+      );
+      mask-image: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 1) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather))),
+        rgba(0, 0, 0, 0.45) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather) * 0.45)),
+        rgba(0, 0, 0, 0) max(0%, calc(50% - var(--hcut-pos))),
+        rgba(0, 0, 0, 0) min(100%, calc(50% + var(--hcut-pos))),
+        rgba(0, 0, 0, 0.45) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather) * 0.45)),
+        rgba(0, 0, 0, 1) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather))),
+        rgba(0, 0, 0, 1) 100%
+      );
+    }
+
     .feather-split-seam {
       position: absolute; inset: -25%; z-index: 8; pointer-events: none;
       opacity: 0;
@@ -363,6 +390,21 @@
         transparent calc(var(--seam-pos) + 12%)
       );
       filter: blur(18px);
+      mix-blend-mode: screen;
+      transition: opacity 0.25s ease;
+    }
+
+    .hcut-split-seam {
+      position: absolute; inset: -10%; z-index: 8; pointer-events: none;
+      opacity: 0;
+      --hseam-pos: 0%;
+      background: radial-gradient(
+        ellipse 28% 72% at calc(50% + var(--hseam-pos)) 50%,
+        rgba(250, 204, 21, 0.26) 0%,
+        rgba(255, 255, 255, 0.14) 45%,
+        transparent 100%
+      );
+      filter: blur(20px);
       mix-blend-mode: screen;
       transition: opacity 0.25s ease;
     }
@@ -502,7 +544,7 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 6: Centered Under Title — Nodes (1-3s, -20%) + Thermometer (5-7s, further -25%), Total 10s -->
+      <!-- SCENE 6 -->
       <section class="iso-scene" id="scene6">
         <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
         <div class="normal-bg-title">
@@ -630,6 +672,25 @@
         </div>
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
+
+      <!-- DUPLICATE SCENE 7B: Dynamic Horizontal Midpoint Cut Fade -->
+      <section class="iso-scene" id="scene7b">
+        <div class="transition-glow-overlay"></div>
+        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
+        <div class="hcut-split-seam" id="scene7BSeam" aria-hidden="true"></div>
+        <div class="scene-time-hud" data-scene-hud="6">সিন ৭বি - টাইম 00.00</div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
+          </div>
+        </div>
+        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
+      </section>
     </div>
 
     <div class="camera-debug-hud" id="cameraDebugHud">
@@ -645,7 +706,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 51.2s</div>
+      <div class="time-label" id="timeLabel">0.0s / 66.8s</div>
     </div>
   </div>
 
@@ -759,16 +820,16 @@
       return { playWhoosh, playTick, playNodePop, playMeterDrop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7"].map(id => document.getElementById(id));
-    const sceneNumbers = [1, 2, 4, 5, 6, 7];
+    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene7b"].map(id => document.getElementById(id));
+    const sceneNumbers = [1, 2, 4, 5, 6, 7, "7B"];
     const INTRO_DURATION = 7000;
-    /* Scene 6: Total 10s (1-3s nodes, 5-7s thermometer) */
-    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 10000, 15600];
+    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 10000, 15600, 15600];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
     const scene7SeamEl = document.getElementById("scene7Seam");
+    const scene7BSeamEl = document.getElementById("scene7BSeam");
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
     const scene6TempMeterEl = document.getElementById("scene6TempMeter");
     const meterDropItems = Array.from(document.querySelectorAll(".meter-drop-item"));
@@ -840,6 +901,7 @@
     let currentScene = -1, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null;
     let smoothCenter = [...CYPRUS_CENTER], smoothPitch = 24, smoothZoom = 4.8, lastRouteIdx = -1, exitTimer = null;
     let scene7WipeActive = false;
+    let scene7BHcutActive = false;
     let s6NodeSoundMask = 0;
     let s6MeterShown = false;
     let s6DropSoundMask = 0;
@@ -854,7 +916,6 @@
     }
 
     function updateScene6Timeline(sceneMs) {
-      /* Nodes pop sound: 01–03s */
       const nodeTimes = [1000, 1750, 2500];
       nodeTimes.forEach((t, idx) => {
         if (sceneMs >= t && (s6NodeSoundMask & (1 << idx)) === 0) {
@@ -875,7 +936,6 @@
         return;
       }
 
-      /* Thermometer animation: 05–07s */
       scene6NodesWrapEl?.classList.add("is-nodes-hidden");
       if (!s6MeterShown) {
         s6MeterShown = true;
@@ -884,7 +944,7 @@
       }
 
       meterDropItems.forEach((item, idx) => {
-        const dropAt = METER_START_AT + 180 + idx * 240; // finishes within 5–7s window
+        const dropAt = METER_START_AT + 180 + idx * 240;
         if (sceneMs >= dropAt) {
           item.classList.add("is-dropped");
           if ((s6DropSoundMask & (1 << idx)) === 0) {
@@ -951,10 +1011,59 @@
       }
     }
 
+    function updateScene7BHcut(sceneMs) {
+      const cam = cameraEls[6];
+      if (!cam) return;
+      const START_CUT = 2400;
+      const OPEN_DUR = 1200;
+      const HOLD_DUR = 9200;
+      const CLOSE_DUR = 1800;
+      const OPEN_END = START_CUT + OPEN_DUR;
+      const CLOSE_START = OPEN_END + HOLD_DUR;
+      const CLOSE_END = CLOSE_START + CLOSE_DUR;
+
+      let halfCut = 0, feather = 18, seamOpacity = 0, seamShift = 0;
+      if (sceneMs < START_CUT) {
+        halfCut = 0; feather = 18; seamOpacity = 0; scene7BHcutActive = false;
+      } else if (sceneMs < OPEN_END) {
+        const t = (sceneMs - START_CUT) / OPEN_DUR;
+        const ease = smoothstep(t);
+        halfCut = lerp(0, 42, ease);
+        feather = lerp(18, 26, ease);
+        seamOpacity = Math.sin(t * Math.PI) * 0.85;
+        seamShift = Math.sin(t * Math.PI * 2) * 4;
+        scene7BHcutActive = true;
+      } else if (sceneMs < CLOSE_START) {
+        const pulse = Math.sin((sceneMs - OPEN_END) * 0.0022);
+        halfCut = 42 + pulse * 6;
+        feather = 26 + pulse * 3;
+        seamOpacity = 0.42;
+        seamShift = pulse * 10;
+        scene7BHcutActive = true;
+      } else if (sceneMs < CLOSE_END) {
+        const t = (sceneMs - CLOSE_START) / CLOSE_DUR;
+        const ease = smoothstep(t);
+        halfCut = lerp(42, 0, ease);
+        feather = lerp(26, 16, ease);
+        seamOpacity = (1 - ease) * 0.55;
+        seamShift = (1 - ease) * 6;
+        scene7BHcutActive = t < 0.97;
+      } else {
+        halfCut = 0; feather = 18; seamOpacity = 0; scene7BHcutActive = false;
+      }
+
+      cam.style.setProperty("--hcut-pos", `${halfCut.toFixed(2)}%`);
+      cam.style.setProperty("--hcut-feather", `${feather.toFixed(2)}%`);
+      if (scene7BSeamEl) {
+        scene7BSeamEl.style.setProperty("--hseam-pos", `${seamShift.toFixed(2)}%`);
+        scene7BSeamEl.style.opacity = seamOpacity.toFixed(2);
+      }
+    }
+
     function applyIsometricCamera(idx, p) {
       const cam = cameraEls[idx]; if (!cam) return;
       const wave = Math.sin(p * Math.PI);
-      const dropY = idx === 5 && scene7WipeActive ? 6 : 3;
+      const dropY = (idx === 5 && scene7WipeActive) || (idx === 6 && scene7BHcutActive) ? 6 : 3;
       cam.style.transform = `rotateX(${(24 + wave * 1.5).toFixed(2)}deg) rotateZ(${(-12 + p * 3).toFixed(2)}deg) translate3d(${(-2 + (p - 0.5) * 1.5).toFixed(2)}%, ${(dropY + (0.5 - p) * 1.2).toFixed(2)}%, ${(wave * 4).toFixed(1)}px) scale(${(1.4 + wave * 0.03).toFixed(3)})`;
     }
     function updateCameraDebugHud(elapsedMs) {
@@ -969,7 +1078,9 @@
         const dur = SCENE_DURATIONS[currentScene] || 1;
         const p = Math.min(1, elapsedInScene / dur);
         const wave = Math.sin(p * Math.PI);
-        dbgSourceEl.textContent = (currentScene === 5 && scene7WipeActive) ? "SCENE 7 (60° TL WIPE)" : `ISO SCENE ${sceneNumbers[currentScene]}`;
+        if (currentScene === 5 && scene7WipeActive) dbgSourceEl.textContent = "SCENE 7 (60° TL WIPE)";
+        else if (currentScene === 6 && scene7BHcutActive) dbgSourceEl.textContent = "SCENE 7B (H-CUT FADE)";
+        else dbgSourceEl.textContent = `ISO SCENE ${sceneNumbers[currentScene]}`;
         dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`;
         dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
         dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`;
@@ -978,7 +1089,7 @@
     }
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-      currentScene = -1; elapsedInScene = 0; scene7WipeActive = false;
+      currentScene = -1; elapsedInScene = 0; scene7WipeActive = false; scene7BHcutActive = false;
       resetScene6Timeline();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
@@ -987,6 +1098,7 @@
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
       if (idx !== 5) scene7WipeActive = false;
+      if (idx !== 6) scene7BHcutActive = false;
       if (idx === 4) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
@@ -1006,6 +1118,7 @@
       playVideosInContainer(sceneEls[idx]);
       if (idx === 4) updateScene6Timeline(0);
       if (idx === 5) updateScene7Wipe(0);
+      if (idx === 6) updateScene7BHcut(0);
       applyIsometricCamera(idx, 0);
     }
 
@@ -1053,6 +1166,9 @@
             }
             if (currentScene === 5) {
               updateScene7Wipe(elapsedInScene);
+            }
+            if (currentScene === 6) {
+              updateScene7BHcut(elapsedInScene);
             }
 
             applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
