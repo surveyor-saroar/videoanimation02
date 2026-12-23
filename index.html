@@ -258,10 +258,7 @@
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
-    /* ==============================================================
-       SCENE 2 (10s): Moved from Scene 11
-       Safety Strips Enter First -> Video Sits On Top + Grid + Wash + Typography
-       ============================================================== */
+    /* SCENE 2 (10s): Safety Strips -> Video On Top */
     .s2-shutter-band {
       position: absolute; left: 0; width: 100%; height: 33.34%; z-index: 9;
       background: #ffffff; pointer-events: none;
@@ -271,57 +268,32 @@
     .s2-shutter-top { top: 0; }
     .s2-shutter-mid { top: 33.33%; }
     .s2-shutter-bot { top: 66.66%; }
-
-    .s2-white-flash {
-      position: absolute; inset: 0; z-index: 14; pointer-events: none;
-      background: #ffffff; opacity: 0;
-    }
-
+    .s2-white-flash { position: absolute; inset: 0; z-index: 14; pointer-events: none; background: #ffffff; opacity: 0; }
     .s2-video-top {
       position: absolute; inset: 0; z-index: 18; overflow: hidden;
       opacity: 0; transform: scale(1.04);
       transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .s2-video-top video {
-      width: 100%; height: 100%; object-fit: cover; object-position: center center;
-      filter: grayscale(100%) contrast(1.08);
-    }
-
+    .s2-video-top video { width: 100%; height: 100%; object-fit: cover; object-position: center center; filter: grayscale(100%) contrast(1.08); }
     .s2-grid-lines {
       position: absolute; inset: 0; z-index: 19; pointer-events: none;
       display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(3, 1fr);
       opacity: 0; transition: opacity 0.35s ease;
     }
-    .s2-grid-lines span {
-      border-right: 1.5px solid rgba(255, 255, 255, 0.78);
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.78);
-    }
-
+    .s2-grid-lines span { border-right: 1.5px solid rgba(255, 255, 255, 0.78); border-bottom: 1.5px solid rgba(255, 255, 255, 0.78); }
     .s2-color-wash {
       position: absolute; inset: 0; z-index: 20; pointer-events: none;
       background: linear-gradient(125deg, rgba(15, 23, 42, 0.22) 0%, rgba(79, 70, 229, 0.28) 52%, rgba(99, 102, 241, 0.72) 100%);
       opacity: 0; transition: opacity 0.45s ease;
     }
-
     .s2-text-bar {
-      position: absolute; left: 0; bottom: 0; width: 100%; height: 22%;
-      z-index: 24; pointer-events: none;
+      position: absolute; left: 0; bottom: 0; width: 100%; height: 22%; z-index: 24; pointer-events: none;
       background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.68) 38%, rgba(255,255,255,0.88) 100%);
-      display: flex; flex-direction: column; justify-content: flex-end;
-      padding: 0 24px 22px;
-      opacity: 0; transform: translateY(22px);
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 0 24px 22px;
+      opacity: 0; transform: translateY(22px); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .s2-title-top {
-      font-family: 'Oswald', 'Inter', sans-serif;
-      font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: 1px;
-      color: #a855f7; text-transform: uppercase;
-    }
-    .s2-title-bottom {
-      font-family: 'Anton', 'Oswald', sans-serif;
-      font-size: 46px; font-weight: 800; line-height: 0.96; letter-spacing: 1px;
-      color: #7c3aed; text-transform: uppercase;
-    }
+    .s2-title-top { font-family: 'Oswald', 'Inter', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: 1px; color: #a855f7; text-transform: uppercase; }
+    .s2-title-bottom { font-family: 'Anton', 'Oswald', sans-serif; font-size: 46px; font-weight: 800; line-height: 0.96; letter-spacing: 1px; color: #7c3aed; text-transform: uppercase; }
     .s2-text-bar.is-pink .s2-title-top { color: #ec4899; }
     .s2-text-bar.is-pink .s2-title-bottom { color: #db2777; }
 
@@ -404,21 +376,44 @@
     .scene9-rim-ring.is-visible { opacity: 1; }
 
     /* ==============================================================
-       SCENE 11: Previous 3-Part Diagonal Split Animation Retained
+       SCENE 11: Concentric Grey Circles, Light Blue/Purple Capsules & Bands
+       Entering FROM BOTTOM (0-4s bottom-left -> 4-8s rises to top-right)
        ============================================================== */
-    .scene11-split-wrap {
-      position: absolute; inset: 0; z-index: 7; overflow: hidden; pointer-events: none;
+    .s11-backdrop-video {
+      position: absolute; inset: 0; z-index: 4; overflow: hidden;
     }
-    .s11-piece {
-      position: absolute; inset: 0; overflow: hidden; will-change: transform, opacity;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    .s11-backdrop-video video {
+      width: 100%; height: 100%; object-fit: cover; object-position: center center;
+      filter: brightness(0.68) contrast(1.06);
     }
-    .s11-piece video { width: 100%; height: 100%; object-fit: cover; object-position: center center; filter: contrast(1.04) saturate(1.06); }
-    .s11-left { clip-path: polygon(0 38%, 42% 100%, 0 100%); }
-    .s11-center { clip-path: polygon(0 35%, 42% 0, 100% 62%, 100% 100%, 44% 100%); }
-    .s11-right { clip-path: polygon(44% 0, 100% 0, 100% 59%); }
-    .s11-split-lines { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 1; transition: opacity 0.3s ease; }
-    .s11-split-lines svg { width: 100%; height: 100%; display: block; }
+    .s11-grid-layer {
+      position: absolute; inset: 0; z-index: 8; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 76px 76px;
+      opacity: 0.72;
+    }
+    .s11-shapes-stage {
+      position: absolute; inset: 0; z-index: 16; pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    .s11-shapes-stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .s11-cta-badge {
+      position: absolute; bottom: 38px; left: 50%; z-index: 24;
+      transform: translateX(-50%) translateY(24px);
+      opacity: 0;
+      padding: 8px 24px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1.5px solid rgba(196, 181, 253, 0.72);
+      backdrop-filter: blur(6px);
+      font-family: 'Oswald', 'Inter', sans-serif;
+      font-size: 13px; font-weight: 700; letter-spacing: 1.8px; color: #e9d5ff;
+      text-transform: uppercase;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .s11-cta-badge.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .feather-split-seam {
       position: absolute; inset: -25%; z-index: 8; pointer-events: none; opacity: 0; --seam-pos: 50%;
@@ -506,7 +501,7 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 2 (10s): Safety Strips Enter First -> Video Sits On Top + Grid + Wash + Typography -->
+      <!-- SCENE 2 (10s) -->
       <section class="iso-scene" id="scene2">
         <div class="s2-shutter-band s2-shutter-top" id="s2ShutterTop"></div>
         <div class="s2-shutter-band s2-shutter-mid" id="s2ShutterMid"></div>
@@ -652,9 +647,10 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 11: Previous 3-Part Diagonal Split Animation Retained -->
+      <!-- SCENE 11: Concentric Grey Circles + Light Blue/Purple Capsules & Bands (Bottom Entry) -->
       <section class="iso-scene" id="scene11">
-        <div class="transition-glow-overlay"></div>
+        <div class="s11-backdrop-video"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
+        <div class="s11-grid-layer"></div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -665,17 +661,28 @@
             <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
           </div>
         </div>
-        <div class="scene11-split-wrap" id="scene11SplitWrap">
-          <div class="s11-piece s11-left" id="s11Left"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
-          <div class="s11-piece s11-center" id="s11Center"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
-          <div class="s11-piece s11-right" id="s11Right"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
-          <div class="s11-split-lines" id="s11SplitLines">
-            <svg viewBox="0 0 1200 1600" preserveAspectRatio="none" fill="none">
-              <line x1="0" y1="585" x2="520" y2="1600" stroke="#ffffff" stroke-width="14" />
-              <line x1="510" y1="0" x2="1200" y2="970" stroke="#ffffff" stroke-width="14" />
-            </svg>
-          </div>
+        <div class="s11-shapes-stage" id="s11ShapesStage">
+          <svg viewBox="0 0 1200 1600" fill="none">
+            <!-- Concentric Grey Circles around center -->
+            <circle cx="600" cy="840" r="145" stroke="rgba(203, 213, 225, 0.58)" stroke-width="2.5" stroke-dasharray="10 8" />
+            <circle cx="600" cy="840" r="235" stroke="rgba(148, 163, 184, 0.45)" stroke-width="2" />
+            <circle cx="600" cy="840" r="325" stroke="rgba(226, 232, 240, 0.34)" stroke-width="2" stroke-dasharray="4 10" />
+            <!-- Light Blue / Purple Capsules & Band Shapes -->
+            <rect x="210" y="990" width="260" height="64" rx="32" fill="rgba(125, 211, 252, 0.36)" stroke="rgba(186, 230, 253, 0.85)" stroke-width="2.5" transform="rotate(-18 340 1022)" />
+            <rect x="720" y="610" width="280" height="64" rx="32" fill="rgba(196, 181, 253, 0.36)" stroke="rgba(221, 214, 254, 0.85)" stroke-width="2.5" transform="rotate(-18 860 642)" />
+            <path d="M180 1220 Q600 1060 1020 1220" stroke="rgba(165, 180, 252, 0.55)" stroke-width="28" stroke-linecap="round" />
+            <!-- Cross-lines & Dots -->
+            <g stroke="rgba(255,255,255,0.8)" stroke-width="3" stroke-linecap="round">
+              <line x1="255" y1="620" x2="285" y2="650" /><line x1="285" y1="620" x2="255" y2="650" />
+              <line x1="910" y1="1060" x2="940" y2="1090" /><line x1="940" y1="1060" x2="910" y2="1090" />
+            </g>
+            <circle cx="360" cy="760" r="8" fill="#e2e8f0" />
+            <circle cx="845" cy="870" r="9" fill="#c4b5fd" />
+            <circle cx="600" cy="515" r="7" fill="#7dd3fc" />
+            <circle cx="600" cy="1165" r="7" fill="#cbd5e1" />
+          </svg>
         </div>
+        <div class="s11-cta-badge" id="s11CtaBadge">EXPLORE MORE</div>
       </section>
     </div>
 
@@ -692,7 +699,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 80.2s</div>
+      <div class="time-label" id="timeLabel">0.0s / 82.2s</div>
     </div>
   </div>
 
@@ -796,18 +803,16 @@
       return { playWhoosh, playTick, playNodePop, playMeterDrop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    // Removed scene7b
     const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene9", "scene11"].map(id => document.getElementById(id));
     const sceneNumbers = [1, 2, 4, 5, 6, 7, 9, 11];
     const INTRO_DURATION = 7000;
-    // Scene 2 = 10000ms (10s), Scene 7B removed
-    const SCENE_DURATIONS = [3800, 10000, 6000, 3200, 10000, 15600, 15600, 9000];
+    const SCENE_DURATIONS = [3800, 10000, 6000, 3200, 10000, 15600, 15600, 8000];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
     const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
 
-    // Scene 2 (Safety Strips -> Video On Top)
+    // Scene 2
     const s2VideoTopEl = document.getElementById("s2VideoTop");
     const s2ColorWashEl = document.getElementById("s2ColorWash");
     const s2ShutterTopEl = document.getElementById("s2ShutterTop");
@@ -819,11 +824,9 @@
     const s2TitleTopEl = document.getElementById("s2TitleTop");
     const s2TitleBottomEl = document.getElementById("s2TitleBottom");
 
-    // Scene 11 (Previous 3-part diagonal split)
-    const s11LeftEl = document.getElementById("s11Left");
-    const s11CenterEl = document.getElementById("s11Center");
-    const s11RightEl = document.getElementById("s11Right");
-    const s11SplitLinesEl = document.getElementById("s11SplitLines");
+    // Scene 11
+    const s11ShapesStageEl = document.getElementById("s11ShapesStage");
+    const s11CtaBadgeEl = document.getElementById("s11CtaBadge");
 
     const scene7SeamEl = document.getElementById("scene7Seam");
     const scene9RefOverlayEl = document.getElementById("scene9RefOverlay");
@@ -978,71 +981,46 @@
       updateActiveSceneButton();
     }
 
-    /* Scene 2 (10s): Safety strips enter first -> Video sits on top */
     function updateScene2Slideshow(sceneMs) {
       if (!s2ShutterTopEl) return;
       const inSecondHalf = sceneMs >= 5000;
       const t = inSecondHalf ? sceneMs - 5000 : sceneMs;
-
       if (s2TitleTopEl && s2TitleBottomEl && s2TextBarEl) {
-        if (!inSecondHalf) {
-          s2TitleTopEl.textContent = "AFTER";
-          s2TitleBottomEl.textContent = "EFFECTS";
-          s2TextBarEl.classList.remove("is-pink");
-        } else {
-          s2TitleTopEl.textContent = "EASY";
-          s2TitleBottomEl.textContent = "TUTORIAL";
-          s2TextBarEl.classList.add("is-pink");
-        }
+        if (!inSecondHalf) { s2TitleTopEl.textContent = "AFTER"; s2TitleBottomEl.textContent = "EFFECTS"; s2TextBarEl.classList.remove("is-pink"); }
+        else { s2TitleTopEl.textContent = "EASY"; s2TitleBottomEl.textContent = "TUTORIAL"; s2TextBarEl.classList.add("is-pink"); }
       }
-
-      const midIn = t >= 120;
-      const topBotIn = t >= 360;
+      const midIn = t >= 120, topBotIn = t >= 360;
       s2ShutterMidEl.style.transform = midIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
       s2ShutterTopEl.style.transform = topBotIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
       s2ShutterBotEl.style.transform = topBotIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
-
       const flash = (t >= 520 && t < 950) ? (1 - (t - 520) / 430) * 0.92 : 0;
       if (s2WhiteFlashEl) s2WhiteFlashEl.style.opacity = flash.toFixed(2);
-
       const videoOnTop = t >= 650;
-      if (s2VideoTopEl) {
-        s2VideoTopEl.style.opacity = videoOnTop ? "1" : "0";
-        s2VideoTopEl.style.transform = videoOnTop ? "scale(1)" : "scale(1.04)";
-      }
-
+      if (s2VideoTopEl) { s2VideoTopEl.style.opacity = videoOnTop ? "1" : "0"; s2VideoTopEl.style.transform = videoOnTop ? "scale(1)" : "scale(1.04)"; }
       if (s2GridLinesEl) s2GridLinesEl.style.opacity = t >= 850 ? "1" : "0";
       if (s2ColorWashEl) s2ColorWashEl.style.opacity = t >= 1400 ? "1" : "0";
-      if (s2TextBarEl) {
-        const showText = t >= 1300;
-        s2TextBarEl.style.opacity = showText ? "1" : "0";
-        s2TextBarEl.style.transform = showText ? "translateY(0)" : "translateY(22px)";
-      }
+      if (s2TextBarEl) { const showText = t >= 1300; s2TextBarEl.style.opacity = showText ? "1" : "0"; s2TextBarEl.style.transform = showText ? "translateY(0)" : "translateY(22px)"; }
     }
 
-    /* Scene 11: Previous 3-part diagonal split retained */
-    function updateScene11Split(sceneMs) {
-      if (!s11LeftEl || !s11CenterEl || !s11RightEl) return;
-      if (sceneMs < 2000) {
-        s11LeftEl.style.transform = "translate3d(0, 0, 0)";
-        s11LeftEl.style.opacity = "1";
-        s11RightEl.style.transform = "translate3d(0, 0, 0)";
-        s11RightEl.style.opacity = "1";
-        s11CenterEl.style.transform = "translate3d(0, 0, 0)";
-        if (s11SplitLinesEl) s11SplitLinesEl.style.opacity = "1";
-      } else if (sceneMs < 3000) {
-        s11LeftEl.style.transform = "translate3d(-115%, 65%, 0)";
-        s11LeftEl.style.opacity = "0";
-        s11RightEl.style.transform = "translate3d(115%, -65%, 0)";
-        s11RightEl.style.opacity = "0";
-        s11CenterEl.style.transform = "translate3d(0, 0, 0)";
-        if (s11SplitLinesEl) s11SplitLinesEl.style.opacity = "0";
+    /* Scene 11: Concentric circles & capsules enter FROM BOTTOM (0-4s bottom-left -> 4-8s rises to top-right) */
+    function updateScene11Shapes(sceneMs) {
+      if (!s11ShapesStageEl) return;
+      if (sceneMs < 4000) {
+        const enterT = Math.min(1, sceneMs / 650);
+        const e = smoothstep(enterT);
+        const x = lerp(-120, -28, e);
+        const y = lerp(520, 48, e);
+        s11ShapesStageEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(0.95)`;
+        s11ShapesStageEl.style.opacity = Math.min(1, enterT * 1.4).toFixed(2);
       } else {
-        s11LeftEl.style.opacity = "0";
-        s11RightEl.style.opacity = "0";
-        s11CenterEl.style.transform = "translate3d(0, 0.25in, 0)";
-        if (s11SplitLinesEl) s11SplitLinesEl.style.opacity = "0";
+        const riseT = Math.min(1, (sceneMs - 4000) / 700);
+        const e = smoothstep(riseT);
+        const x = lerp(-28, 48, e);
+        const y = lerp(48, -110, e);
+        s11ShapesStageEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(1.02)`;
+        s11ShapesStageEl.style.opacity = "1";
       }
+      if (s11CtaBadgeEl) s11CtaBadgeEl.classList.toggle("is-visible", sceneMs >= 900);
     }
 
     function updateScene7Wipe(sceneMs) {
@@ -1101,7 +1079,7 @@
         else if (currentScene === 5 && scene7WipeActive) dbgSourceEl.textContent = "SCENE 7 (60° TL WIPE)";
         else if (currentScene === 6 && scene9WigglyActive) dbgSourceEl.textContent = "SCENE 9 (WIGGLY RETURN)";
         else if (currentScene === 6 && scene9EffectActive) dbgSourceEl.textContent = "SCENE 9 (CIRCLE HOLE)";
-        else if (currentScene === 7) dbgSourceEl.textContent = elapsedInScene < 2000 ? "SCENE 11 (3-SPLIT)" : (elapsedInScene < 3000 ? "SCENE 11 (SIDES OUT)" : "SCENE 11 (DROP 0.25in)");
+        else if (currentScene === 7) dbgSourceEl.textContent = elapsedInScene < 4000 ? "SCENE 11 (RINGS 0-4s)" : "SCENE 11 (RINGS 4-8s)";
         else dbgSourceEl.textContent = `ISO SCENE ${sceneNumbers[currentScene]}`;
         dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`; dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
         dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`; dbgRotEl.textContent = `${(-12 + p * 3).toFixed(1)}°`;
@@ -1137,7 +1115,7 @@
       if (idx === 4) updateScene6Timeline(0);
       if (idx === 5) updateScene7Wipe(0);
       if (idx === 6) updateScene9Effect(0);
-      if (idx === 7) updateScene11Split(0);
+      if (idx === 7) updateScene11Shapes(0);
       applyIsometricCamera(idx, 0);
     }
 
@@ -1206,7 +1184,7 @@
             if (currentScene === 4) updateScene6Timeline(elapsedInScene);
             if (currentScene === 5) updateScene7Wipe(elapsedInScene);
             if (currentScene === 6) updateScene9Effect(elapsedInScene);
-            if (currentScene === 7) updateScene11Split(elapsedInScene);
+            if (currentScene === 7) updateScene11Shapes(elapsedInScene);
             applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
             updateSceneHud();
             if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) sceneEls[currentScene]?.classList.add("is-exiting");
