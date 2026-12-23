@@ -412,7 +412,7 @@
     }
     .scene9-rim-ring.is-visible { opacity: 1; }
 
-    /* Duplicate Scene 11 (from Scene 5): Reference Purple Blob + Circular Mask Flip Effect */
+    /* Duplicate Scene 11 (from Scene 5): Reference Purple Blob + Circular Mask Flip Effect (Ring Removed, 25% Smaller Circle, Map Visible Inside) */
     #scene11 .iso-camera {
       --s11-r: 120%;
       --s11-cx: 50%;
@@ -433,22 +433,6 @@
       transition: opacity 0.45s ease;
     }
     .scene11-grid-bg.is-visible { opacity: 1; }
-    .scene11-circle-ring {
-      position: absolute;
-      left: var(--s11-cx, 32%);
-      top: var(--s11-cy, 58%);
-      width: 0px;
-      height: 0px;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      border: 4px solid rgba(192, 132, 252, 0.92);
-      box-shadow: 0 0 0 10px rgba(147, 51, 234, 0.28), 0 14px 36px rgba(76, 29, 149, 0.55);
-      z-index: 17;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.28s ease;
-    }
-    .scene11-circle-ring.is-visible { opacity: 1; }
     .scene11-blob-overlay {
       position: absolute;
       left: -35%;
@@ -463,6 +447,84 @@
       opacity: 0;
       filter: blur(2px);
       will-change: transform, opacity;
+    }
+    .scene11-ref-decor {
+      position: absolute;
+      inset: 0;
+      z-index: 21;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .scene11-ref-decor.is-visible { opacity: 1; }
+    .scene11-ref-decor svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+    .scene11-pill-bar {
+      position: absolute;
+      top: 23%;
+      left: 8%;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.92), rgba(250, 204, 21, 0.92));
+      color: #0f172a;
+      font-family: 'Oswald', 'Mina', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .scene11-cta-block {
+      position: absolute;
+      left: var(--s11-text-x, 54%);
+      top: 56%;
+      transform: translateY(-50%);
+      max-width: 40%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+    }
+    .scene11-cta-kicker {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      color: #facc15;
+      text-transform: uppercase;
+    }
+    .scene11-cta-title {
+      font-family: 'Anton', 'Oswald', sans-serif;
+      font-size: 26px;
+      line-height: 1.02;
+      color: #ffffff;
+      letter-spacing: 0.6px;
+    }
+    .scene11-cta-copy {
+      font-family: 'Inter', 'Mina', sans-serif;
+      font-size: 11px;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.86);
+    }
+    .scene11-cta-btn {
+      margin-top: 4px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9333ea, #c084fc);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      box-shadow: 0 10px 24px rgba(107, 33, 168, 0.5);
     }
 
     /* Duplicate Scene 12 (from Scene 5): Reference Color Sweep + Curved Cutout Panel + Top-Right Circle Disc (2-7s) */
@@ -860,7 +922,46 @@
       <section class="iso-scene" id="scene11">
         <div class="scene11-grid-bg" id="scene11GridBg" aria-hidden="true"></div>
         <div class="scene11-blob-overlay" id="scene11Blob" aria-hidden="true"></div>
-        <div class="scene11-circle-ring" id="scene11CircleRing" aria-hidden="true"></div>
+        <div class="scene11-ref-decor" id="scene11RefDecor" aria-hidden="true">
+          <svg viewBox="0 0 1200 1600" preserveAspectRatio="none" fill="none">
+            <defs>
+              <linearGradient id="s11TopRightArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c084fc" stop-opacity="0.92" />
+                <stop offset="55%" stop-color="#7e22ce" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#facc15" stop-opacity="0.65" />
+              </linearGradient>
+            </defs>
+            <!-- Top-right gradient arc -->
+            <path d="M 860 -60 A 410 410 0 0 1 1270 350" stroke="url(#s11TopRightArcGrad)" stroke-width="38" stroke-linecap="round" />
+            <!-- Concentric circles & fine ring accents -->
+            <circle cx="960" cy="310" r="115" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="10 8" />
+            <circle cx="960" cy="310" r="76" stroke="rgba(250,204,21,0.45)" stroke-width="1.5" />
+            <circle cx="240" cy="1280" r="95" stroke="rgba(192,132,252,0.34)" stroke-width="2" />
+            <!-- Crosshairs -->
+            <g stroke="rgba(255,255,255,0.55)" stroke-width="2">
+              <line x1="160" y1="450" x2="196" y2="450" />
+              <line x1="178" y1="432" x2="178" y2="468" />
+              <line x1="1010" y1="1120" x2="1046" y2="1120" />
+              <line x1="1028" y1="1102" x2="1028" y2="1138" />
+            </g>
+            <!-- Thin diagonal lines -->
+            <line x1="720" y1="160" x2="940" y2="380" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+            <line x1="140" y1="980" x2="380" y2="740" stroke="rgba(250,204,21,0.38)" stroke-width="1.8" />
+            <!-- Floating dots -->
+            <circle cx="670" cy="260" r="8" fill="#facc15" />
+            <circle cx="725" cy="220" r="5" fill="#e9d5ff" />
+            <circle cx="1075" cy="640" r="9" fill="#c084fc" />
+            <circle cx="520" cy="1340" r="7" fill="#facc15" />
+            <circle cx="890" cy="1390" r="6" fill="#ffffff" />
+          </svg>
+          <div class="scene11-pill-bar">GLOBAL SUMMIT • 2026</div>
+          <div class="scene11-cta-block" id="scene11CtaBlock">
+            <div class="scene11-cta-kicker">STARTUP GLOBAL</div>
+            <div class="scene11-cta-title">CONFERENCE</div>
+            <div class="scene11-cta-copy">আন্তর্জাতিক উদ্ভাবন ও ম্যাপ-ভিত্তিক লাইভ সেশন।</div>
+            <div class="scene11-cta-btn">JOIN NOW</div>
+          </div>
+        </div>
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
         <div class="scene-time-hud" data-scene-hud="8">সিন ১১ - টাইম 00.00</div>
@@ -1042,7 +1143,8 @@
     const scene9RimRingEl = document.getElementById("scene9RimRing");
     const scene11GridBgEl = document.getElementById("scene11GridBg");
     const scene11BlobEl = document.getElementById("scene11Blob");
-    const scene11CircleRingEl = document.getElementById("scene11CircleRing");
+    const scene11RefDecorEl = document.getElementById("scene11RefDecor");
+    const scene11CtaBlockEl = document.getElementById("scene11CtaBlock");
     const scene12RefOverlayEl = document.getElementById("scene12RefOverlay");
     const scene12CurvedPanelEl = document.getElementById("scene12CurvedPanel");
     const scene12AccentDiscEl = document.getElementById("scene12AccentDisc");
@@ -1326,28 +1428,29 @@
       const BLOB_MID = 4600;
       const BLOB_END = 5200;
 
-      const stageRect = cam.parentElement?.getBoundingClientRect() || { width: 420, height: 560 };
-      const circlePx = Math.min(stageRect.width * 0.56, 280);
-      const circlePct = 34;
+      const circlePct = 25.5; // 25% smaller than previous 34%
 
       const showGrid = sceneMs >= GRID_START;
       scene11GridBgEl?.classList.toggle("is-visible", showGrid);
 
-      let cx = 50, cy = 50, rPct = 120, ringVisible = false;
+      let cx = 50, cy = 50, rPct = 120, decorVisible = false;
       let blobOpacity = 0, blobX = -110, blobY = 80, blobScale = 0.35, blobRot = -18;
+      let textX = "54%";
       scene11EffectActive = false;
 
       if (sceneMs < GRID_START) {
-        cx = 50; cy = 50; rPct = 120; ringVisible = false;
+        cx = 50; cy = 50; rPct = 120; decorVisible = false;
       } else if (sceneMs < CIRCLE_IN_END) {
         const t = smoothstep((sceneMs - GRID_START) / (CIRCLE_IN_END - GRID_START));
         cx = lerp(50, 33, t);
         cy = lerp(50, 58, t);
         rPct = lerp(120, circlePct, t);
-        ringVisible = t > 0.45;
+        decorVisible = t > 0.35;
+        textX = "54%";
         scene11EffectActive = true;
       } else if (sceneMs < BLOB_START) {
-        cx = 33; cy = 58; rPct = circlePct; ringVisible = true;
+        cx = 33; cy = 58; rPct = circlePct; decorVisible = true;
+        textX = "54%";
         scene11EffectActive = true;
       } else if (sceneMs < BLOB_END) {
         const bt = (sceneMs - BLOB_START) / (BLOB_END - BLOB_START);
@@ -1360,10 +1463,12 @@
         cx = sceneMs < BLOB_MID ? 33 : 67;
         cy = 58;
         rPct = circlePct;
-        ringVisible = true;
+        decorVisible = true;
+        textX = sceneMs < BLOB_MID ? "54%" : "8%";
         scene11EffectActive = true;
       } else {
-        cx = 67; cy = 58; rPct = circlePct; ringVisible = true;
+        cx = 67; cy = 58; rPct = circlePct; decorVisible = true;
+        textX = "8%";
         scene11EffectActive = true;
       }
 
@@ -1371,12 +1476,9 @@
       cam.style.setProperty("--s11-cy", `${cy.toFixed(1)}%`);
       cam.style.setProperty("--s11-r", `${rPct.toFixed(1)}%`);
 
-      if (scene11CircleRingEl) {
-        scene11CircleRingEl.style.left = `${cx.toFixed(1)}%`;
-        scene11CircleRingEl.style.top = `${cy.toFixed(1)}%`;
-        scene11CircleRingEl.style.width = `${circlePx.toFixed(0)}px`;
-        scene11CircleRingEl.style.height = `${circlePx.toFixed(0)}px`;
-        scene11CircleRingEl.classList.toggle("is-visible", ringVisible);
+      scene11RefDecorEl?.classList.toggle("is-visible", decorVisible);
+      if (scene11CtaBlockEl) {
+        scene11CtaBlockEl.style.setProperty("--s11-text-x", textX);
       }
 
       if (scene11BlobEl) {
@@ -1388,10 +1490,6 @@
     function updateScene12Effect(sceneMs) {
       if (!scene12RefOverlayEl) return;
 
-      /* Reference effect from video_1.mp4:
-         0–2s: full normal video
-         2–7s: curved left color panel + top-right overlapping circle disc + cutout ring (blue -> magenta -> yellow)
-         7s+: smoothly exits back to normal video */
       const START = 2000;
       const ENTER_END = 2650;
       const EXIT_START = 6350;
@@ -1411,7 +1509,6 @@
         progress = 1 - smoothstep((sceneMs - EXIT_START) / (END - EXIT_START));
       }
 
-      // Color progression matching video_1.mp4: Blue -> Magenta -> Yellow
       let panelColor = "rgba(29, 78, 216, 0.88)";
       let discColor = "rgba(29, 78, 216, 0.82)";
       if (sceneMs >= 3650 && sceneMs < 5350) {
@@ -1482,7 +1579,7 @@
       scene9RimRingEl?.classList.remove("is-visible");
       cameraEls[7]?.style.setProperty("--hole-r", "0px");
       scene11GridBgEl?.classList.remove("is-visible");
-      scene11CircleRingEl?.classList.remove("is-visible");
+      scene11RefDecorEl?.classList.remove("is-visible");
       if (scene11BlobEl) scene11BlobEl.style.opacity = "0";
       cameraEls[8]?.style.setProperty("--s11-r", "120%");
       if (scene12RefOverlayEl) scene12RefOverlayEl.style.opacity = "0";
@@ -1505,7 +1602,7 @@
       if (idx !== 8) {
         scene11EffectActive = false;
         scene11GridBgEl?.classList.remove("is-visible");
-        scene11CircleRingEl?.classList.remove("is-visible");
+        scene11RefDecorEl?.classList.remove("is-visible");
         if (scene11BlobEl) scene11BlobEl.style.opacity = "0";
         cameraEls[8]?.style.setProperty("--s11-r", "120%");
       }
