@@ -29,7 +29,7 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
-    /* Flight Distance Counter (30px, borderless/transparent directly on screen) */
+    /* Flight Distance Counter */
     .flight-distance-hud {
       position: fixed;
       top: calc(0.85in + 102px);
@@ -41,8 +41,6 @@
       gap: 8px;
       background: transparent;
       border: none;
-      box-shadow: none;
-      backdrop-filter: none;
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
       font-size: 30px;
       font-weight: 800;
@@ -65,7 +63,7 @@
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
     }
 
-    /* Fixed Center Motion-Pro Lower Callout Style */
+    /* Fixed Center Motion-Pro Lower Callout */
     .country-callout-stage {
       position: fixed; inset: 0; z-index: 22; pointer-events: none;
       display: flex; align-items: center; justify-content: center; background: transparent;
@@ -119,13 +117,93 @@
       position: relative; height: 100vh; aspect-ratio: 12 / 16;
       overflow: hidden; background: transparent;
       perspective: 1400px; transform-style: preserve-3d;
+      pointer-events: auto; cursor: pointer;
     }
-    .scene-time-hud {
-      position: relative; z-index: 27; margin-top: 18px; padding: 4px 12px;
-      border-radius: 999px; background: rgba(17, 18, 20, 0.78);
-      border: 1px solid rgba(250, 204, 21, 0.55); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-      font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 13px; font-weight: 700;
-      line-height: 1.2; color: #facc15; pointer-events: none; flex-shrink: 0;
+
+    /* External Right-Side Scene Time Card & Clickable Scene Selector */
+    .scene-side-panel {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 45;
+      width: 192px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scene-side-title {
+      font-family: 'Oswald', 'Mina', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: #facc15;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 4px;
+    }
+    .external-scene-time {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #facc15;
+      text-align: center;
+    }
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+    .scene-jump-btn {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .scene-jump-btn:hover {
+      background: rgba(51, 65, 85, 0.92);
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+    .scene-jump-btn.is-current {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
+      color: #facc15;
+      font-weight: 700;
+    }
+    .scene-jump-btn .dur {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    .scene-click-hint {
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.76);
+      text-align: center;
+      padding-top: 2px;
     }
 
     .iso-scene {
@@ -209,109 +287,52 @@
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
-    /* Scene 6: Centered Under Title — Nodes (1-3s, -20%) & Thermometer (5-7s, further -25%), Total 10s */
+    /* Scene 6 */
     #scene6 { justify-content: flex-start; }
     .scene6-stage {
-      position: relative;
-      z-index: 20;
-      width: 100%;
-      flex: 1;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding-top: 22px;
-      pointer-events: none;
+      position: relative; z-index: 20; width: 100%; flex: 1;
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 22px; pointer-events: none;
     }
     .scene6-curve-wrap {
-      position: absolute;
-      top: 22px;
-      left: 50%;
-      width: 4in;
-      max-width: 94%;
-      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.78));
-      opacity: 1;
-      transform: translateX(-50%) scale(0.8);
-      transform-origin: center top;
+      position: absolute; top: 22px; left: 50%; width: 4in; max-width: 94%;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.78)); opacity: 1;
+      transform: translateX(-50%) scale(0.8); transform-origin: center top;
       transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
     }
-    .scene6-curve-wrap.is-nodes-hidden {
-      opacity: 0;
-      transform: translateX(-50%) translateY(-14px) scale(0.8);
-      visibility: hidden;
-    }
+    .scene6-curve-wrap.is-nodes-hidden { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(0.8); visibility: hidden; }
     .scene6-curve-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
     .s6-curve-glow, .s6-curve-path { stroke-dasharray: 420; stroke-dashoffset: 420; }
-    #scene6.is-active .s6-curve-glow,
-    #scene6.is-active .s6-curve-path { animation: s6CurveDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards; }
+    #scene6.is-active .s6-curve-glow, #scene6.is-active .s6-curve-path { animation: s6CurveDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards; }
     @keyframes s6CurveDraw { 0% { stroke-dashoffset: 420; } 100% { stroke-dashoffset: 0; } }
-
     .s6-node { opacity: 0; transform-box: fill-box; transform-origin: center center; transform: scale(0.3); }
     #scene6.is-active .s6-node-1 { animation: s6NodePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.0s forwards; }
     #scene6.is-active .s6-node-2 { animation: s6NodePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards; }
     #scene6.is-active .s6-node-3 { animation: s6NodePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 2.5s forwards; }
-    @keyframes s6NodePop {
-      0% { opacity: 0; transform: scale(0.3); }
-      72% { opacity: 1; transform: scale(1.18); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    .s6-label {
-      font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 20px; font-weight: 800; fill: #ffffff; text-anchor: middle; opacity: 0;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95));
-    }
+    @keyframes s6NodePop { 0% { opacity: 0; transform: scale(0.3); } 72% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
+    .s6-label { font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 20px; font-weight: 800; fill: #ffffff; text-anchor: middle; opacity: 0; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95)); }
     #scene6.is-active .s6-label-1 { animation: s6LabelFade 0.38s ease 1.08s forwards; }
     #scene6.is-active .s6-label-2 { animation: s6LabelFade 0.38s ease 1.83s forwards; }
     #scene6.is-active .s6-label-3 { animation: s6LabelFade 0.38s ease 2.58s forwards; }
     @keyframes s6LabelFade { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
 
     .temp-meter-overlay {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      width: 94%;
-      max-width: 560px;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateX(-50%) translateY(14px) scale(0.5625);
-      transform-origin: center top;
+      position: absolute; top: 12px; left: 50%; width: 94%; max-width: 560px;
+      background: transparent; opacity: 0; visibility: hidden;
+      transform: translateX(-50%) translateY(14px) scale(0.5625); transform-origin: center top;
       filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.85));
       transition: opacity 0.38s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
     }
-    .temp-meter-overlay.is-meter-visible {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0) scale(0.5625);
-    }
-    .temp-compare-inline {
-      display: flex;
-      justify-content: space-between;
-      gap: 18px;
-      margin-bottom: 10px;
-      font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-    }
+    .temp-meter-overlay.is-meter-visible { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0) scale(0.5625); }
+    .temp-compare-inline { display: flex; justify-content: space-between; gap: 18px; margin-bottom: 10px; font-family: 'Baloo Da 2', 'Mina', sans-serif; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95); }
     .temp-inline-item { flex: 1; text-align: center; }
     .temp-inline-title { font-size: 13px; color: #f8fafc; font-weight: 700; }
     .temp-inline-val { font-size: 20px; font-weight: 800; line-height: 1.15; }
     .temp-inline-item.bd .temp-inline-val { color: #facc15; }
     .temp-inline-item.eu .temp-inline-val { color: #38bdf8; }
-
     .temp-meter-svg { width: 100%; height: auto; display: block; overflow: visible; }
-    .meter-mercury-bar {
-      transform-origin: 84px 44px;
-      transform: scaleX(0);
-      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .meter-mercury-bar { transform-origin: 84px 44px; transform: scaleX(0); transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
     .temp-meter-overlay.is-meter-visible .meter-mercury-bar { transform: scaleX(1); }
-
-    .meter-drop-item {
-      opacity: 0;
-      transform: translateY(-20px);
-      transition: opacity 0.35s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .meter-drop-item { opacity: 0; transform: translateY(-20px); transition: opacity 0.35s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
     .meter-drop-item.is-dropped { opacity: 1; transform: translateY(0); }
 
     .iso-camera {
@@ -325,94 +346,33 @@
       transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Scene 7: 60° Top-Left Smooth Feathered Wipe */
+    /* Scene 7 */
     #scene7 .iso-camera {
-      --wipe-pos: 0%;
-      --wipe-feather: 24%;
-      -webkit-mask-image: linear-gradient(
-        150deg,
-        rgba(0, 0, 0, 0) 0%,
-        rgba(0, 0, 0, 0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))),
-        rgba(0, 0, 0, 0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)),
-        rgba(0, 0, 0, 0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)),
-        rgba(0, 0, 0, 1) var(--wipe-pos),
-        rgba(0, 0, 0, 1) 100%
-      );
-      mask-image: linear-gradient(
-        150deg,
-        rgba(0, 0, 0, 0) 0%,
-        rgba(0, 0, 0, 0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))),
-        rgba(0, 0, 0, 0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)),
-        rgba(0, 0, 0, 0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)),
-        rgba(0, 0, 0, 1) var(--wipe-pos),
-        rgba(0, 0, 0, 1) 100%
-      );
+      --wipe-pos: 0%; --wipe-feather: 24%;
+      -webkit-mask-image: linear-gradient(150deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))), rgba(0,0,0,0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)), rgba(0,0,0,0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)), rgba(0,0,0,1) var(--wipe-pos), rgba(0,0,0,1) 100%);
+      mask-image: linear-gradient(150deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))), rgba(0,0,0,0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)), rgba(0,0,0,0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)), rgba(0,0,0,1) var(--wipe-pos), rgba(0,0,0,1) 100%);
     }
 
-    /* Duplicate Scene 7B: Dynamic Horizontal Midpoint Cut Fade */
+    /* Scene 7B */
     #scene7b .iso-camera {
-      --hcut-pos: 0%;
-      --hcut-feather: 18%;
-      -webkit-mask-image: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 1) 0%,
-        rgba(0, 0, 0, 1) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather))),
-        rgba(0, 0, 0, 0.45) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather) * 0.45)),
-        rgba(0, 0, 0, 0) max(0%, calc(50% - var(--hcut-pos))),
-        rgba(0, 0, 0, 0) min(100%, calc(50% + var(--hcut-pos))),
-        rgba(0, 0, 0, 0.45) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather) * 0.45)),
-        rgba(0, 0, 0, 1) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather))),
-        rgba(0, 0, 0, 1) 100%
-      );
-      mask-image: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 1) 0%,
-        rgba(0, 0, 0, 1) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather))),
-        rgba(0, 0, 0, 0.45) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather) * 0.45)),
-        rgba(0, 0, 0, 0) max(0%, calc(50% - var(--hcut-pos))),
-        rgba(0, 0, 0, 0) min(100%, calc(50% + var(--hcut-pos))),
-        rgba(0, 0, 0, 0.45) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather) * 0.45)),
-        rgba(0, 0, 0, 1) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather))),
-        rgba(0, 0, 0, 1) 100%
-      );
+      --hcut-pos: 0%; --hcut-feather: 18%;
+      -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather))), rgba(0,0,0,0.45) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather) * 0.45)), rgba(0,0,0,0) max(0%, calc(50% - var(--hcut-pos))), rgba(0,0,0,0) min(100%, calc(50% + var(--hcut-pos))), rgba(0,0,0,0.45) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather) * 0.45)), rgba(0,0,0,1) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather))), rgba(0,0,0,1) 100%);
+      mask-image: linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather))), rgba(0,0,0,0.45) max(0%, calc(50% - var(--hcut-pos) - var(--hcut-feather) * 0.45)), rgba(0,0,0,0) max(0%, calc(50% - var(--hcut-pos))), rgba(0,0,0,0) min(100%, calc(50% + var(--hcut-pos))), rgba(0,0,0,0.45) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather) * 0.45)), rgba(0,0,0,1) min(100%, calc(50% + var(--hcut-pos) + var(--hcut-feather))), rgba(0,0,0,1) 100%);
     }
 
-    /* Duplicate Scene 9: Reference Circle Guide + 3px Rim Center Hole Cutout + Wiggly Return */
+    /* Scene 9 */
     #scene9 .iso-camera {
       --hole-r: 0px;
-      --rim-r: 0px;
-      -webkit-mask-image: radial-gradient(
-        circle at 50% 50%,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) var(--hole-r),
-        rgba(0, 0, 0, 1) calc(var(--hole-r) + 1.5px),
-        rgba(0, 0, 0, 1) 100%
-      );
-      mask-image: radial-gradient(
-        circle at 50% 50%,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) var(--hole-r),
-        rgba(0, 0, 0, 1) calc(var(--hole-r) + 1.5px),
-        rgba(0, 0, 0, 1) 100%
-      );
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0px, rgba(0,0,0,0) var(--hole-r), rgba(0,0,0,1) calc(var(--hole-r) + 1.5px), rgba(0,0,0,1) 100%);
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0px, rgba(0,0,0,0) var(--hole-r), rgba(0,0,0,1) calc(var(--hole-r) + 1.5px), rgba(0,0,0,1) 100%);
     }
-    .scene9-ref-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 19;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
+    .scene9-ref-overlay { position: absolute; inset: 0; z-index: 19; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; }
     .scene9-ref-overlay.is-visible { opacity: 1; }
     .scene9-ref-overlay svg { width: 100%; height: 100%; display: block; overflow: visible; }
-    .scene9-rim-ring {
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
+    .scene9-rim-ring { opacity: 0; transition: opacity 0.25s ease; }
     .scene9-rim-ring.is-visible { opacity: 1; }
 
-    /* Duplicate Scene 11 (from Scene 5): Reference Purple Blob + Circular Mask Flip Effect (Ring Removed, 25% Smaller Circle, Map Visible Inside) */
+    /* Scene 11: Updated with Reference Grey Concentric Circles + Light Blue Bands (Left-Bottom 4s -> Top-Right 4s) */
     #scene11 .iso-camera {
       --s11-r: 120%;
       --s11-cx: 50%;
@@ -420,191 +380,66 @@
       clip-path: circle(var(--s11-r) at var(--s11-cx) var(--s11-cy));
     }
     .scene11-grid-bg {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      pointer-events: none;
-      opacity: 0;
+      position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
       background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
       background-size: 38px 38px;
-      background-color: rgba(88, 28, 135, 0.16);
+      background-color: rgba(88, 28, 135, 0.14);
       transition: opacity 0.45s ease;
     }
     .scene11-grid-bg.is-visible { opacity: 1; }
-    .scene11-blob-overlay {
-      position: absolute;
-      left: -35%;
-      bottom: -35%;
-      width: 170%;
-      height: 170%;
-      z-index: 18;
-      pointer-events: none;
-      border-radius: 42% 58% 62% 38% / 44% 40% 60% 56%;
-      background: radial-gradient(circle at 38% 42%, rgba(168, 85, 247, 0.92) 0%, rgba(107, 33, 168, 0.88) 55%, rgba(59, 7, 100, 0.82) 100%);
-      transform: translate(-110%, 80%) scale(0.35) rotate(-18deg);
-      opacity: 0;
-      filter: blur(2px);
-      will-change: transform, opacity;
-    }
-    .scene11-ref-decor {
+
+    /* Animated Grey Circle & Light Blue Shapes Group */
+    .scene11-grey-blue-layer {
       position: absolute;
       inset: 0;
-      z-index: 21;
+      z-index: 19;
       pointer-events: none;
       opacity: 0;
+      transform: translate(-110%, 85%) scale(0.75);
+      will-change: transform, opacity;
+    }
+    .scene11-grey-blue-layer svg {
+      width: 100%; height: 100%; display: block; overflow: visible;
+    }
+
+    .scene11-ref-decor {
+      position: absolute; inset: 0; z-index: 21; pointer-events: none; opacity: 0;
       transition: opacity 0.35s ease;
     }
     .scene11-ref-decor.is-visible { opacity: 1; }
-    .scene11-ref-decor svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-    }
+    .scene11-ref-decor svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
     .scene11-pill-bar {
-      position: absolute;
-      top: 23%;
-      left: 8%;
-      padding: 6px 16px;
-      border-radius: 999px;
+      position: absolute; top: 23%; left: 8%; padding: 6px 16px; border-radius: 999px;
       background: linear-gradient(90deg, rgba(168, 85, 247, 0.92), rgba(250, 204, 21, 0.92));
-      color: #0f172a;
-      font-family: 'Oswald', 'Mina', sans-serif;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      color: #0f172a; font-family: 'Oswald', 'Mina', sans-serif; font-size: 11px; font-weight: 800;
+      letter-spacing: 1.4px; text-transform: uppercase; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     .scene11-cta-block {
-      position: absolute;
-      left: var(--s11-text-x, 54%);
-      top: 56%;
-      transform: translateY(-50%);
-      max-width: 40%;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+      position: absolute; left: var(--s11-text-x, 54%); top: 56%; transform: translateY(-50%);
+      max-width: 40%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1); text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
     }
-    .scene11-cta-kicker {
-      font-family: 'Oswald', sans-serif;
-      font-size: 11px;
-      letter-spacing: 1.8px;
-      color: #facc15;
-      text-transform: uppercase;
-    }
-    .scene11-cta-title {
-      font-family: 'Anton', 'Oswald', sans-serif;
-      font-size: 26px;
-      line-height: 1.02;
-      color: #ffffff;
-      letter-spacing: 0.6px;
-    }
-    .scene11-cta-copy {
-      font-family: 'Inter', 'Mina', sans-serif;
-      font-size: 11px;
-      line-height: 1.35;
-      color: rgba(255, 255, 255, 0.86);
-    }
+    .scene11-cta-kicker { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 1.8px; color: #facc15; text-transform: uppercase; }
+    .scene11-cta-title { font-family: 'Anton', 'Oswald', sans-serif; font-size: 26px; line-height: 1.02; color: #ffffff; letter-spacing: 0.6px; }
+    .scene11-cta-copy { font-family: 'Inter', 'Mina', sans-serif; font-size: 11px; line-height: 1.35; color: rgba(255, 255, 255, 0.86); }
     .scene11-cta-btn {
-      margin-top: 4px;
-      padding: 7px 16px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #9333ea, #c084fc);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      font-family: 'Oswald', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      box-shadow: 0 10px 24px rgba(107, 33, 168, 0.5);
-    }
-
-    /* Duplicate Scene 12 (from Scene 5): Reference Color Sweep + Curved Cutout Panel + Top-Right Circle Disc (2-7s) */
-    .scene12-ref-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 18;
-      pointer-events: none;
-      opacity: 0;
-      overflow: hidden;
-      will-change: opacity;
-    }
-    .scene12-curved-panel {
-      position: absolute;
-      top: -12%;
-      left: -28%;
-      width: 82%;
-      height: 124%;
-      border-radius: 0 58% 58% 0 / 0 52% 52% 0;
-      background: rgba(29, 78, 216, 0.88);
-      box-shadow: 10px 0 38px rgba(0, 0, 0, 0.35);
-      transform: translateX(-100%);
-      will-change: transform, background-color;
-    }
-    .scene12-accent-disc {
-      position: absolute;
-      top: -8%;
-      right: -18%;
-      width: 56%;
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      background: rgba(29, 78, 216, 0.82);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-      transform: translate(60%, -40%) scale(0.6);
-      will-change: transform, background-color;
-    }
-    .scene12-cutout-ring {
-      position: absolute;
-      top: 50%;
-      right: -24%;
-      width: 92%;
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      border: 4px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35);
-      transform: translateY(-50%) scale(0.75);
-      opacity: 0;
-      will-change: transform, opacity;
+      margin-top: 4px; padding: 7px 16px; border-radius: 999px;
+      background: linear-gradient(90deg, #9333ea, #c084fc); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45); font-family: 'Oswald', sans-serif;
+      font-size: 12px; font-weight: 700; letter-spacing: 1.2px; box-shadow: 0 10px 24px rgba(107, 33, 168, 0.5);
     }
 
     .feather-split-seam {
-      position: absolute; inset: -25%; z-index: 8; pointer-events: none;
-      opacity: 0;
-      --seam-pos: 50%;
-      background: linear-gradient(
-        150deg,
-        transparent calc(var(--seam-pos) - 12%),
-        rgba(255, 255, 255, 0.14) calc(var(--seam-pos) - 4%),
-        rgba(250, 204, 21, 0.24) var(--seam-pos),
-        rgba(255, 255, 255, 0.14) calc(var(--seam-pos) + 4%),
-        transparent calc(var(--seam-pos) + 12%)
-      );
-      filter: blur(18px);
-      mix-blend-mode: screen;
-      transition: opacity 0.25s ease;
+      position: absolute; inset: -25%; z-index: 8; pointer-events: none; opacity: 0; --seam-pos: 50%;
+      background: linear-gradient(150deg, transparent calc(var(--seam-pos) - 12%), rgba(255,255,255,0.14) calc(var(--seam-pos) - 4%), rgba(250,204,21,0.24) var(--seam-pos), rgba(255,255,255,0.14) calc(var(--seam-pos) + 4%), transparent calc(var(--seam-pos) + 12%));
+      filter: blur(18px); mix-blend-mode: screen; transition: opacity 0.25s ease;
     }
-
     .hcut-split-seam {
-      position: absolute; inset: -10%; z-index: 8; pointer-events: none;
-      opacity: 0;
-      --hseam-pos: 0%;
-      background: radial-gradient(
-        ellipse 28% 72% at calc(50% + var(--hseam-pos)) 50%,
-        rgba(250, 204, 21, 0.26) 0%,
-        rgba(255, 255, 255, 0.14) 45%,
-        transparent 100%
-      );
-      filter: blur(20px);
-      mix-blend-mode: screen;
-      transition: opacity 0.25s ease;
+      position: absolute; inset: -10%; z-index: 8; pointer-events: none; opacity: 0; --hseam-pos: 0%;
+      background: radial-gradient(ellipse 28% 72% at calc(50% + var(--hseam-pos)) 50%, rgba(250,204,21,0.26) 0%, rgba(255,255,255,0.14) 45%, transparent 100%);
+      filter: blur(20px); mix-blend-mode: screen; transition: opacity 0.25s ease;
     }
 
     .iso-video-12x16 {
@@ -615,17 +450,8 @@
     }
     .iso-scene.is-active .iso-video-12x16 { animation: isoVideoCenterFadeIn 1.1s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
     .iso-scene.is-exiting .iso-video-12x16 { animation: isoVideoCenterFadeOut 0.85s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
-
-    @keyframes isoVideoCenterFadeIn {
-      0% { opacity: 0; filter: blur(20px) brightness(1.12); transform: translate3d(0, 0, 16px) scale(1.19); }
-      55% { opacity: 0.85; filter: blur(5px) brightness(1.03); transform: translate3d(0, 0, 16px) scale(1.17); }
-      100% { opacity: 1; filter: blur(0px) brightness(1); transform: translate3d(0, 0, 16px) scale(1.16); }
-    }
-    @keyframes isoVideoCenterFadeOut {
-      0% { opacity: 1; filter: blur(0px) brightness(1); transform: translate3d(0, 0, 16px) scale(1.16); }
-      55% { opacity: 0.45; filter: blur(9px) brightness(1.05); transform: translate3d(0, 0, 16px) scale(1.18); }
-      100% { opacity: 0; filter: blur(22px) brightness(1.14); transform: translate3d(0, 0, 16px) scale(1.2); }
-    }
+    @keyframes isoVideoCenterFadeIn { 0% { opacity: 0; filter: blur(20px) brightness(1.12); transform: translate3d(0, 0, 16px) scale(1.19); } 55% { opacity: 0.85; filter: blur(5px) brightness(1.03); transform: translate3d(0, 0, 16px) scale(1.17); } 100% { opacity: 1; filter: blur(0px) brightness(1); transform: translate3d(0, 0, 16px) scale(1.16); } }
+    @keyframes isoVideoCenterFadeOut { 0% { opacity: 1; filter: blur(0px) brightness(1); transform: translate3d(0, 0, 16px) scale(1.16); } 55% { opacity: 0.45; filter: blur(9px) brightness(1.05); transform: translate3d(0, 0, 16px) scale(1.18); } 100% { opacity: 0; filter: blur(22px) brightness(1.14); transform: translate3d(0, 0, 16px) scale(1.2); } }
 
     .camera-debug-hud {
       position: fixed; bottom: 14px; left: 18px; z-index: 40; min-width: 158px; padding: 8px 11px;
@@ -633,14 +459,15 @@
       border: 1px solid rgba(250, 204, 21, 0.35); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       font-family: 'Inter', 'Mina', sans-serif; font-size: 11.5px; line-height: 1.55; color: #e2e8f0; pointer-events: none;
     }
-    .camera-debug-hud .hud-title {
-      font-size: 10px; font-weight: 700; letter-spacing: 0.6px; color: #facc15;
-      text-transform: uppercase; margin-bottom: 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 2px;
-    }
+    .camera-debug-hud .hud-title { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; color: #facc15; text-transform: uppercase; margin-bottom: 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 2px; }
     .camera-debug-hud .hud-row { display: flex; justify-content: space-between; gap: 12px; }
     .camera-debug-hud .hud-val { font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; }
 
-    .controls { position: fixed; bottom: 14px; right: 18px; background: rgba(20, 20, 22, 0.9); backdrop-filter: blur(10px); padding: 8px 12px; border-radius: 12px; display: flex; align-items: center; gap: 7px; z-index: 40; font-family: 'Oswald', sans-serif; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .controls {
+      position: fixed; bottom: 14px; right: 18px; background: rgba(20, 20, 22, 0.9); backdrop-filter: blur(10px);
+      padding: 8px 12px; border-radius: 12px; display: flex; align-items: center; gap: 7px; z-index: 40;
+      font-family: 'Oswald', sans-serif; border: 1px solid rgba(255, 255, 255, 0.14);
+    }
     .controls button { background: #dc142c; color: #ffffff; border: none; border-radius: 6px; padding: 5px 9px; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
     .controls button.secondary { background: #2f3136; }
     .progress-wrap { width: 78px; height: 5px; background: rgba(255, 255, 255, 0.18); border-radius: 999px; overflow: hidden; }
@@ -671,13 +498,20 @@
     </div>
   </div>
 
+  <!-- External Right-Side Scene Time Card + Clickable Scene Selector -->
+  <aside class="scene-side-panel" aria-label="Scene Navigator">
+    <div class="scene-side-title">সিন টাইম কার্ড</div>
+    <div class="external-scene-time" id="externalSceneTime">ইন্ট্রো - টাইম 00.00</div>
+    <div class="scene-list" id="sceneList"></div>
+    <div class="scene-click-hint">12:16 স্ক্রিনে ক্লিক করলে পজ/প্লে হবে</div>
+  </aside>
+
   <div class="landscape-stage">
-    <div class="canvas-9x16">
+    <div class="canvas-9x16" id="canvasStage" title="ক্লিক করে পজ / প্লে করুন">
       <!-- SCENE 1 -->
       <section class="iso-scene" id="scene1">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="scene-time-hud" data-scene-hud="0">সিন ১ - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -692,7 +526,6 @@
       <section class="iso-scene" id="scene2">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="scene-time-hud" data-scene-hud="1">সিন ২ - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -710,7 +543,6 @@
       <section class="iso-scene" id="scene4">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="scene-time-hud" data-scene-hud="2">সিন ৪ - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -728,7 +560,6 @@
       <section class="iso-scene" id="scene5">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="scene-time-hud" data-scene-hud="3">সিন ৫ - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -744,7 +575,6 @@
 
       <!-- SCENE 6 -->
       <section class="iso-scene" id="scene6">
-        <div class="scene-time-hud" data-scene-hud="4">সিন ৬ - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -760,93 +590,32 @@
             <svg viewBox="0 0 384 128" fill="none">
               <path class="s6-curve-glow" d="M 32 74 Q 192 20 352 74" stroke="#facc15" stroke-width="10" stroke-linecap="round" opacity="0.32" />
               <path class="s6-curve-path" d="M 32 74 Q 192 20 352 74" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
-
-              <g class="s6-node s6-node-1">
-                <circle cx="32" cy="74" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" />
-                <circle cx="32" cy="74" r="5.5" fill="#facc15" />
-              </g>
+              <g class="s6-node s6-node-1"><circle cx="32" cy="74" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" /><circle cx="32" cy="74" r="5.5" fill="#facc15" /></g>
               <text class="s6-label s6-label-1" x="32" y="112">অক্টোবর</text>
-
-              <g class="s6-node s6-node-2">
-                <circle cx="192" cy="47" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" />
-                <circle cx="192" cy="47" r="5.5" fill="#facc15" />
-              </g>
+              <g class="s6-node s6-node-2"><circle cx="192" cy="47" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" /><circle cx="192" cy="47" r="5.5" fill="#facc15" /></g>
               <text class="s6-label s6-label-2" x="192" y="86">নভেম্বর</text>
-
-              <g class="s6-node s6-node-3">
-                <circle cx="352" cy="74" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" />
-                <circle cx="352" cy="74" r="5.5" fill="#facc15" />
-              </g>
+              <g class="s6-node s6-node-3"><circle cx="352" cy="74" r="13" fill="rgba(15, 23, 42, 0.88)" stroke="#ffffff" stroke-width="3.2" /><circle cx="352" cy="74" r="5.5" fill="#facc15" /></g>
               <text class="s6-label s6-label-3" x="352" y="112">ডিসেম্বর</text>
             </svg>
           </div>
-
           <div class="temp-meter-overlay" id="scene6TempMeter">
             <div class="temp-compare-inline">
-              <div class="temp-inline-item bd">
-                <div class="temp-inline-title">বাংলাদেশ (শীতকাল)</div>
-                <div class="temp-inline-val">৫–১৫°C</div>
-              </div>
-              <div class="temp-inline-item eu">
-                <div class="temp-inline-title">ইউরোপ (শীতকাল)</div>
-                <div class="temp-inline-val">-০–৭°C</div>
-              </div>
+              <div class="temp-inline-item bd"><div class="temp-inline-title">বাংলাদেশ (শীতকাল)</div><div class="temp-inline-val">৫–১৫°C</div></div>
+              <div class="temp-inline-item eu"><div class="temp-inline-title">ইউরোপ (শীতকাল)</div><div class="temp-inline-val">-০–৭°C</div></div>
             </div>
-
             <svg class="temp-meter-svg" viewBox="0 0 640 215" fill="none">
               <rect x="64" y="16" width="556" height="56" rx="28" fill="#ffffff" />
               <circle cx="64" cy="44" r="42" fill="#ffffff" />
               <circle cx="64" cy="44" r="26" fill="#dc2626" />
               <rect class="meter-mercury-bar" x="84" y="37" width="490" height="14" rx="7" fill="#dc2626" />
-
               <rect class="meter-drop-item" data-meter-step="0" x="218" y="88" width="110" height="22" rx="5" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.5" />
               <rect class="meter-drop-item" data-meter-step="1" x="380" y="88" width="136" height="22" rx="5" fill="rgba(250, 204, 21, 0.25)" stroke="#facc15" stroke-width="1.5" />
-
-              <g class="meter-drop-item" data-meter-step="0">
-                <circle cx="145" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
-                <line x1="145" y1="84" x2="145" y2="152" stroke="#ffffff" stroke-width="2.2" />
-                <text x="145" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">-35°C</text>
-                <path d="M137 166 L153 166 L145 196 Z" fill="#ffffff" />
-              </g>
-
-              <g class="meter-drop-item" data-meter-step="1">
-                <circle cx="235" cy="78" r="6" fill="#1d2b76" stroke="#38bdf8" stroke-width="2.5" />
-                <line x1="235" y1="84" x2="235" y2="152" stroke="#38bdf8" stroke-width="2.2" />
-                <text x="235" y="104" fill="#38bdf8" font-size="13" font-weight="800" text-anchor="middle">-0–7°C</text>
-                <ellipse cx="235" cy="178" rx="14" ry="8" fill="#ffffff" />
-                <polygon points="248,178 258,171 258,185" fill="#ffffff" />
-              </g>
-
-              <g class="meter-drop-item" data-meter-step="2">
-                <circle cx="322" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
-                <line x1="322" y1="84" x2="322" y2="152" stroke="#ffffff" stroke-width="2.2" />
-                <text x="322" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">0°C</text>
-                <circle cx="316" cy="178" r="5" fill="#ffffff" />
-                <circle cx="326" cy="172" r="5" fill="#ffffff" />
-                <circle cx="326" cy="184" r="5" fill="#ffffff" />
-              </g>
-
-              <g class="meter-drop-item" data-meter-step="3">
-                <circle cx="412" cy="78" r="6" fill="#1d2b76" stroke="#facc15" stroke-width="2.5" />
-                <line x1="412" y1="84" x2="412" y2="152" stroke="#facc15" stroke-width="2.2" />
-                <text x="412" y="104" fill="#facc15" font-size="13" font-weight="800" text-anchor="middle">5–15°C</text>
-                <path d="M401 186 Q412 168 424 176 Q415 188 401 186 Z" fill="#ffffff" />
-              </g>
-
-              <g class="meter-drop-item" data-meter-step="4">
-                <circle cx="502" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
-                <line x1="502" y1="84" x2="502" y2="152" stroke="#ffffff" stroke-width="2.2" />
-                <text x="502" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">30°C</text>
-                <rect x="494" y="164" width="16" height="24" rx="4" stroke="#ffffff" stroke-width="2.4" />
-                <line x1="490" y1="192" x2="514" y2="192" stroke="#ffffff" stroke-width="2.4" />
-              </g>
-
-              <g class="meter-drop-item" data-meter-step="5">
-                <circle cx="582" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" />
-                <line x1="582" y1="84" x2="582" y2="152" stroke="#ffffff" stroke-width="2.2" />
-                <rect x="574" y="168" width="16" height="22" rx="3" fill="#ffffff" />
-                <rect x="577" y="162" width="10" height="6" rx="1.5" fill="#facc15" />
-              </g>
+              <g class="meter-drop-item" data-meter-step="0"><circle cx="145" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" /><line x1="145" y1="84" x2="145" y2="152" stroke="#ffffff" stroke-width="2.2" /><text x="145" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">-35°C</text><path d="M137 166 L153 166 L145 196 Z" fill="#ffffff" /></g>
+              <g class="meter-drop-item" data-meter-step="1"><circle cx="235" cy="78" r="6" fill="#1d2b76" stroke="#38bdf8" stroke-width="2.5" /><line x1="235" y1="84" x2="235" y2="152" stroke="#38bdf8" stroke-width="2.2" /><text x="235" y="104" fill="#38bdf8" font-size="13" font-weight="800" text-anchor="middle">-0–7°C</text><ellipse cx="235" cy="178" rx="14" ry="8" fill="#ffffff" /><polygon points="248,178 258,171 258,185" fill="#ffffff" /></g>
+              <g class="meter-drop-item" data-meter-step="2"><circle cx="322" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" /><line x1="322" y1="84" x2="322" y2="152" stroke="#ffffff" stroke-width="2.2" /><text x="322" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">0°C</text><circle cx="316" cy="178" r="5" fill="#ffffff" /><circle cx="326" cy="172" r="5" fill="#ffffff" /><circle cx="326" cy="184" r="5" fill="#ffffff" /></g>
+              <g class="meter-drop-item" data-meter-step="3"><circle cx="412" cy="78" r="6" fill="#1d2b76" stroke="#facc15" stroke-width="2.5" /><line x1="412" y1="84" x2="412" y2="152" stroke="#facc15" stroke-width="2.2" /><text x="412" y="104" fill="#facc15" font-size="13" font-weight="800" text-anchor="middle">5–15°C</text><path d="M401 186 Q412 168 424 176 Q415 188 401 186 Z" fill="#ffffff" /></g>
+              <g class="meter-drop-item" data-meter-step="4"><circle cx="502" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" /><line x1="502" y1="84" x2="502" y2="152" stroke="#ffffff" stroke-width="2.2" /><text x="502" y="124" fill="#e2e8f0" font-size="14" font-weight="700" text-anchor="middle">30°C</text><rect x="494" y="164" width="16" height="24" rx="4" stroke="#ffffff" stroke-width="2.4" /><line x1="490" y1="192" x2="514" y2="192" stroke="#ffffff" stroke-width="2.4" /></g>
+              <g class="meter-drop-item" data-meter-step="5"><circle cx="582" cy="78" r="6" fill="#1d2b76" stroke="#ffffff" stroke-width="2.5" /><line x1="582" y1="84" x2="582" y2="152" stroke="#ffffff" stroke-width="2.2" /><rect x="574" y="168" width="16" height="22" rx="3" fill="#ffffff" /><rect x="577" y="162" width="10" height="6" rx="1.5" fill="#facc15" /></g>
             </svg>
           </div>
         </div>
@@ -857,7 +626,6 @@
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
         <div class="feather-split-seam" id="scene7Seam" aria-hidden="true"></div>
-        <div class="scene-time-hud" data-scene-hud="5">সিন ৭ - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -871,12 +639,11 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- DUPLICATE SCENE 7B: Dynamic Horizontal Midpoint Cut Fade -->
+      <!-- SCENE 7B -->
       <section class="iso-scene" id="scene7b">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
         <div class="hcut-split-seam" id="scene7BSeam" aria-hidden="true"></div>
-        <div class="scene-time-hud" data-scene-hud="6">সিন ৭বি - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -890,11 +657,10 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- DUPLICATE SCENE 9: Reference Circle Guide + 3px Center Hole Cutout (4-11s) + Wiggly Return -->
+      <!-- SCENE 9 -->
       <section class="iso-scene" id="scene9">
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="scene-time-hud" data-scene-hud="7">সিন ৯ - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -918,36 +684,50 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- DUPLICATE SCENE 11 (from Scene 5): Reference Purple Blob + Circular Mask Flip Effect -->
+      <!-- SCENE 11: Grey Concentric Circles + Light Blue Color Band (Bottom-Left 4s -> Top-Right 4s) -->
       <section class="iso-scene" id="scene11">
         <div class="scene11-grid-bg" id="scene11GridBg" aria-hidden="true"></div>
-        <div class="scene11-blob-overlay" id="scene11Blob" aria-hidden="true"></div>
+
+        <!-- Grey Circles & Light Blue Accent Shapes Layer -->
+        <div class="scene11-grey-blue-layer" id="scene11GreyBlue" aria-hidden="true">
+          <svg viewBox="0 0 1200 1600" preserveAspectRatio="none" fill="none">
+            <!-- Diagonal Light Blue / Soft Violet Band -->
+            <path d="M -80 1250 L 1280 350 L 1280 760 L -80 1660 Z" fill="rgba(147, 197, 253, 0.38)" />
+            <!-- Soft Grey / Slate Band -->
+            <path d="M 140 1620 L 980 1050 L 1040 1120 L 240 1660 Z" fill="rgba(148, 163, 184, 0.42)" />
+            <!-- Light Blue Pill Capsule -->
+            <rect x="60" y="1020" width="240" height="72" rx="36" transform="rotate(-48 180 1056)" fill="rgba(96, 165, 250, 0.78)" />
+            <!-- Concentric Grey Circles (Matching Reference) -->
+            <g stroke="rgba(148, 163, 184, 0.85)" stroke-width="2.5">
+              <circle cx="965" cy="1185" r="145" />
+              <circle cx="965" cy="1185" r="98" />
+              <circle cx="965" cy="1185" r="52" />
+            </g>
+            <circle cx="965" cy="1185" r="14" fill="#60a5fa" />
+            <circle cx="885" cy="1215" r="9" fill="#94a3b8" />
+            <circle cx="1015" cy="1265" r="7" fill="#60a5fa" />
+          </svg>
+        </div>
+
         <div class="scene11-ref-decor" id="scene11RefDecor" aria-hidden="true">
           <svg viewBox="0 0 1200 1600" preserveAspectRatio="none" fill="none">
             <defs>
               <linearGradient id="s11TopRightArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#c084fc" stop-opacity="0.92" />
                 <stop offset="55%" stop-color="#7e22ce" stop-opacity="0.72" />
-                <stop offset="100%" stop-color="#facc15" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.75" />
               </linearGradient>
             </defs>
-            <!-- Top-right gradient arc -->
             <path d="M 860 -60 A 410 410 0 0 1 1270 350" stroke="url(#s11TopRightArcGrad)" stroke-width="38" stroke-linecap="round" />
-            <!-- Concentric circles & fine ring accents -->
             <circle cx="960" cy="310" r="115" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="10 8" />
             <circle cx="960" cy="310" r="76" stroke="rgba(250,204,21,0.45)" stroke-width="1.5" />
             <circle cx="240" cy="1280" r="95" stroke="rgba(192,132,252,0.34)" stroke-width="2" />
-            <!-- Crosshairs -->
             <g stroke="rgba(255,255,255,0.55)" stroke-width="2">
-              <line x1="160" y1="450" x2="196" y2="450" />
-              <line x1="178" y1="432" x2="178" y2="468" />
-              <line x1="1010" y1="1120" x2="1046" y2="1120" />
-              <line x1="1028" y1="1102" x2="1028" y2="1138" />
+              <line x1="160" y1="450" x2="196" y2="450" /><line x1="178" y1="432" x2="178" y2="468" />
+              <line x1="1010" y1="1120" x2="1046" y2="1120" /><line x1="1028" y1="1102" x2="1028" y2="1138" />
             </g>
-            <!-- Thin diagonal lines -->
             <line x1="720" y1="160" x2="940" y2="380" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
             <line x1="140" y1="980" x2="380" y2="740" stroke="rgba(250,204,21,0.38)" stroke-width="1.8" />
-            <!-- Floating dots -->
             <circle cx="670" cy="260" r="8" fill="#facc15" />
             <circle cx="725" cy="220" r="5" fill="#e9d5ff" />
             <circle cx="1075" cy="640" r="9" fill="#c084fc" />
@@ -964,30 +744,6 @@
         </div>
         <div class="transition-glow-overlay"></div>
         <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="scene-time-hud" data-scene-hud="8">সিন ১১ - টাইম 00.00</div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
-      </section>
-
-      <!-- DUPLICATE SCENE 12 (from Scene 5): Reference Color Sweep + Curved Cutout Panel + Top-Right Circle Disc (2-7s) -->
-      <section class="iso-scene" id="scene12">
-        <div class="scene12-ref-overlay" id="scene12RefOverlay" aria-hidden="true">
-          <div class="scene12-curved-panel" id="scene12CurvedPanel"></div>
-          <div class="scene12-accent-disc" id="scene12AccentDisc"></div>
-          <div class="scene12-cutout-ring" id="scene12CutoutRing"></div>
-        </div>
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="scene-time-hud" data-scene-hud="9">সিন ১২ - টাইম 00.00</div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -1015,7 +771,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 99.8s</div>
+      <div class="time-label" id="timeLabel">0.0s / 91.4s</div>
     </div>
   </div>
 
@@ -1093,34 +849,24 @@
       function playNodePop(step = 0) {
         const c = ensureCtx(); if (!c) return;
         const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
-        o.type = "sine";
-        const base = 520 + step * 130;
-        o.frequency.setValueAtTime(base, now);
-        o.frequency.exponentialRampToValueAtTime(base * 1.35, now + 0.11);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.08, now + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
+        o.type = "sine"; const base = 520 + step * 130;
+        o.frequency.setValueAtTime(base, now); o.frequency.exponentialRampToValueAtTime(base * 1.35, now + 0.11);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.08, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
         o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.17);
       }
       function playMeterDrop(step = 0) {
         const c = ensureCtx(); if (!c) return;
         const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
-        o.type = "triangle";
-        const f = 780 - step * 45;
-        o.frequency.setValueAtTime(f, now);
-        o.frequency.exponentialRampToValueAtTime(Math.max(260, f * 0.65), now + 0.12);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.06, now + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+        o.type = "triangle"; const f = 780 - step * 45;
+        o.frequency.setValueAtTime(f, now); o.frequency.exponentialRampToValueAtTime(Math.max(260, f * 0.65), now + 0.12);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.06, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
         o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + 0.16);
       }
       function playCounterTick(progress = 0) {
         const c = ensureCtx(); if (!c) return;
-        const now = c.currentTime;
-        if (now - lastCounterSoundAt < 0.055) return;
+        const now = c.currentTime; if (now - lastCounterSoundAt < 0.055) return;
         lastCounterSoundAt = now;
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = "square";
+        const o = c.createOscillator(), g = c.createGain(); o.type = "square";
         const freq = 640 + progress * 520;
         o.frequency.setValueAtTime(freq, now); o.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.025);
         g.gain.setValueAtTime(0.0008, now); g.gain.linearRampToValueAtTime(0.018, now + 0.006); g.gain.exponentialRampToValueAtTime(0.0004, now + 0.032);
@@ -1129,10 +875,10 @@
       return { playWhoosh, playTick, playNodePop, playMeterDrop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene7b", "scene9", "scene11", "scene12"].map(id => document.getElementById(id));
-    const sceneNumbers = [1, 2, 4, 5, 6, 7, "7B", 9, 11, 12];
+    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene7b", "scene9", "scene11"].map(id => document.getElementById(id));
+    const sceneNumbers = [1, 2, 4, 5, 6, 7, "7B", 9, 11];
     const INTRO_DURATION = 7000;
-    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 10000, 15600, 15600, 15600, 8400, 9000];
+    const SCENE_DURATIONS = [3800, 5600, 6000, 3200, 10000, 15600, 15600, 15600, 9000];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
@@ -1142,17 +888,15 @@
     const scene9RefOverlayEl = document.getElementById("scene9RefOverlay");
     const scene9RimRingEl = document.getElementById("scene9RimRing");
     const scene11GridBgEl = document.getElementById("scene11GridBg");
-    const scene11BlobEl = document.getElementById("scene11Blob");
+    const scene11GreyBlueEl = document.getElementById("scene11GreyBlue");
     const scene11RefDecorEl = document.getElementById("scene11RefDecor");
     const scene11CtaBlockEl = document.getElementById("scene11CtaBlock");
-    const scene12RefOverlayEl = document.getElementById("scene12RefOverlay");
-    const scene12CurvedPanelEl = document.getElementById("scene12CurvedPanel");
-    const scene12AccentDiscEl = document.getElementById("scene12AccentDisc");
-    const scene12CutoutRingEl = document.getElementById("scene12CutoutRing");
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
     const scene6TempMeterEl = document.getElementById("scene6TempMeter");
     const meterDropItems = Array.from(document.querySelectorAll(".meter-drop-item"));
-    const sceneHudEls = Array.from(document.querySelectorAll("[data-scene-hud]"));
+    const externalSceneTimeEl = document.getElementById("externalSceneTime");
+    const sceneListEl = document.getElementById("sceneList");
+    const canvasStageEl = document.getElementById("canvasStage");
     const progressBar = document.getElementById("progressBar");
     const timeLabel = document.getElementById("timeLabel");
 
@@ -1165,6 +909,35 @@
     const flightDistanceHudEl = document.getElementById("flightDistanceHud");
     const flightDistanceValueEl = document.getElementById("flightDistanceValue");
     let lastDisplayedKm = -1;
+
+    // Build clickable scene selector buttons outside 12:16
+    const sceneJumpBtns = [];
+    {
+      const introBtn = document.createElement("button");
+      introBtn.type = "button";
+      introBtn.className = "scene-jump-btn";
+      introBtn.innerHTML = `<span>ইন্ট্রো ম্যাপ</span><span class="dur">7.0s</span>`;
+      introBtn.addEventListener("click", () => jumpToIntro());
+      sceneListEl.appendChild(introBtn);
+      sceneJumpBtns.push(introBtn);
+
+      sceneNumbers.forEach((num, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scene-jump-btn";
+        btn.innerHTML = `<span>সিন ${num}</span><span class="dur">${(SCENE_DURATIONS[idx] / 1000).toFixed(1)}s</span>`;
+        btn.addEventListener("click", () => jumpToScene(idx));
+        sceneListEl.appendChild(btn);
+        sceneJumpBtns.push(btn);
+      });
+    }
+
+    function updateActiveSceneButton() {
+      sceneJumpBtns.forEach((btn, i) => {
+        const isCurrent = (i === 0 && currentScene === -1) || (i - 1 === currentScene);
+        btn.classList.toggle("is-current", isCurrent);
+      });
+    }
 
     function updateFlightDistanceHud(elapsedMs) {
       const startMs = 4000, durationMs = 3000, endMs = startMs + durationMs;
@@ -1219,61 +992,34 @@
 
     let currentScene = -1, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null;
     let smoothCenter = [...CYPRUS_CENTER], smoothPitch = 24, smoothZoom = 4.8, lastRouteIdx = -1, exitTimer = null;
-    let scene7WipeActive = false;
-    let scene7BHcutActive = false;
-    let scene9EffectActive = false;
-    let scene9WigglyActive = false;
-    let scene11EffectActive = false;
-    let scene12EffectActive = false;
-    let s6NodeSoundMask = 0;
-    let s6MeterShown = false;
-    let s6DropSoundMask = 0;
+    let scene7WipeActive = false, scene7BHcutActive = false, scene9EffectActive = false, scene9WigglyActive = false, scene11EffectActive = false;
+    let s6NodeSoundMask = 0, s6MeterShown = false, s6DropSoundMask = 0;
 
     function resetScene6Timeline() {
-      s6NodeSoundMask = 0;
-      s6MeterShown = false;
-      s6DropSoundMask = 0;
+      s6NodeSoundMask = 0; s6MeterShown = false; s6DropSoundMask = 0;
       scene6NodesWrapEl?.classList.remove("is-nodes-hidden");
       scene6TempMeterEl?.classList.remove("is-meter-visible");
       meterDropItems.forEach(item => item.classList.remove("is-dropped"));
     }
 
     function updateScene6Timeline(sceneMs) {
-      const nodeTimes = [1000, 1750, 2500];
-      nodeTimes.forEach((t, idx) => {
+      [1000, 1750, 2500].forEach((t, idx) => {
         if (sceneMs >= t && (s6NodeSoundMask & (1 << idx)) === 0) {
-          s6NodeSoundMask |= (1 << idx);
-          SoundFX.playNodePop(idx);
+          s6NodeSoundMask |= (1 << idx); SoundFX.playNodePop(idx);
         }
       });
-
-      const NODES_HIDE_AT = 4650;
-      const METER_START_AT = 5000;
-
+      const NODES_HIDE_AT = 4650, METER_START_AT = 5000;
       if (sceneMs < METER_START_AT) {
-        if (s6MeterShown) {
-          s6MeterShown = false;
-          scene6TempMeterEl?.classList.remove("is-meter-visible");
-        }
+        if (s6MeterShown) { s6MeterShown = false; scene6TempMeterEl?.classList.remove("is-meter-visible"); }
         scene6NodesWrapEl?.classList.toggle("is-nodes-hidden", sceneMs >= NODES_HIDE_AT);
         return;
       }
-
       scene6NodesWrapEl?.classList.add("is-nodes-hidden");
-      if (!s6MeterShown) {
-        s6MeterShown = true;
-        scene6TempMeterEl?.classList.add("is-meter-visible");
-        SoundFX.playWhoosh(280, 620, 0.25);
-      }
-
+      if (!s6MeterShown) { s6MeterShown = true; scene6TempMeterEl?.classList.add("is-meter-visible"); SoundFX.playWhoosh(280, 620, 0.25); }
       meterDropItems.forEach((item, idx) => {
-        const dropAt = METER_START_AT + 180 + idx * 240;
-        if (sceneMs >= dropAt) {
+        if (sceneMs >= METER_START_AT + 180 + idx * 240) {
           item.classList.add("is-dropped");
-          if ((s6DropSoundMask & (1 << idx)) === 0) {
-            s6DropSoundMask |= (1 << idx);
-            SoundFX.playMeterDrop(idx);
-          }
+          if ((s6DropSoundMask & (1 << idx)) === 0) { s6DropSoundMask |= (1 << idx); SoundFX.playMeterDrop(idx); }
         }
       });
     }
@@ -1281,8 +1027,7 @@
     const ROTATION_CYCLE_MS = 14000;
     function getSlowBearing(elapsedMs) {
       const phase = (elapsedMs % (ROTATION_CYCLE_MS * 2)) / ROTATION_CYCLE_MS;
-      if (phase <= 1) return lerp(12, -12, smoothstep(phase));
-      return lerp(-12, 12, smoothstep(phase - 1));
+      return phase <= 1 ? lerp(12, -12, smoothstep(phase)) : lerp(-12, 12, smoothstep(phase - 1));
     }
     function lerp(a, b, t) { return a + (b - a) * t; }
     function smoothstep(t) { return t * t * (3 - 2 * t); }
@@ -1291,185 +1036,95 @@
       return `${String(sec).padStart(2, "0")}.${String(h).padStart(2, "0")}`;
     }
     function updateSceneHud() {
-      const f = format00Time(elapsedInScene);
-      sceneHudEls.forEach((hud, idx) => { hud.textContent = `সিন ${sceneNumbers[idx]} - টাইম ${idx === currentScene ? f : "00.00"}`; });
+      if (currentScene === -1) {
+        externalSceneTimeEl.textContent = `ইন্ট্রো - টাইম ${format00Time(totalElapsed)}`;
+      } else {
+        externalSceneTimeEl.textContent = `সিন ${sceneNumbers[currentScene]} - টাইম ${format00Time(elapsedInScene)}`;
+      }
+      updateActiveSceneButton();
     }
 
     function updateScene7Wipe(sceneMs) {
-      const cam = cameraEls[5];
-      if (!cam) return;
-      const START_WIPE = 3000;
-      const ENTER_DUR = 600;
-      const HOLD_DUR = 10000;
-      const RETURN_DUR = 1600;
-      const HOLD_START = START_WIPE + ENTER_DUR;
-      const RETURN_START = HOLD_START + HOLD_DUR;
-      const RETURN_END = RETURN_START + RETURN_DUR;
-
+      const cam = cameraEls[5]; if (!cam) return;
+      const START_WIPE = 3000, ENTER_DUR = 600, HOLD_DUR = 10000, RETURN_DUR = 1600;
+      const HOLD_START = START_WIPE + ENTER_DUR, RETURN_START = HOLD_START + HOLD_DUR, RETURN_END = RETURN_START + RETURN_DUR;
       let wipePos = 0, seamOpacity = 0;
-      if (sceneMs < START_WIPE) {
-        wipePos = 0; seamOpacity = 0; scene7WipeActive = false;
-      } else if (sceneMs < HOLD_START) {
-        const t = (sceneMs - START_WIPE) / ENTER_DUR;
-        wipePos = lerp(0, 56, 1 - Math.pow(1 - t, 3));
-        seamOpacity = Math.sin(t * Math.PI) * 0.85;
-        scene7WipeActive = true;
-      } else if (sceneMs < RETURN_START) {
-        wipePos = 56; seamOpacity = 0.45; scene7WipeActive = true;
-      } else if (sceneMs < RETURN_END) {
-        const t = (sceneMs - RETURN_START) / RETURN_DUR;
-        const smooth = smoothstep(t);
-        wipePos = lerp(56, 0, smooth);
-        seamOpacity = (1 - smooth) * 0.5;
-        scene7WipeActive = t < 0.96;
-      } else {
-        wipePos = 0; seamOpacity = 0; scene7WipeActive = false;
-      }
-
+      if (sceneMs < START_WIPE) { wipePos = 0; seamOpacity = 0; scene7WipeActive = false; }
+      else if (sceneMs < HOLD_START) { const t = (sceneMs - START_WIPE) / ENTER_DUR; wipePos = lerp(0, 56, 1 - Math.pow(1 - t, 3)); seamOpacity = Math.sin(t * Math.PI) * 0.85; scene7WipeActive = true; }
+      else if (sceneMs < RETURN_START) { wipePos = 56; seamOpacity = 0.45; scene7WipeActive = true; }
+      else if (sceneMs < RETURN_END) { const t = (sceneMs - RETURN_START) / RETURN_DUR; const smooth = smoothstep(t); wipePos = lerp(56, 0, smooth); seamOpacity = (1 - smooth) * 0.5; scene7WipeActive = t < 0.96; }
+      else { wipePos = 0; seamOpacity = 0; scene7WipeActive = false; }
       cam.style.setProperty("--wipe-pos", `${wipePos.toFixed(2)}%`);
       cam.style.setProperty("--wipe-feather", "24%");
-      if (scene7SeamEl) {
-        scene7SeamEl.style.setProperty("--seam-pos", `${wipePos.toFixed(2)}%`);
-        scene7SeamEl.style.opacity = seamOpacity.toFixed(2);
-      }
+      if (scene7SeamEl) { scene7SeamEl.style.setProperty("--seam-pos", `${wipePos.toFixed(2)}%`); scene7SeamEl.style.opacity = seamOpacity.toFixed(2); }
     }
 
     function updateScene7BHcut(sceneMs) {
-      const cam = cameraEls[6];
-      if (!cam) return;
-      const START_CUT = 2400;
-      const OPEN_DUR = 1200;
-      const HOLD_DUR = 9200;
-      const CLOSE_DUR = 1800;
-      const OPEN_END = START_CUT + OPEN_DUR;
-      const CLOSE_START = OPEN_END + HOLD_DUR;
-      const CLOSE_END = CLOSE_START + CLOSE_DUR;
-
+      const cam = cameraEls[6]; if (!cam) return;
+      const START_CUT = 2400, OPEN_DUR = 1200, HOLD_DUR = 9200, CLOSE_DUR = 1800;
+      const OPEN_END = START_CUT + OPEN_DUR, CLOSE_START = OPEN_END + HOLD_DUR, CLOSE_END = CLOSE_START + CLOSE_DUR;
       let halfCut = 0, feather = 18, seamOpacity = 0, seamShift = 0;
-      if (sceneMs < START_CUT) {
-        halfCut = 0; feather = 18; seamOpacity = 0; scene7BHcutActive = false;
-      } else if (sceneMs < OPEN_END) {
-        const t = (sceneMs - START_CUT) / OPEN_DUR;
-        const ease = smoothstep(t);
-        halfCut = lerp(0, 42, ease);
-        feather = lerp(18, 26, ease);
-        seamOpacity = Math.sin(t * Math.PI) * 0.85;
-        seamShift = Math.sin(t * Math.PI * 2) * 4;
-        scene7BHcutActive = true;
-      } else if (sceneMs < CLOSE_START) {
-        const pulse = Math.sin((sceneMs - OPEN_END) * 0.0022);
-        halfCut = 42 + pulse * 6;
-        feather = 26 + pulse * 3;
-        seamOpacity = 0.42;
-        seamShift = pulse * 10;
-        scene7BHcutActive = true;
-      } else if (sceneMs < CLOSE_END) {
-        const t = (sceneMs - CLOSE_START) / CLOSE_DUR;
-        const ease = smoothstep(t);
-        halfCut = lerp(42, 0, ease);
-        feather = lerp(26, 16, ease);
-        seamOpacity = (1 - ease) * 0.55;
-        seamShift = (1 - ease) * 6;
-        scene7BHcutActive = t < 0.97;
-      } else {
-        halfCut = 0; feather = 18; seamOpacity = 0; scene7BHcutActive = false;
-      }
-
+      if (sceneMs < START_CUT) { halfCut = 0; feather = 18; seamOpacity = 0; scene7BHcutActive = false; }
+      else if (sceneMs < OPEN_END) { const t = (sceneMs - START_CUT) / OPEN_DUR; const ease = smoothstep(t); halfCut = lerp(0, 42, ease); feather = lerp(18, 26, ease); seamOpacity = Math.sin(t * Math.PI) * 0.85; seamShift = Math.sin(t * Math.PI * 2) * 4; scene7BHcutActive = true; }
+      else if (sceneMs < CLOSE_START) { const pulse = Math.sin((sceneMs - OPEN_END) * 0.0022); halfCut = 42 + pulse * 6; feather = 26 + pulse * 3; seamOpacity = 0.42; seamShift = pulse * 10; scene7BHcutActive = true; }
+      else if (sceneMs < CLOSE_END) { const t = (sceneMs - CLOSE_START) / CLOSE_DUR; const ease = smoothstep(t); halfCut = lerp(42, 0, ease); feather = lerp(26, 16, ease); seamOpacity = (1 - ease) * 0.55; seamShift = (1 - ease) * 6; scene7BHcutActive = t < 0.97; }
+      else { halfCut = 0; feather = 18; seamOpacity = 0; scene7BHcutActive = false; }
       cam.style.setProperty("--hcut-pos", `${halfCut.toFixed(2)}%`);
       cam.style.setProperty("--hcut-feather", `${feather.toFixed(2)}%`);
-      if (scene7BSeamEl) {
-        scene7BSeamEl.style.setProperty("--hseam-pos", `${seamShift.toFixed(2)}%`);
-        scene7BSeamEl.style.opacity = seamOpacity.toFixed(2);
-      }
+      if (scene7BSeamEl) { scene7BSeamEl.style.setProperty("--hseam-pos", `${seamShift.toFixed(2)}%`); scene7BSeamEl.style.opacity = seamOpacity.toFixed(2); }
     }
 
     function updateScene9Effect(sceneMs) {
-      const cam = cameraEls[7];
-      if (!cam) return;
-
-      const CIRCLE_START = 3000;
-      const CIRCLE_END = 10000;
-      const HOLE_START = 4000;
-      const HOLE_END = 11000;
-      const WIGGLE_END = 13200;
-
-      const showCircle = sceneMs >= CIRCLE_START && sceneMs < CIRCLE_END;
-      scene9RefOverlayEl?.classList.toggle("is-visible", showCircle);
-
-      let holeRadiusPx = 0;
-      let rimVisible = false;
-      scene9EffectActive = false;
-      scene9WigglyActive = false;
-
+      const cam = cameraEls[7]; if (!cam) return;
+      const CIRCLE_START = 3000, CIRCLE_END = 10000, HOLE_START = 4000, HOLE_END = 11000, WIGGLE_END = 13200;
+      scene9RefOverlayEl?.classList.toggle("is-visible", sceneMs >= CIRCLE_START && sceneMs < CIRCLE_END);
+      let holeRadiusPx = 0, rimVisible = false; scene9EffectActive = false; scene9WigglyActive = false;
       if (sceneMs >= HOLE_START && sceneMs < HOLE_END) {
-        const tIn = Math.min(1, (sceneMs - HOLE_START) / 450);
-        holeRadiusPx = lerp(0, 142, smoothstep(tIn));
-        rimVisible = true;
-        scene9EffectActive = true;
+        holeRadiusPx = lerp(0, 142, smoothstep(Math.min(1, (sceneMs - HOLE_START) / 450))); rimVisible = true; scene9EffectActive = true;
       } else if (sceneMs >= HOLE_END && sceneMs < WIGGLE_END) {
         const tOut = Math.min(1, (sceneMs - HOLE_END) / (WIGGLE_END - HOLE_END));
-        holeRadiusPx = lerp(142, 0, smoothstep(tOut));
-        rimVisible = tOut < 0.35;
-        scene9EffectActive = true;
-        scene9WigglyActive = true;
+        holeRadiusPx = lerp(142, 0, smoothstep(tOut)); rimVisible = tOut < 0.35; scene9EffectActive = true; scene9WigglyActive = true;
       }
-
       cam.style.setProperty("--hole-r", `${holeRadiusPx.toFixed(1)}px`);
       scene9RimRingEl?.classList.toggle("is-visible", rimVisible);
     }
 
+    /* Scene 11: Grey Circles & Light Blue Color Layer
+       - 0s–4s: Enters from Bottom-Left corner, holds for 4s
+       - 4s–8s: Enters from Top-Right corner, holds for 4s */
     function updateScene11Effect(sceneMs) {
-      const cam = cameraEls[8];
-      if (!cam) return;
+      const cam = cameraEls[8]; if (!cam) return;
+      const circlePct = 25.5;
+      scene11GridBgEl?.classList.toggle("is-visible", sceneMs >= 0);
 
-      const GRID_START = 1000;
-      const CIRCLE_IN_END = 2200;
-      const BLOB_START = 4000;
-      const BLOB_MID = 4600;
-      const BLOB_END = 5200;
+      let cx = 33, cy = 58, rPct = circlePct, textX = "54%", decorVisible = true;
+      let layerOpacity = 0, layerX = 0, layerY = 0, layerScale = 1, layerRot = 0;
+      scene11EffectActive = true;
 
-      const circlePct = 25.5; // 25% smaller than previous 34%
-
-      const showGrid = sceneMs >= GRID_START;
-      scene11GridBgEl?.classList.toggle("is-visible", showGrid);
-
-      let cx = 50, cy = 50, rPct = 120, decorVisible = false;
-      let blobOpacity = 0, blobX = -110, blobY = 80, blobScale = 0.35, blobRot = -18;
-      let textX = "54%";
-      scene11EffectActive = false;
-
-      if (sceneMs < GRID_START) {
-        cx = 50; cy = 50; rPct = 120; decorVisible = false;
-      } else if (sceneMs < CIRCLE_IN_END) {
-        const t = smoothstep((sceneMs - GRID_START) / (CIRCLE_IN_END - GRID_START));
-        cx = lerp(50, 33, t);
-        cy = lerp(50, 58, t);
-        rPct = lerp(120, circlePct, t);
-        decorVisible = t > 0.35;
-        textX = "54%";
-        scene11EffectActive = true;
-      } else if (sceneMs < BLOB_START) {
-        cx = 33; cy = 58; rPct = circlePct; decorVisible = true;
-        textX = "54%";
-        scene11EffectActive = true;
-      } else if (sceneMs < BLOB_END) {
-        const bt = (sceneMs - BLOB_START) / (BLOB_END - BLOB_START);
-        const ease = smoothstep(bt);
-        blobOpacity = Math.sin(bt * Math.PI) * 0.96;
-        blobX = lerp(-95, 95, ease);
-        blobY = lerp(55, -35, ease);
-        blobScale = lerp(0.55, 1.35, Math.sin(bt * Math.PI));
-        blobRot = lerp(-24, 24, ease);
-        cx = sceneMs < BLOB_MID ? 33 : 67;
-        cy = 58;
-        rPct = circlePct;
-        decorVisible = true;
-        textX = sceneMs < BLOB_MID ? "54%" : "8%";
-        scene11EffectActive = true;
+      if (sceneMs < 4000) {
+        // Phase 1: Enter from Bottom-Left (0–0.65s) and stay until 4s
+        const tIn = smoothstep(Math.min(1, sceneMs / 650));
+        layerOpacity = Math.min(1, tIn * 1.15);
+        layerX = lerp(-90, 0, tIn);
+        layerY = lerp(80, 0, tIn);
+        layerScale = lerp(0.85, 1, tIn);
+        layerRot = lerp(-12, 0, tIn);
+        cx = 33; cy = 58; textX = "54%";
+      } else if (sceneMs < 8000) {
+        // Phase 2: Enter from Top-Right (4.0–4.65s) and stay until 8s
+        const p2 = sceneMs - 4000;
+        const tIn = smoothstep(Math.min(1, p2 / 650));
+        layerOpacity = Math.min(1, tIn * 1.15);
+        layerX = lerp(90, 0, tIn);
+        layerY = lerp(-80, 0, tIn);
+        layerScale = lerp(0.85, 1, tIn);
+        layerRot = lerp(12, 0, tIn);
+        cx = 67; cy = 58; textX = "8%";
       } else {
-        cx = 67; cy = 58; rPct = circlePct; decorVisible = true;
-        textX = "8%";
-        scene11EffectActive = true;
+        // Fade out gently in last 1s
+        const tOut = smoothstep(Math.min(1, (sceneMs - 8000) / 800));
+        layerOpacity = 1 - tOut;
+        cx = 67; cy = 58; textX = "8%";
       }
 
       cam.style.setProperty("--s11-cx", `${cx.toFixed(1)}%`);
@@ -1477,60 +1132,11 @@
       cam.style.setProperty("--s11-r", `${rPct.toFixed(1)}%`);
 
       scene11RefDecorEl?.classList.toggle("is-visible", decorVisible);
-      if (scene11CtaBlockEl) {
-        scene11CtaBlockEl.style.setProperty("--s11-text-x", textX);
-      }
+      if (scene11CtaBlockEl) scene11CtaBlockEl.style.setProperty("--s11-text-x", textX);
 
-      if (scene11BlobEl) {
-        scene11BlobEl.style.opacity = blobOpacity.toFixed(2);
-        scene11BlobEl.style.transform = `translate(${blobX.toFixed(1)}%, ${blobY.toFixed(1)}%) scale(${blobScale.toFixed(2)}) rotate(${blobRot.toFixed(1)}deg)`;
-      }
-    }
-
-    function updateScene12Effect(sceneMs) {
-      if (!scene12RefOverlayEl) return;
-
-      const START = 2000;
-      const ENTER_END = 2650;
-      const EXIT_START = 6350;
-      const END = 7000;
-
-      if (sceneMs < START || sceneMs >= END) {
-        scene12RefOverlayEl.style.opacity = "0";
-        scene12EffectActive = false;
-        return;
-      }
-
-      scene12EffectActive = true;
-      let progress = 1;
-      if (sceneMs < ENTER_END) {
-        progress = smoothstep((sceneMs - START) / (ENTER_END - START));
-      } else if (sceneMs > EXIT_START) {
-        progress = 1 - smoothstep((sceneMs - EXIT_START) / (END - EXIT_START));
-      }
-
-      let panelColor = "rgba(29, 78, 216, 0.88)";
-      let discColor = "rgba(29, 78, 216, 0.82)";
-      if (sceneMs >= 3650 && sceneMs < 5350) {
-        panelColor = "rgba(219, 39, 119, 0.88)";
-        discColor = "rgba(219, 39, 119, 0.82)";
-      } else if (sceneMs >= 5350) {
-        panelColor = "rgba(234, 179, 8, 0.88)";
-        discColor = "rgba(234, 179, 8, 0.82)";
-      }
-
-      scene12RefOverlayEl.style.opacity = progress.toFixed(2);
-      if (scene12CurvedPanelEl) {
-        scene12CurvedPanelEl.style.backgroundColor = panelColor;
-        scene12CurvedPanelEl.style.transform = `translateX(${lerp(-100, 0, progress).toFixed(1)}%)`;
-      }
-      if (scene12AccentDiscEl) {
-        scene12AccentDiscEl.style.backgroundColor = discColor;
-        scene12AccentDiscEl.style.transform = `translate(${lerp(60, 0, progress).toFixed(1)}%, ${lerp(-40, 0, progress).toFixed(1)}%) scale(${lerp(0.6, 1, progress).toFixed(2)})`;
-      }
-      if (scene12CutoutRingEl) {
-        scene12CutoutRingEl.style.opacity = (progress * 0.92).toFixed(2);
-        scene12CutoutRingEl.style.transform = `translateY(-50%) scale(${lerp(0.75, 1, progress).toFixed(2)})`;
+      if (scene11GreyBlueEl) {
+        scene11GreyBlueEl.style.opacity = layerOpacity.toFixed(2);
+        scene11GreyBlueEl.style.transform = `translate(${layerX.toFixed(1)}%, ${layerY.toFixed(1)}%) scale(${layerScale.toFixed(2)}) rotate(${layerRot.toFixed(1)}deg)`;
       }
     }
 
@@ -1541,20 +1147,17 @@
       let wiggleX = 0, wiggleY = 0, wiggleRot = 0;
       if (idx === 7 && scene9WigglyActive) {
         const t = elapsedInScene * 0.032;
-        wiggleX = Math.sin(t * 2.1) * 2.6;
-        wiggleY = Math.cos(t * 2.7) * 2.2;
-        wiggleRot = Math.sin(t * 1.8) * 2.4;
+        wiggleX = Math.sin(t * 2.1) * 2.6; wiggleY = Math.cos(t * 2.7) * 2.2; wiggleRot = Math.sin(t * 1.8) * 2.4;
       }
       cam.style.transform = `rotateX(${(24 + wave * 1.5).toFixed(2)}deg) rotateZ(${(-12 + p * 3 + wiggleRot).toFixed(2)}deg) translate3d(${(-2 + (p - 0.5) * 1.5 + wiggleX).toFixed(2)}%, ${(dropY + (0.5 - p) * 1.2 + wiggleY).toFixed(2)}%, ${(wave * 4).toFixed(1)}px) scale(${(1.4 + wave * 0.03).toFixed(3)})`;
     }
+
     function updateCameraDebugHud(elapsedMs) {
       if (!dbgSourceEl) return;
       if (currentScene === -1 || currentScene === 4) {
         dbgSourceEl.textContent = currentScene === 4 ? (elapsedInScene < 5000 ? "SCENE 6 (NODES 1-3s)" : "SCENE 6 (METER 5-7s)") : "MAP CAMERA (0–7s)";
-        dbgZoomEl.textContent = smoothZoom.toFixed(2);
-        dbgZEl.textContent = "0.0px";
-        dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`;
-        dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
+        dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
+        dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
       } else {
         const dur = SCENE_DURATIONS[currentScene] || 1;
         const p = Math.min(1, elapsedInScene / dur);
@@ -1563,67 +1166,40 @@
         else if (currentScene === 6 && scene7BHcutActive) dbgSourceEl.textContent = "SCENE 7B (H-CUT FADE)";
         else if (currentScene === 7 && scene9WigglyActive) dbgSourceEl.textContent = "SCENE 9 (WIGGLY RETURN)";
         else if (currentScene === 7 && scene9EffectActive) dbgSourceEl.textContent = "SCENE 9 (CIRCLE HOLE)";
-        else if (currentScene === 8 && scene11EffectActive) dbgSourceEl.textContent = "SCENE 11 (BLOB CIRCLE)";
-        else if (currentScene === 9 && scene12EffectActive) dbgSourceEl.textContent = "SCENE 12 (COLOR CURVE)";
+        else if (currentScene === 8 && scene11EffectActive) dbgSourceEl.textContent = elapsedInScene < 4000 ? "SCENE 11 (BL 0-4s)" : "SCENE 11 (TR 4-8s)";
         else dbgSourceEl.textContent = `ISO SCENE ${sceneNumbers[currentScene]}`;
-        dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`;
-        dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
-        dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`;
-        dbgRotEl.textContent = `${(-12 + p * 3).toFixed(1)}°`;
+        dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`; dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
+        dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`; dbgRotEl.textContent = `${(-12 + p * 3).toFixed(1)}°`;
       }
     }
+
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-      currentScene = -1; elapsedInScene = 0; scene7WipeActive = false; scene7BHcutActive = false; scene9EffectActive = false; scene9WigglyActive = false; scene11EffectActive = false; scene12EffectActive = false;
-      scene9RefOverlayEl?.classList.remove("is-visible");
-      scene9RimRingEl?.classList.remove("is-visible");
+      currentScene = -1; elapsedInScene = 0; scene7WipeActive = false; scene7BHcutActive = false; scene9EffectActive = false; scene9WigglyActive = false; scene11EffectActive = false;
+      scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible");
       cameraEls[7]?.style.setProperty("--hole-r", "0px");
-      scene11GridBgEl?.classList.remove("is-visible");
-      scene11RefDecorEl?.classList.remove("is-visible");
-      if (scene11BlobEl) scene11BlobEl.style.opacity = "0";
+      scene11GridBgEl?.classList.remove("is-visible"); scene11RefDecorEl?.classList.remove("is-visible");
+      if (scene11GreyBlueEl) scene11GreyBlueEl.style.opacity = "0";
       cameraEls[8]?.style.setProperty("--s11-r", "120%");
-      if (scene12RefOverlayEl) scene12RefOverlayEl.style.opacity = "0";
       resetScene6Timeline();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
     }
+
     function applyScene(idx, playSound = true) {
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
       if (idx !== 5) scene7WipeActive = false;
       if (idx !== 6) scene7BHcutActive = false;
-      if (idx !== 7) {
-        scene9EffectActive = false;
-        scene9WigglyActive = false;
-        scene9RefOverlayEl?.classList.remove("is-visible");
-        scene9RimRingEl?.classList.remove("is-visible");
-        cameraEls[7]?.style.setProperty("--hole-r", "0px");
-      }
-      if (idx !== 8) {
-        scene11EffectActive = false;
-        scene11GridBgEl?.classList.remove("is-visible");
-        scene11RefDecorEl?.classList.remove("is-visible");
-        if (scene11BlobEl) scene11BlobEl.style.opacity = "0";
-        cameraEls[8]?.style.setProperty("--s11-r", "120%");
-      }
-      if (idx !== 9) {
-        scene12EffectActive = false;
-        if (scene12RefOverlayEl) scene12RefOverlayEl.style.opacity = "0";
-      }
+      if (idx !== 7) { scene9EffectActive = false; scene9WigglyActive = false; scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible"); cameraEls[7]?.style.setProperty("--hole-r", "0px"); }
+      if (idx !== 8) { scene11EffectActive = false; scene11GridBgEl?.classList.remove("is-visible"); scene11RefDecorEl?.classList.remove("is-visible"); if (scene11GreyBlueEl) scene11GreyBlueEl.style.opacity = "0"; cameraEls[8]?.style.setProperty("--s11-r", "120%"); }
       if (idx === 4) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
       sceneEls.forEach((sec, i) => {
-        if (i === idx) {
-          sec.classList.remove("is-exiting", "is-active");
-          void sec.offsetWidth;
-          sec.classList.add("is-active");
-        } else if (i === prevIdx && sec.classList.contains("is-active")) {
-          sec.classList.add("is-exiting");
-          exitTimer = setTimeout(() => { sec.classList.remove("is-active", "is-exiting"); }, 850);
-        } else {
-          sec.classList.remove("is-active", "is-exiting");
-        }
+        if (i === idx) { sec.classList.remove("is-exiting", "is-active"); void sec.offsetWidth; sec.classList.add("is-active"); }
+        else if (i === prevIdx && sec.classList.contains("is-active")) { sec.classList.add("is-exiting"); exitTimer = setTimeout(() => { sec.classList.remove("is-active", "is-exiting"); }, 850); }
+        else { sec.classList.remove("is-active", "is-exiting"); }
       });
       if (playSound) SoundFX.playWhoosh(200, 440, 0.22);
       playVideosInContainer(sceneEls[idx]);
@@ -1632,8 +1208,32 @@
       if (idx === 6) updateScene7BHcut(0);
       if (idx === 7) updateScene9Effect(0);
       if (idx === 8) updateScene11Effect(0);
-      if (idx === 9) updateScene12Effect(0);
       applyIsometricCamera(idx, 0);
+    }
+
+    function jumpToIntro() {
+      totalElapsed = 0; activeCalloutKey = ""; lastDisplayedKm = -1; lastRouteIdx = -1;
+      smoothCenter = [...CYPRUS_CENTER];
+      clearScenes();
+      isPlaying = true;
+      togglePlayBtn.textContent = "PAUSE";
+      lastTime = performance.now();
+    }
+
+    function jumpToScene(idx) {
+      let acc = INTRO_DURATION;
+      for (let i = 0; i < idx; i++) acc += SCENE_DURATIONS[i];
+      totalElapsed = acc;
+      applyScene(idx, true);
+      isPlaying = true;
+      togglePlayBtn.textContent = "PAUSE";
+      lastTime = performance.now();
+    }
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY";
+      lastTime = performance.now();
     }
 
     function updateMapFlight(elapsedMs, dt) {
@@ -1643,9 +1243,7 @@
       if (idx !== lastRouteIdx) {
         lastRouteIdx = idx;
         const routeSrc = map.getSource("flight-route");
-        if (routeSrc) {
-          routeSrc.setData({ type: "Feature", geometry: { type: "LineString", coordinates: flightT === 0 ? [CYPRUS_CENTER, CYPRUS_CENTER] : arcCoords.slice(0, idx + 1) } });
-        }
+        if (routeSrc) routeSrc.setData({ type: "Feature", geometry: { type: "LineString", coordinates: flightT === 0 ? [CYPRUS_CENTER, CYPRUS_CENTER] : arcCoords.slice(0, idx + 1) } });
       }
       const arrivedBD = flightT >= 0.99;
       const targetCenter = flightT === 0 ? CYPRUS_CENTER : (arrivedBD ? BD_CENTER : arcCoords[idx]);
@@ -1668,45 +1266,25 @@
         totalElapsed += dt;
         if (totalElapsed < INTRO_DURATION) {
           if (currentScene !== -1) clearScenes();
+          updateSceneHud();
         } else {
-          if (currentScene === -1) {
-            applyScene(0, true);
-          } else {
+          if (currentScene === -1) applyScene(0, true);
+          else {
             elapsedInScene += dt;
             const dur = SCENE_DURATIONS[currentScene];
-
-            if (currentScene === 4) {
-              updateScene6Timeline(elapsedInScene);
-            }
-            if (currentScene === 5) {
-              updateScene7Wipe(elapsedInScene);
-            }
-            if (currentScene === 6) {
-              updateScene7BHcut(elapsedInScene);
-            }
-            if (currentScene === 7) {
-              updateScene9Effect(elapsedInScene);
-            }
-            if (currentScene === 8) {
-              updateScene11Effect(elapsedInScene);
-            }
-            if (currentScene === 9) {
-              updateScene12Effect(elapsedInScene);
-            }
-
+            if (currentScene === 4) updateScene6Timeline(elapsedInScene);
+            if (currentScene === 5) updateScene7Wipe(elapsedInScene);
+            if (currentScene === 6) updateScene7BHcut(elapsedInScene);
+            if (currentScene === 7) updateScene9Effect(elapsedInScene);
+            if (currentScene === 8) updateScene11Effect(elapsedInScene);
             applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
             updateSceneHud();
-
-            if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) {
-              sceneEls[currentScene]?.classList.add("is-exiting");
-            }
+            if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) sceneEls[currentScene]?.classList.add("is-exiting");
             if (elapsedInScene >= dur) {
               const next = currentScene + 1;
               if (next >= SCENE_DURATIONS.length) {
                 totalElapsed = 0; activeCalloutKey = ""; lastDisplayedKm = -1; lastRouteIdx = -1; smoothCenter = [...CYPRUS_CENTER]; clearScenes();
-              } else {
-                applyScene(next, true);
-              }
+              } else applyScene(next, true);
             }
           }
         }
@@ -1723,12 +1301,13 @@
     const togglePlayBtn = document.getElementById("togglePlayBtn");
     const soundBtn = document.getElementById("soundBtn");
     const restartBtn = document.getElementById("restartBtn");
-    togglePlayBtn.addEventListener("click", () => { isPlaying = !isPlaying; togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY"; lastTime = performance.now(); });
+
+    // Click on 12:16 screen to Pause / Resume
+    canvasStageEl.addEventListener("click", () => togglePlayPause());
+
+    togglePlayBtn.addEventListener("click", () => togglePlayPause());
     soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
-    restartBtn.addEventListener("click", () => {
-      totalElapsed = 0; activeCalloutKey = ""; lastDisplayedKm = -1; lastRouteIdx = -1; smoothCenter = [...CYPRUS_CENTER];
-      isPlaying = true; togglePlayBtn.textContent = "PAUSE"; lastTime = performance.now(); clearScenes();
-    });
+    restartBtn.addEventListener("click", () => jumpToIntro());
 
     clearScenes(); updateFlightDistanceHud(0); updateCountryCallout(0); updateCameraDebugHud(0);
     requestAnimationFrame(loop);
