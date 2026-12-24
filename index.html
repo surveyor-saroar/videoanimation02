@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Full 12:16 Isometric Video Scenes</title>
+  <title>Map + Scene 6, 11 & 12 (Rotating Video Icon)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
-    /* 3-Layer Wave Ripple at Tanguar Haor (Yellow -> Green -> Blue) */
+    /* 3-Layer Wave Ripple (Yellow -> Green -> Blue) */
     .haor-wave-overlay {
       position: fixed;
       left: 0;
@@ -80,7 +80,7 @@
       100% { transform: scale(3.6); opacity: 0; border-width: 1px; }
     }
 
-    /* Scene 12: Video Icon Reveal over Tanguar Haor (No text) */
+    /* Scene 12: Video Icon Reveal + Reduced Gap Arrow + Rotation */
     .haor-video-icon-card {
       position: fixed;
       left: 50%;
@@ -92,12 +92,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transform: translate3d(-50%, -44%, 0) scale(0.6);
-      transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+      transform: translate3d(-50%, -44%, 0) scale(0.6) rotate(90deg);
+      transition: opacity 0.35s ease;
+      will-change: transform, opacity;
     }
     .haor-video-icon-card.is-visible {
       opacity: 1;
-      transform: translate3d(-50%, -50%, 0) scale(1);
     }
     .haor-video-ring {
       position: relative;
@@ -137,13 +138,13 @@
     .haor-video-arrow {
       width: 58px;
       height: 36px;
-      margin-top: 14px;
+      margin-top: 4px; /* বৃত্ত থেকে অ্যারোর দূরত্ব কমিয়ে দেওয়া হয়েছে */
       display: block;
       overflow: visible;
       filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
     }
 
-    /* Bangladesh Specific Spot Video Marker (tip anchored at exact map location) */
+    /* Bangladesh Specific Spot Video Marker (Scene 11) */
     .bd-spot-video-marker {
       position: fixed;
       left: 0; top: 0;
@@ -372,17 +373,6 @@
     .iso-scene.is-active .transition-glow-overlay { animation: bgTransitionGlowBurst 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
     @keyframes bgTransitionGlowBurst { 0% { opacity: 0; transform: scale(0.95); } 28% { opacity: 0.9; transform: scale(1.04); } 68% { opacity: 0.35; transform: scale(1.01); } 100% { opacity: 0; transform: scale(1); } }
 
-    .tiles-mirror-overlay {
-      position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
-      z-index: 15; pointer-events: none; overflow: hidden;
-    }
-    .mirror-tile {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(250, 204, 21, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%);
-      border: 0.5px solid rgba(255, 255, 255, 0.12); opacity: 0;
-    }
-    .iso-scene.is-active .mirror-tile { animation: tileCenterFade 1.2s ease 1 forwards; }
-    @keyframes tileCenterFade { 0% { opacity: 0.55; } 50% { opacity: 0.22; } 100% { opacity: 0.04; } }
-
     .normal-bg-title {
       position: relative; z-index: 26; width: 94%; margin-top: 0.85in; margin-bottom: 10px;
       text-align: center; pointer-events: none; flex-shrink: 0;
@@ -406,60 +396,20 @@
 
     .title-stages-wrap { position: relative; width: 100%; min-height: 68px; display: flex; align-items: flex-start; justify-content: center; }
     .title-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; opacity: 0; transform: translateY(10px); }
-    #scene1.is-active .title-stage-1 { animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards; }
-    .iso-scene:not(#scene1).is-active .title-stage-1 { animation: titleStage1ThreeSec 3s cubic-bezier(0.22, 1, 0.36, 1) 1s forwards; }
-    .iso-scene:not(#scene1).is-active .title-stage-2 { animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 4s forwards; }
+    .iso-scene.is-active .title-stage-1 { animation: titleStage1ThreeSec 4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards; }
+    .iso-scene.is-active .title-stage-2 { animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 5.5s forwards; }
     @keyframes titleHoldUntilEnd { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
     @keyframes titleStage1ThreeSec { 0% { opacity: 0; transform: translateY(10px); } 10% { opacity: 1; transform: translateY(0); } 90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-8px); } }
     .title-para-main { font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 20px; font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95); }
     .title-para-sub { margin-top: 3px; font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 13.5px; font-weight: 600; color: rgba(255, 255, 255, 0.94); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
     .yellow-sweep-word { position: relative; display: inline-block; padding: 0 5px; color: #ffffff; z-index: 1; }
     .yellow-sweep-word::before { content: ""; position: absolute; inset: 2px 0; background: #facc15; border-radius: 4px; z-index: -1; transform: scaleX(0); transform-origin: left center; }
-    .iso-scene.is-active .title-stage-1 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.15s 1 forwards; }
-    .iso-scene.is-active .title-stage-1 .yellow-sweep-word { animation: singleWordInkShift 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.15s 1 forwards; }
-    .iso-scene:not(#scene1).is-active .title-stage-2 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) 4.15s 1 forwards; }
-    .iso-scene:not(#scene1).is-active .title-stage-2 .yellow-sweep-word { animation: singleWordInkShift 0.8s cubic-bezier(0.22, 1, 0.36, 1) 4.15s 1 forwards; }
+    .iso-scene.is-active .title-stage-1 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.7s 1 forwards; }
+    .iso-scene.is-active .title-stage-1 .yellow-sweep-word { animation: singleWordInkShift 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.7s 1 forwards; }
+    .iso-scene.is-active .title-stage-2 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) 5.7s 1 forwards; }
+    .iso-scene.is-active .title-stage-2 .yellow-sweep-word { animation: singleWordInkShift 0.8s cubic-bezier(0.22, 1, 0.36, 1) 5.7s 1 forwards; }
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
-
-    /* SCENE 2 (10s): Safety Strips -> Video On Top */
-    .s2-shutter-band {
-      position: absolute; left: 0; width: 100%; height: 33.34%; z-index: 9;
-      background: #ffffff; pointer-events: none;
-      transform: translate3d(-105%, 0, 0);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
-    }
-    .s2-shutter-top { top: 0; }
-    .s2-shutter-mid { top: 33.33%; }
-    .s2-shutter-bot { top: 66.66%; }
-    .s2-white-flash { position: absolute; inset: 0; z-index: 14; pointer-events: none; background: #ffffff; opacity: 0; }
-    .s2-video-top {
-      position: absolute; inset: 0; z-index: 18; overflow: hidden;
-      opacity: 0; transform: scale(1.04);
-      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .s2-video-top video { width: 100%; height: 100%; object-fit: cover; object-position: center center; filter: grayscale(100%) contrast(1.08); }
-    .s2-grid-lines {
-      position: absolute; inset: 0; z-index: 19; pointer-events: none;
-      display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(3, 1fr);
-      opacity: 0; transition: opacity 0.35s ease;
-    }
-    .s2-grid-lines span { border-right: 1.5px solid rgba(255, 255, 255, 0.78); border-bottom: 1.5px solid rgba(255, 255, 255, 0.78); }
-    .s2-color-wash {
-      position: absolute; inset: 0; z-index: 20; pointer-events: none;
-      background: linear-gradient(125deg, rgba(15, 23, 42, 0.22) 0%, rgba(79, 70, 229, 0.28) 52%, rgba(99, 102, 241, 0.72) 100%);
-      opacity: 0; transition: opacity 0.45s ease;
-    }
-    .s2-text-bar {
-      position: absolute; left: 0; bottom: 0; width: 100%; height: 22%; z-index: 24; pointer-events: none;
-      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.68) 38%, rgba(255,255,255,0.88) 100%);
-      display: flex; flex-direction: column; justify-content: flex-end; padding: 0 24px 22px;
-      opacity: 0; transform: translateY(22px); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .s2-title-top { font-family: 'Oswald', 'Inter', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: 1px; color: #a855f7; text-transform: uppercase; }
-    .s2-title-bottom { font-family: 'Anton', 'Oswald', sans-serif; font-size: 46px; font-weight: 800; line-height: 0.96; letter-spacing: 1px; color: #7c3aed; text-transform: uppercase; }
-    .s2-text-bar.is-pink .s2-title-top { color: #ec4899; }
-    .s2-text-bar.is-pink .s2-title-bottom { color: #db2777; }
 
     /* Scene 6 */
     #scene6 { justify-content: flex-start; }
@@ -509,36 +459,6 @@
     .meter-drop-item { opacity: 0; transform: translateY(-20px); transition: opacity 0.35s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
     .meter-drop-item.is-dropped { opacity: 1; transform: translateY(0); }
 
-    .iso-camera {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      display: flex; align-items: center; justify-content: center;
-      transform-style: preserve-3d; overflow: hidden;
-      transform: rotateX(24deg) rotateZ(-12deg) translate3d(-2%, 3%, -10px) scale(1.4);
-      transform-origin: center center;
-      will-change: transform, opacity, mask-image, -webkit-mask-image, clip-path;
-      z-index: 6;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Scene 7 */
-    #scene7 .iso-camera {
-      --wipe-pos: 0%; --wipe-feather: 24%;
-      -webkit-mask-image: linear-gradient(150deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))), rgba(0,0,0,0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)), rgba(0,0,0,0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)), rgba(0,0,0,1) var(--wipe-pos), rgba(0,0,0,1) 100%);
-      mask-image: linear-gradient(150deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) max(0%, calc(var(--wipe-pos) - var(--wipe-feather))), rgba(0,0,0,0.35) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.55)), rgba(0,0,0,0.78) max(0%, calc(var(--wipe-pos) - var(--wipe-feather) * 0.2)), rgba(0,0,0,1) var(--wipe-pos), rgba(0,0,0,1) 100%);
-    }
-
-    /* Scene 9 */
-    #scene9 .iso-camera {
-      --hole-r: 0px;
-      -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0px, rgba(0,0,0,0) var(--hole-r), rgba(0,0,0,1) calc(var(--hole-r) + 1.5px), rgba(0,0,0,1) 100%);
-      mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0px, rgba(0,0,0,0) var(--hole-r), rgba(0,0,0,1) calc(var(--hole-r) + 1.5px), rgba(0,0,0,1) 100%);
-    }
-    .scene9-ref-overlay { position: absolute; inset: 0; z-index: 19; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; }
-    .scene9-ref-overlay.is-visible { opacity: 1; }
-    .scene9-ref-overlay svg { width: 100%; height: 100%; display: block; overflow: visible; }
-    .scene9-rim-ring { opacity: 0; transition: opacity 0.25s ease; }
-    .scene9-rim-ring.is-visible { opacity: 1; }
-
     /* SCENE 11 & SCENE 12: Transparent over Map */
     #scene11, #scene12 {
       background: transparent;
@@ -563,23 +483,6 @@
       transform: scale(0); opacity: 0;
       will-change: transform, opacity;
     }
-
-    .feather-split-seam {
-      position: absolute; inset: -25%; z-index: 8; pointer-events: none; opacity: 0; --seam-pos: 50%;
-      background: linear-gradient(150deg, transparent calc(var(--seam-pos) - 12%), rgba(255,255,255,0.14) calc(var(--seam-pos) - 4%), rgba(250,204,21,0.24) var(--seam-pos), rgba(255,255,255,0.14) calc(var(--seam-pos) + 4%), transparent calc(var(--seam-pos) + 12%));
-      filter: blur(18px); mix-blend-mode: screen; transition: opacity 0.25s ease;
-    }
-
-    .iso-video-12x16 {
-      position: relative; width: 100%; height: 100%; object-fit: cover; object-position: center center;
-      background: #0b1120; transform-origin: center center; opacity: 0;
-      filter: blur(20px) brightness(1.12); transform: translate3d(0, 0, 16px) scale(1.19);
-      will-change: transform, opacity, filter;
-    }
-    .iso-scene.is-active .iso-video-12x16 { animation: isoVideoCenterFadeIn 1.1s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
-    .iso-scene.is-exiting .iso-video-12x16 { animation: isoVideoCenterFadeOut 0.85s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
-    @keyframes isoVideoCenterFadeIn { 0% { opacity: 0; filter: blur(20px) brightness(1.12); transform: translate3d(0, 0, 16px) scale(1.19); } 55% { opacity: 0.85; filter: blur(5px) brightness(1.03); transform: translate3d(0, 0, 16px) scale(1.17); } 100% { opacity: 1; filter: blur(0px) brightness(1); transform: translate3d(0, 0, 16px) scale(1.16); } }
-    @keyframes isoVideoCenterFadeOut { 0% { opacity: 1; filter: blur(0px) brightness(1); transform: translate3d(0, 0, 16px) scale(1.16); } 55% { opacity: 0.45; filter: blur(9px) brightness(1.05); transform: translate3d(0, 0, 16px) scale(1.18); } 100% { opacity: 0; filter: blur(22px) brightness(1.14); transform: translate3d(0, 0, 16px) scale(1.2); } }
 
     .camera-debug-hud {
       position: fixed; bottom: 14px; left: 18px; z-index: 40; min-width: 158px; padding: 8px 11px;
@@ -607,14 +510,14 @@
   <div id="map"></div>
   <div class="map-vignette"></div>
 
-  <!-- 3-Layer Wave Ripple at Tanguar Haor (Yellow -> Green -> Blue) -->
+  <!-- 3-Layer Wave Ripple (Yellow -> Green -> Blue) -->
   <div class="haor-wave-overlay" id="haorWaveOverlay" aria-hidden="true">
     <span class="haor-wave-ring wave-yellow"></span>
     <span class="haor-wave-ring wave-green"></span>
     <span class="haor-wave-ring wave-blue"></span>
   </div>
 
-  <!-- Scene 12: Video Icon Reveal over Tanguar Haor (No text, arrow below ring with gap) -->
+  <!-- Scene 12: Video Icon Reveal + Arrow (Close gap, rotates 90° -> -90° per place) -->
   <div class="haor-video-icon-card" id="haorVideoIconCard" aria-hidden="true">
     <div class="haor-video-ring">
       <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline></video>
@@ -627,7 +530,7 @@
     </svg>
   </div>
 
-  <!-- Bangladesh Specific Spot Video Marker (tip anchored at exact map location) -->
+  <!-- Bangladesh Specific Spot Video Marker (Scene 11) -->
   <div class="bd-spot-video-marker" id="bdSpotVideoMarker" aria-hidden="true">
     <div class="bd-spot-circle">
       <video id="bdSpotVideo" src="video01.mp4" autoplay loop muted playsinline></video>
@@ -643,7 +546,7 @@
     <span class="flight-distance-unit">কিঃমিঃ</span>
   </div>
 
-  <!-- Previous Two-Country Map Callout (Kept intact) -->
+  <!-- Previous Two-Country Map Callout -->
   <div class="country-callout-stage" aria-hidden="true">
     <div class="country-callout" id="countryCallout">
       <svg viewBox="0 0 440 230" fill="none">
@@ -668,73 +571,6 @@
 
   <div class="landscape-stage">
     <div class="canvas-9x16" id="canvasStage" title="ক্লিক করে পজ / প্লে করুন">
-      <!-- SCENE 1 -->
-      <section class="iso-scene" id="scene1">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap"><div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div></div>
-        </div>
-        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
-      </section>
-
-      <!-- SCENE 2 (10s) -->
-      <section class="iso-scene" id="scene2">
-        <div class="s2-shutter-band s2-shutter-top" id="s2ShutterTop"></div>
-        <div class="s2-shutter-band s2-shutter-mid" id="s2ShutterMid"></div>
-        <div class="s2-shutter-band s2-shutter-bot" id="s2ShutterBot"></div>
-        <div class="s2-white-flash" id="s2WhiteFlash"></div>
-        <div class="s2-video-top" id="s2VideoTop"><video src="video01.mp4" autoplay loop muted playsinline></video></div>
-        <div class="s2-grid-lines" id="s2GridLines">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
-        <div class="s2-color-wash" id="s2ColorWash"></div>
-        <div class="s2-text-bar" id="s2TextBar">
-          <div class="s2-title-top" id="s2TitleTop">AFTER</div>
-          <div class="s2-title-bottom" id="s2TitleBottom">EFFECTS</div>
-        </div>
-      </section>
-
-      <!-- SCENE 4 -->
-      <section class="iso-scene" id="scene4">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
-      </section>
-
-      <!-- SCENE 5 -->
-      <section class="iso-scene" id="scene5">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="video01.mp4" autoplay loop muted playsinline></video></div>
-      </section>
-
       <!-- SCENE 6 -->
       <section class="iso-scene" id="scene6">
         <div class="normal-bg-title">
@@ -783,51 +619,6 @@
         </div>
       </section>
 
-      <!-- SCENE 7 -->
-      <section class="iso-scene" id="scene7">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="feather-split-seam" id="scene7Seam" aria-hidden="true"></div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
-      </section>
-
-      <!-- SCENE 9 -->
-      <section class="iso-scene" id="scene9">
-        <div class="transition-glow-overlay"></div>
-        <div class="tiles-mirror-overlay"><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span><span class="mirror-tile"></span></div>
-        <div class="normal-bg-title">
-          <div class="guest-bird-block">
-            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
-            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
-          </div>
-          <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">উষ্ণ আবহাওয়ার সন্ধানে হাজার <span class="yellow-sweep-word">হাজার</span></p><p class="title-para-sub">কিলোমিটার পাড়ি দিয়ে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">এশিয়া ও আফ্রিকার <span class="yellow-sweep-word">বিভিন্ন</span></p><p class="title-para-sub">দেশে চলে আসে</p></div>
-          </div>
-        </div>
-        <div class="scene9-ref-overlay" id="scene9RefOverlay" aria-hidden="true">
-          <svg viewBox="0 0 1200 1600" preserveAspectRatio="none" fill="none">
-            <line x1="0" y1="533" x2="1200" y2="533" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
-            <line x1="0" y1="1066" x2="1200" y2="1066" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
-            <line x1="400" y1="0" x2="400" y2="1600" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
-            <line x1="800" y1="0" x2="800" y2="1600" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
-            <circle cx="600" cy="800" r="190" stroke="rgba(255,255,255,0.78)" stroke-width="3" />
-            <circle class="scene9-rim-ring" id="scene9RimRing" cx="600" cy="800" r="193" stroke="#facc15" stroke-width="3" />
-          </svg>
-        </div>
-        <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
-      </section>
-
       <!-- SCENE 11: Transparent Background over Map -->
       <section class="iso-scene" id="scene11">
         <div class="s11-slide s11-slide-1" id="s11Slide1">
@@ -855,7 +646,7 @@
         </div>
       </section>
 
-      <!-- SCENE 12: Flight to Tanguar Haor -> 3-Layer Wave -> Video Icon (with Title & Yellow Sweep) -->
+      <!-- SCENE 12: 2 Places × 6s = 12s (2s at 90°, then 4s slow rotate to -90°) -->
       <section class="iso-scene" id="scene12">
         <div class="transition-glow-overlay"></div>
         <div class="normal-bg-title">
@@ -865,7 +656,7 @@
           </div>
           <div class="title-stages-wrap">
             <div class="title-stage title-stage-1"><p class="title-para-main">বাংলাদেশের হাওরে উড়ে আসে <span class="yellow-sweep-word">পাখি</span></p><p class="title-para-sub">টাঙ্গুয়ার হাওরের আকাশে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">শীতের আশ্রয়ে টাঙ্গুয়ার <span class="yellow-sweep-word">হাওর</span></p><p class="title-para-sub">সুনামগঞ্জ, বাংলাদেশ</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">শীতের আশ্রয়ে সুন্দরবন ও <span class="yellow-sweep-word">হাওর</span></p><p class="title-para-sub">বাংলাদেশ</p></div>
           </div>
         </div>
       </section>
@@ -884,7 +675,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 90.2s</div>
+      <div class="time-label" id="timeLabel">0.0s / 37.0s</div>
     </div>
   </div>
 
@@ -893,7 +684,7 @@
     const BD_CENTER = [90.3563, 23.6850];
     const TANGUAR_HAOR = [91.0881287658387, 25.14534833854362];
     const BD_SPOTS = [
-      { name: "টাঙ্গুয়ার হাওর", coords: [91.05, 25.18], video: "video01.mp4" },
+      { name: "টাঙ্গুয়ার হাওর", coords: TANGUAR_HAOR, video: "video01.mp4" },
       { name: "সুন্দরবন", coords: [89.55, 21.95], video: "paki01.mp4" }
     ];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -993,28 +784,14 @@
       return { playWhoosh, playTick, playNodePop, playMeterDrop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene9", "scene11", "scene12"].map(id => document.getElementById(id));
-    const sceneNumbers = [1, 2, 4, 5, 6, 7, 9, 11, 12];
+    // শুধু সিন 6, সিন 11 এবং সিন 12 রাখা হয়েছে (সিন 1,2,3,4,5,7,8,9,10 মুছে ফেলা হয়েছে)
+    const sceneEls = ["scene6", "scene11", "scene12"].map(id => document.getElementById(id));
+    const sceneNumbers = [6, 11, 12];
     const INTRO_DURATION = 7000;
-    const SCENE_DURATIONS = [3800, 10000, 6000, 3200, 10000, 15600, 15600, 8000, 8000];
+    const SCENE_DURATIONS = [10000, 8000, 12000]; // Scene 12 = 12s (2 places × 6s)
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
-    const cameraEls = sceneEls.map(el => el.querySelector("[data-camera]"));
-
-    // Scene 2
-    const s2VideoTopEl = document.getElementById("s2VideoTop");
-    const s2ColorWashEl = document.getElementById("s2ColorWash");
-    const s2ShutterTopEl = document.getElementById("s2ShutterTop");
-    const s2ShutterMidEl = document.getElementById("s2ShutterMid");
-    const s2ShutterBotEl = document.getElementById("s2ShutterBot");
-    const s2GridLinesEl = document.getElementById("s2GridLines");
-    const s2WhiteFlashEl = document.getElementById("s2WhiteFlash");
-    const s2TextBarEl = document.getElementById("s2TextBar");
-    const s2TitleTopEl = document.getElementById("s2TitleTop");
-    const s2TitleBottomEl = document.getElementById("s2TitleBottom");
-
-    // Scene 11, 12 & BD Spot Video Marker
     const s11Slide1El = document.getElementById("s11Slide1");
     const s11Slide2El = document.getElementById("s11Slide2");
     const s11PurpleWipeEl = document.getElementById("s11PurpleWipe");
@@ -1025,10 +802,8 @@
     const bdSpotVideoEl = document.getElementById("bdSpotVideo");
     const bdSpotLabelEl = document.getElementById("bdSpotLabel");
     let activeBdSpotIndex = -1;
+    let activeS12SpotIndex = -1;
 
-    const scene7SeamEl = document.getElementById("scene7Seam");
-    const scene9RefOverlayEl = document.getElementById("scene9RefOverlay");
-    const scene9RimRingEl = document.getElementById("scene9RimRing");
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
     const scene6TempMeterEl = document.getElementById("scene6TempMeter");
     const meterDropItems = Array.from(document.querySelectorAll(".meter-drop-item"));
@@ -1123,9 +898,10 @@
       countryCalloutEl.classList.toggle("is-exiting", exiting);
     }
 
+    // Scene 11 is index 1
     function updateBdSpotVideoMarker(elapsedMs, sceneMs) {
       const arrivedBD = elapsedMs >= 5000;
-      const inScene11 = currentScene === 7;
+      const inScene11 = currentScene === 1;
       if (!arrivedBD || !inScene11 || !bdSpotMarkerEl) {
         activeBdSpotIndex = -1;
         bdSpotMarkerEl?.classList.remove("is-visible");
@@ -1148,33 +924,54 @@
       bdSpotMarkerEl.classList.add("is-visible");
     }
 
+    // Scene 12 is index 2: 2 places × 6000ms = 12000ms
+    // Each place: 0..2000ms fixed at 90deg, 2000..6000ms slowly rotate 90deg -> -90deg
     function updateHaorWaveAndVideoIcon(elapsedMs, sceneMs) {
       const flightStartedToBD = elapsedMs >= 5000;
       if (!flightStartedToBD || !haorWaveOverlayEl) {
         haorWaveOverlayEl?.classList.remove("is-active");
         haorVideoIconCardEl?.classList.remove("is-visible");
+        activeS12SpotIndex = -1;
         return;
       }
-      const projected = map.project(TANGUAR_HAOR);
+
+      const inScene12 = currentScene === 2;
+      const spotIndex = inScene12 ? (sceneMs >= 6000 ? 1 : 0) : 0;
+      const activeSpot = BD_SPOTS[spotIndex];
+
+      const projected = map.project(activeSpot.coords);
       haorWaveOverlayEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
       haorWaveOverlayEl.classList.add("is-active");
 
-      const inScene12 = currentScene === 8;
-      const showVideoIcon = inScene12 && sceneMs >= 2200 && sceneMs < 7600;
-      if (showVideoIcon && !haorVideoIconCardEl?.classList.contains("is-visible")) {
-        haorVideoEl?.play().catch(() => {});
-        SoundFX.playTick(840, 0.08);
+      if (!inScene12 || !haorVideoIconCardEl) {
+        haorVideoIconCardEl?.classList.remove("is-visible");
+        activeS12SpotIndex = -1;
+        return;
       }
-      haorVideoIconCardEl?.classList.toggle("is-visible", showVideoIcon);
-    }
 
-    function playVideosInContainer(el) {
-      el?.querySelectorAll("video").forEach(v => { v.muted = true; v.play().catch(() => {}); });
+      if (spotIndex !== activeS12SpotIndex) {
+        activeS12SpotIndex = spotIndex;
+        if (haorVideoEl && haorVideoEl.getAttribute("src") !== activeSpot.video) {
+          haorVideoEl.src = activeSpot.video;
+          haorVideoEl.muted = true;
+        }
+        haorVideoEl?.play().catch(() => {});
+        SoundFX.playTick(spotIndex === 0 ? 840 : 960, 0.08);
+      }
+
+      const localMs = sceneMs % 6000;
+      let angleDeg = 90;
+      if (localMs >= 2000) {
+        const p = Math.min(1, (localMs - 2000) / 4000);
+        angleDeg = lerp(90, -90, smoothstep(p));
+      }
+
+      haorVideoIconCardEl.classList.add("is-visible");
+      haorVideoIconCardEl.style.transform = `translate3d(-50%, -50%, 0) scale(1) rotate(${angleDeg.toFixed(2)}deg)`;
     }
 
     let currentScene = -1, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null;
     let smoothCenter = [...CYPRUS_CENTER], smoothPitch = 24, smoothZoom = 4.8, lastRouteIdx = -1, exitTimer = null;
-    let scene7WipeActive = false, scene9EffectActive = false, scene9WigglyActive = false;
     let s6NodeSoundMask = 0, s6MeterShown = false, s6DropSoundMask = 0;
 
     function resetScene6Timeline() {
@@ -1224,27 +1021,6 @@
       updateActiveSceneButton();
     }
 
-    function updateScene2Slideshow(sceneMs) {
-      if (!s2ShutterTopEl) return;
-      const inSecondHalf = sceneMs >= 5000;
-      const t = inSecondHalf ? sceneMs - 5000 : sceneMs;
-      if (s2TitleTopEl && s2TitleBottomEl && s2TextBarEl) {
-        if (!inSecondHalf) { s2TitleTopEl.textContent = "AFTER"; s2TitleBottomEl.textContent = "EFFECTS"; s2TextBarEl.classList.remove("is-pink"); }
-        else { s2TitleTopEl.textContent = "EASY"; s2TitleBottomEl.textContent = "TUTORIAL"; s2TextBarEl.classList.add("is-pink"); }
-      }
-      const midIn = t >= 120, topBotIn = t >= 360;
-      s2ShutterMidEl.style.transform = midIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
-      s2ShutterTopEl.style.transform = topBotIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
-      s2ShutterBotEl.style.transform = topBotIn ? "translate3d(0, 0, 0)" : "translate3d(-105%, 0, 0)";
-      const flash = (t >= 520 && t < 950) ? (1 - (t - 520) / 430) * 0.92 : 0;
-      if (s2WhiteFlashEl) s2WhiteFlashEl.style.opacity = flash.toFixed(2);
-      const videoOnTop = t >= 650;
-      if (s2VideoTopEl) { s2VideoTopEl.style.opacity = videoOnTop ? "1" : "0"; s2VideoTopEl.style.transform = videoOnTop ? "scale(1)" : "scale(1.04)"; }
-      if (s2GridLinesEl) s2GridLinesEl.style.opacity = t >= 850 ? "1" : "0";
-      if (s2ColorWashEl) s2ColorWashEl.style.opacity = t >= 1400 ? "1" : "0";
-      if (s2TextBarEl) { const showText = t >= 1300; s2TextBarEl.style.opacity = showText ? "1" : "0"; s2TextBarEl.style.transform = showText ? "translateY(0)" : "translateY(22px)"; }
-    }
-
     function updateScene11Ref(sceneMs) {
       if (!s11Slide1El || !s11Slide2El || !s11PurpleWipeEl) return;
       const inSlide2 = sceneMs >= 4350;
@@ -1261,79 +1037,33 @@
       }
     }
 
-    function updateScene7Wipe(sceneMs) {
-      const cam = cameraEls[5]; if (!cam) return;
-      const START_WIPE = 3000, ENTER_DUR = 600, HOLD_DUR = 10000, RETURN_DUR = 1600;
-      const HOLD_START = START_WIPE + ENTER_DUR, RETURN_START = HOLD_START + HOLD_DUR, RETURN_END = RETURN_START + RETURN_DUR;
-      let wipePos = 0, seamOpacity = 0;
-      if (sceneMs < START_WIPE) { wipePos = 0; seamOpacity = 0; scene7WipeActive = false; }
-      else if (sceneMs < HOLD_START) { const t = (sceneMs - START_WIPE) / ENTER_DUR; wipePos = lerp(0, 56, 1 - Math.pow(1 - t, 3)); seamOpacity = Math.sin(t * Math.PI) * 0.85; scene7WipeActive = true; }
-      else if (sceneMs < RETURN_START) { wipePos = 56; seamOpacity = 0.45; scene7WipeActive = true; }
-      else if (sceneMs < RETURN_END) { const t = (sceneMs - RETURN_START) / RETURN_DUR; const smooth = smoothstep(t); wipePos = lerp(56, 0, smooth); seamOpacity = (1 - smooth) * 0.5; scene7WipeActive = t < 0.96; }
-      else { wipePos = 0; seamOpacity = 0; scene7WipeActive = false; }
-      cam.style.setProperty("--wipe-pos", `${wipePos.toFixed(2)}%`);
-      cam.style.setProperty("--wipe-feather", "24%");
-      if (scene7SeamEl) { scene7SeamEl.style.setProperty("--seam-pos", `${wipePos.toFixed(2)}%`); scene7SeamEl.style.opacity = seamOpacity.toFixed(2); }
-    }
-
-    function updateScene9Effect(sceneMs) {
-      const cam = cameraEls[6]; if (!cam) return;
-      const CIRCLE_START = 3000, CIRCLE_END = 10000, HOLE_START = 4000, HOLE_END = 11000, WIGGLE_END = 13200;
-      scene9RefOverlayEl?.classList.toggle("is-visible", sceneMs >= CIRCLE_START && sceneMs < CIRCLE_END);
-      let holeRadiusPx = 0, rimVisible = false; scene9EffectActive = false; scene9WigglyActive = false;
-      if (sceneMs >= HOLE_START && sceneMs < HOLE_END) {
-        holeRadiusPx = lerp(0, 142, smoothstep(Math.min(1, (sceneMs - HOLE_START) / 450))); rimVisible = true; scene9EffectActive = true;
-      } else if (sceneMs >= HOLE_END && sceneMs < WIGGLE_END) {
-        const tOut = Math.min(1, (sceneMs - HOLE_END) / (WIGGLE_END - HOLE_END));
-        holeRadiusPx = lerp(142, 0, smoothstep(tOut)); rimVisible = tOut < 0.35; scene9EffectActive = true; scene9WigglyActive = true;
-      }
-      cam.style.setProperty("--hole-r", `${holeRadiusPx.toFixed(1)}px`);
-      scene9RimRingEl?.classList.toggle("is-visible", rimVisible);
-    }
-
-    function applyIsometricCamera(idx, p) {
-      const cam = cameraEls[idx]; if (!cam) return;
-      const wave = Math.sin(p * Math.PI);
-      const dropY = (idx === 5 && scene7WipeActive) ? 6 : 3;
-      let wiggleX = 0, wiggleY = 0, wiggleRot = 0;
-      if (idx === 6 && scene9WigglyActive) {
-        const t = elapsedInScene * 0.032;
-        wiggleX = Math.sin(t * 2.1) * 2.6; wiggleY = Math.cos(t * 2.7) * 2.2; wiggleRot = Math.sin(t * 1.8) * 2.4;
-      }
-      cam.style.transform = `rotateX(${(24 + wave * 1.5).toFixed(2)}deg) rotateZ(${(-12 + p * 3 + wiggleRot).toFixed(2)}deg) translate3d(${(-2 + (p - 0.5) * 1.5 + wiggleX).toFixed(2)}%, ${(dropY + (0.5 - p) * 1.2 + wiggleY).toFixed(2)}%, ${(wave * 4).toFixed(1)}px) scale(${(1.4 + wave * 0.03).toFixed(3)})`;
-    }
-
     function updateCameraDebugHud(elapsedMs) {
       if (!dbgSourceEl) return;
-      if (currentScene === -1 || currentScene === 4) {
-        dbgSourceEl.textContent = currentScene === 4 ? (elapsedInScene < 5000 ? "SCENE 6 (NODES 1-3s)" : "SCENE 6 (METER 5-7s)") : "MAP CAMERA (0–7s)";
+      if (currentScene === -1 || currentScene === 0) {
+        dbgSourceEl.textContent = currentScene === 0 ? (elapsedInScene < 5000 ? "SCENE 6 (NODES 1-3s)" : "SCENE 6 (METER 5-7s)") : "MAP CAMERA (0–7s)";
+        dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
+        dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
+      } else if (currentScene === 1) {
+        dbgSourceEl.textContent = elapsedInScene < 4350 ? "SCENE 11 (HAOR)" : "SCENE 11 (SUNDARBAN)";
         dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
       } else {
-        const dur = SCENE_DURATIONS[currentScene] || 1;
-        const p = Math.min(1, elapsedInScene / dur);
-        const wave = Math.sin(p * Math.PI);
-        if (currentScene === 1) dbgSourceEl.textContent = elapsedInScene < 5000 ? "SCENE 2 (SHUTTER->VID)" : "SCENE 2 (GRID PART 2)";
-        else if (currentScene === 5 && scene7WipeActive) dbgSourceEl.textContent = "SCENE 7 (60° TL WIPE)";
-        else if (currentScene === 6 && scene9WigglyActive) dbgSourceEl.textContent = "SCENE 9 (WIGGLY RETURN)";
-        else if (currentScene === 6 && scene9EffectActive) dbgSourceEl.textContent = "SCENE 9 (CIRCLE HOLE)";
-        else if (currentScene === 7) dbgSourceEl.textContent = elapsedInScene < 4350 ? "BD SPOT 1 (HAOR)" : "BD SPOT 2 (SUNDARBAN)";
-        else if (currentScene === 8) dbgSourceEl.textContent = elapsedInScene < 2200 ? "SCENE 12 (3-WAVE)" : "SCENE 12 (VIDEO ICON)";
-        else dbgSourceEl.textContent = `ISO SCENE ${sceneNumbers[currentScene]}`;
-        dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`; dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
-        dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`; dbgRotEl.textContent = `${(-12 + p * 3).toFixed(1)}°`;
+        const localMs = elapsedInScene % 6000;
+        const placeName = elapsedInScene < 6000 ? "PLACE 1 (HAOR)" : "PLACE 2 (SUNDARBAN)";
+        const ang = localMs < 2000 ? 90 : lerp(90, -90, smoothstep(Math.min(1, (localMs - 2000) / 4000)));
+        dbgSourceEl.textContent = `SCENE 12 - ${placeName}`;
+        dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
+        dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${ang.toFixed(1)}°`;
       }
     }
 
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-      currentScene = -1; elapsedInScene = 0; scene7WipeActive = false; scene9EffectActive = false; scene9WigglyActive = false;
-      activeBdSpotIndex = -1;
+      currentScene = -1; elapsedInScene = 0;
+      activeBdSpotIndex = -1; activeS12SpotIndex = -1;
       bdSpotMarkerEl?.classList.remove("is-visible");
       haorWaveOverlayEl?.classList.remove("is-active");
       haorVideoIconCardEl?.classList.remove("is-visible");
-      scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible");
-      cameraEls[6]?.style.setProperty("--hole-r", "0px");
       resetScene6Timeline();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
@@ -1342,11 +1072,9 @@
     function applyScene(idx, playSound = true) {
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
-      if (idx !== 5) scene7WipeActive = false;
-      if (idx !== 6) { scene9EffectActive = false; scene9WigglyActive = false; scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible"); cameraEls[6]?.style.setProperty("--hole-r", "0px"); }
-      if (idx !== 7) { activeBdSpotIndex = -1; bdSpotMarkerEl?.classList.remove("is-visible"); }
-      if (idx !== 8) { haorVideoIconCardEl?.classList.remove("is-visible"); }
-      if (idx === 4) resetScene6Timeline();
+      if (idx !== 1) { activeBdSpotIndex = -1; bdSpotMarkerEl?.classList.remove("is-visible"); }
+      if (idx !== 2) { activeS12SpotIndex = -1; haorVideoIconCardEl?.classList.remove("is-visible"); }
+      if (idx === 0) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
       sceneEls.forEach((sec, i) => {
@@ -1355,14 +1083,9 @@
         else { sec.classList.remove("is-active", "is-exiting"); }
       });
       if (playSound) SoundFX.playWhoosh(200, 440, 0.22);
-      playVideosInContainer(sceneEls[idx]);
-      if (idx === 1) updateScene2Slideshow(0);
-      if (idx === 4) updateScene6Timeline(0);
-      if (idx === 5) updateScene7Wipe(0);
-      if (idx === 6) updateScene9Effect(0);
-      if (idx === 7) updateScene11Ref(0);
-      if (idx === 8) updateHaorWaveAndVideoIcon(totalElapsed, 0);
-      applyIsometricCamera(idx, 0);
+      if (idx === 0) updateScene6Timeline(0);
+      if (idx === 1) updateScene11Ref(0);
+      if (idx === 2) updateHaorWaveAndVideoIcon(totalElapsed, 0);
     }
 
     function jumpToIntro() {
@@ -1403,17 +1126,14 @@
       let targetCenter = flightT === 0 ? CYPRUS_CENTER : (arrivedBD ? BD_CENTER : arcCoords[idx]);
       let targetZoom = arrivedBD ? 6.2 : (flightT === 0 ? 4.8 : (4.8 - Math.sin(flightT * Math.PI) * 0.45));
 
-      if (arrivedBD && currentScene === 7) {
+      if (arrivedBD && currentScene === 1) {
         const spot = BD_SPOTS[elapsedInScene >= 4350 ? 1 : 0];
         targetCenter = spot.coords;
         targetZoom = 6.9;
-      } else if (currentScene === 8) {
-        const flyP = Math.min(1, elapsedInScene / 1800);
-        targetCenter = [
-          lerp(BD_CENTER[0], TANGUAR_HAOR[0], smoothstep(flyP)),
-          lerp(BD_CENTER[1], TANGUAR_HAOR[1], smoothstep(flyP))
-        ];
-        targetZoom = lerp(6.9, 9.4, smoothstep(flyP));
+      } else if (currentScene === 2) {
+        const spot = BD_SPOTS[elapsedInScene >= 6000 ? 1 : 0];
+        targetCenter = spot.coords;
+        targetZoom = 9.0;
       }
 
       const targetPitch = arrivedBD ? 28 : (24 + Math.sin(flightT * Math.PI) * 3);
@@ -1440,12 +1160,8 @@
           else {
             elapsedInScene += dt;
             const dur = SCENE_DURATIONS[currentScene];
-            if (currentScene === 1) updateScene2Slideshow(elapsedInScene);
-            if (currentScene === 4) updateScene6Timeline(elapsedInScene);
-            if (currentScene === 5) updateScene7Wipe(elapsedInScene);
-            if (currentScene === 6) updateScene9Effect(elapsedInScene);
-            if (currentScene === 7) updateScene11Ref(elapsedInScene);
-            applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
+            if (currentScene === 0) updateScene6Timeline(elapsedInScene);
+            if (currentScene === 1) updateScene11Ref(elapsedInScene);
             updateSceneHud();
             if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) sceneEls[currentScene]?.classList.add("is-exiting");
             if (elapsedInScene >= dur) {
