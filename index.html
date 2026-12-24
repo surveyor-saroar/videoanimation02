@@ -376,23 +376,12 @@
     .scene9-rim-ring.is-visible { opacity: 1; }
 
     /* ==============================================================
-       SCENE 11: Reference Video Animation (Startup Global Conference)
-       0-4s: Left circle + purple blob + grey band + text on right
-       4-4.6s: Giant deep-purple wipe transition
-       4.6-8s: Right circle + purple blob + text on left
+       SCENE 11: Transparent over Map (Cleaned per user request)
        ============================================================== */
     #scene11 {
-      background: #f9f5fb;
+      background: transparent;
       justify-content: center;
       align-items: center;
-    }
-    .s11-grid-bg {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background-color: #f9f5fb;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.92) 2px, transparent 2px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.92) 2px, transparent 2px);
-      background-size: 46px 46px;
     }
     .s11-slide {
       position: absolute; inset: 0; z-index: 5;
@@ -420,35 +409,6 @@
     }
     .s11-slide-1 .s11-circle-frame { left: 10%; top: 21%; }
     .s11-slide-2 .s11-circle-frame { right: 10%; top: 21%; }
-
-    .s11-text-block {
-      position: absolute; z-index: 12; width: 82%;
-      text-align: center;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      opacity: 0; transform: translateY(22px);
-      transition: opacity 0.5s ease 0.18s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
-    }
-    .s11-slide.is-shown .s11-text-block { opacity: 1; transform: translateY(0); }
-    .s11-slide-1 .s11-text-block,
-    .s11-slide-2 .s11-text-block { left: 9%; bottom: 11%; }
-
-    .s11-heading {
-      font-family: 'Oswald', 'Anton', sans-serif;
-      font-size: 38px; font-weight: 700; line-height: 1.02;
-      color: #8b31e8; letter-spacing: 0.6px; text-transform: uppercase;
-    }
-    .s11-desc {
-      font-family: 'Inter', 'Mina', sans-serif;
-      font-size: 13px; line-height: 1.5; color: #52525b; max-width: 90%;
-    }
-    .s11-join-btn {
-      margin-top: 6px; padding: 9px 28px; border-radius: 7px;
-      background: linear-gradient(90deg, #a855f7 0%, #8b5cf6 100%);
-      color: #ffffff;
-      font-family: 'Oswald', 'Inter', sans-serif;
-      font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
-      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.38);
-    }
 
     /* Giant purple wipe circle between Slide 1 & Slide 2 */
     .s11-purple-wipe {
@@ -692,29 +652,15 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 11: Reference Video (video_1.mp4) Startup Global Conference Animation -->
+      <!-- SCENE 11: Transparent Background over Map (Cleaned) -->
       <section class="iso-scene" id="scene11">
-        <div class="s11-grid-bg"></div>
-
-        <!-- Slide 1 (0–4s) -->
+        <!-- Slide 1 (0–4.35s) -->
         <div class="s11-slide s11-slide-1" id="s11Slide1">
           <svg class="s11-slide-svg" viewBox="0 0 1200 1600" fill="none">
-            <defs>
-              <linearGradient id="s11BlobGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#c084fc" />
-                <stop offset="100%" stop-color="#7c3aed" />
-              </linearGradient>
-            </defs>
-            <!-- Diagonal grey band -->
-            <rect x="260" y="-120" width="160" height="720" rx="80" fill="#d4d4d8" transform="rotate(34 340 240)" />
-            <!-- Purple organic blob bottom-left -->
-            <path d="M-80 960 C120 760 560 760 660 1120 C720 1340 420 1560 80 1560 L-80 1560 Z" fill="url(#s11BlobGrad1)" opacity="0.92" />
             <!-- Concentric grey circles on left -->
             <circle cx="95" cy="590" r="145" stroke="#9ca3af" stroke-width="2" />
             <circle cx="95" cy="590" r="88" stroke="#a1a1aa" stroke-width="2" />
             <circle cx="95" cy="590" r="10" fill="#7c3aed" />
-            <!-- Teal curved line -->
-            <path d="M560 140 Q720 40 880 160" stroke="#2dd4bf" stroke-width="4" fill="none" />
             <!-- Purple capsule -->
             <rect x="740" y="610" width="230" height="62" rx="31" fill="#9333ea" transform="rotate(-48 855 641)" />
             <!-- Floating dots -->
@@ -725,35 +671,18 @@
           <div class="s11-circle-frame">
             <video src="video01.mp4" autoplay loop muted playsinline></video>
           </div>
-          <div class="s11-text-block">
-            <div class="s11-heading">STARTUP GLOBAL<br/>CONFERENCE</div>
-            <div class="s11-desc">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</div>
-            <div class="s11-join-btn">JOIN NOW</div>
-          </div>
         </div>
 
-        <!-- Giant Deep-Purple Wipe Transition (4–4.6s) -->
+        <!-- Giant Deep-Purple Wipe Transition (3.9–4.7s) -->
         <div class="s11-purple-wipe" id="s11PurpleWipe"></div>
 
-        <!-- Slide 2 (4.6–8s) -->
+        <!-- Slide 2 (4.35–8s) -->
         <div class="s11-slide s11-slide-2" id="s11Slide2">
           <svg class="s11-slide-svg" viewBox="0 0 1200 1600" fill="none">
-            <defs>
-              <linearGradient id="s11BlobGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#a855f7" />
-                <stop offset="100%" stop-color="#6d28d9" />
-              </linearGradient>
-            </defs>
-            <!-- Purple organic blob top-right -->
-            <path d="M540 -80 L1280 -80 L1280 760 C980 860 560 720 480 420 C420 180 480 40 540 -80 Z" fill="url(#s11BlobGrad2)" opacity="0.95" />
-            <!-- Diagonal grey band bottom -->
-            <rect x="640" y="960" width="160" height="620" rx="80" fill="#d4d4d8" transform="rotate(34 720 1270)" />
             <!-- Concentric grey circles bottom-right -->
             <circle cx="1105" cy="960" r="145" stroke="#9ca3af" stroke-width="2" />
             <circle cx="1105" cy="960" r="88" stroke="#a1a1aa" stroke-width="2" />
             <circle cx="1105" cy="960" r="10" fill="#7c3aed" />
-            <!-- Teal curved line -->
-            <path d="M360 1040 Q520 960 640 1080" stroke="#2dd4bf" stroke-width="4" fill="none" />
             <!-- Purple capsule bottom -->
             <rect x="330" y="980" width="220" height="60" rx="30" fill="#a855f7" transform="rotate(-48 440 1010)" />
             <!-- Floating dots -->
@@ -763,11 +692,6 @@
           </svg>
           <div class="s11-circle-frame">
             <video src="paki01.mp4" autoplay loop muted playsinline></video>
-          </div>
-          <div class="s11-text-block">
-            <div class="s11-heading">STARTUP GLOBAL<br/>CONFERENCE</div>
-            <div class="s11-desc">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</div>
-            <div class="s11-join-btn">JOIN NOW</div>
           </div>
         </div>
       </section>
@@ -1090,7 +1014,7 @@
       if (s2TextBarEl) { const showText = t >= 1300; s2TextBarEl.style.opacity = showText ? "1" : "0"; s2TextBarEl.style.transform = showText ? "translateY(0)" : "translateY(22px)"; }
     }
 
-    /* Scene 11: Reference Video (Startup Global Conference) */
+    /* Scene 11: Transparent over Map */
     function updateScene11Ref(sceneMs) {
       if (!s11Slide1El || !s11Slide2El || !s11PurpleWipeEl) return;
       const inSlide2 = sceneMs >= 4350;
