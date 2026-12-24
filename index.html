@@ -29,6 +29,161 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
+    /* Scene 12: HTML divIcon-style Map Marker (iconSize: 48x48, centered anchor) */
+    .haor-html-marker {
+      width: 48px;
+      height: 48px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .haor-html-marker.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .haor-html-marker .pulse-ring {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #facc15;
+      animation: haorPulse 1.6s ease-out infinite;
+    }
+    .haor-html-marker .arrow {
+      width: 22px;
+      height: 22px;
+      background: #9333ea;
+      border: 2.5px solid #ffffff;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+    @keyframes haorPulse {
+      0% { transform: scale(0.55); opacity: 0.95; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    /* Scene 12: Video Icon Reveal over Tanguar Haor */
+    .haor-video-icon-card {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate3d(-50%, -44%, 0) scale(0.6);
+      transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .haor-video-icon-card.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, -50%, 0) scale(1);
+    }
+    .haor-video-ring {
+      position: relative;
+      width: 186px;
+      height: 186px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 5px solid #ffffff;
+      box-shadow: 0 0 0 5px #9333ea, 0 16px 34px rgba(0, 0, 0, 0.6);
+      background: #0b1120;
+    }
+    .haor-video-ring video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .haor-video-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #facc15;
+      color: #111317;
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .haor-video-badge svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+    .haor-caption {
+      margin-top: 12px;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid #facc15;
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Bangladesh Specific Spot Video Marker (tip anchored at exact map location) */
+    .bd-spot-video-marker {
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 28;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate3d(-50%, -100%, 0) scale(0.45);
+      transform-origin: 50% 100%;
+      filter: drop-shadow(0 16px 32px rgba(76, 29, 149, 0.45));
+      transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .bd-spot-video-marker.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, -100%, 0) scale(1);
+    }
+    .bd-spot-circle {
+      width: 174px; height: 174px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 6px solid #ffffff;
+      box-shadow: 0 0 0 5px #9333ea, 0 10px 24px rgba(0, 0, 0, 0.45);
+      background: #0b1120;
+    }
+    .bd-spot-circle video {
+      width: 100%; height: 100%; object-fit: cover; object-position: center center;
+    }
+    .bd-spot-arrow {
+      width: 64px; height: 42px;
+      margin-top: -8px;
+      display: block;
+      overflow: visible;
+    }
+    .bd-spot-label {
+      margin-top: 6px;
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #facc15;
+      white-space: nowrap;
+    }
+
     /* Flight Distance Counter */
     .flight-distance-hud {
       position: fixed;
@@ -375,10 +530,8 @@
     .scene9-rim-ring { opacity: 0; transition: opacity 0.25s ease; }
     .scene9-rim-ring.is-visible { opacity: 1; }
 
-    /* ==============================================================
-       SCENE 11: Transparent over Map (Cleaned per user request)
-       ============================================================== */
-    #scene11 {
+    /* SCENE 11 & SCENE 12: Transparent over Map */
+    #scene11, #scene12 {
       background: transparent;
       justify-content: center;
       align-items: center;
@@ -393,24 +546,6 @@
     .s11-slide-svg {
       position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 6;
     }
-    .s11-circle-frame {
-      position: absolute; z-index: 10;
-      width: 290px; height: 290px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 8px solid #f9f5fb;
-      box-shadow: 0 0 0 6px #9333ea, 0 18px 40px rgba(107, 33, 168, 0.32);
-      transform: scale(0.3); opacity: 0;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
-    }
-    .s11-slide.is-shown .s11-circle-frame { transform: scale(1); opacity: 1; }
-    .s11-circle-frame video {
-      width: 100%; height: 100%; object-fit: cover; object-position: center center;
-    }
-    .s11-slide-1 .s11-circle-frame { left: 10%; top: 21%; }
-    .s11-slide-2 .s11-circle-frame { right: 10%; top: 21%; }
-
-    /* Giant purple wipe circle between Slide 1 & Slide 2 */
     .s11-purple-wipe {
       position: absolute; left: -40%; top: 10%;
       width: 140px; height: 140px; border-radius: 50%;
@@ -463,11 +598,34 @@
   <div id="map"></div>
   <div class="map-vignette"></div>
 
+  <!-- Scene 12: Video Icon Reveal over Tanguar Haor -->
+  <div class="haor-video-icon-card" id="haorVideoIconCard" aria-hidden="true">
+    <div class="haor-video-ring">
+      <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline></video>
+      <div class="haor-video-badge" title="Video Icon">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+    <div class="haor-caption">টাঙ্গুয়ার হাওর • সুনামগঞ্জ</div>
+  </div>
+
+  <!-- Bangladesh Specific Spot Video Marker (tip anchored at exact map location) -->
+  <div class="bd-spot-video-marker" id="bdSpotVideoMarker" aria-hidden="true">
+    <div class="bd-spot-circle">
+      <video id="bdSpotVideo" src="video01.mp4" autoplay loop muted playsinline></video>
+    </div>
+    <svg class="bd-spot-arrow" viewBox="0 0 100 62" fill="none">
+      <path d="M8 2 L92 2 L50 58 Z" fill="#9333ea" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+    </svg>
+    <div class="bd-spot-label" id="bdSpotLabel">টাঙ্গুয়ার হাওর</div>
+  </div>
+
   <div class="flight-distance-hud" id="flightDistanceHud" aria-hidden="true">
     <span id="flightDistanceValue">1</span>
     <span class="flight-distance-unit">কিঃমিঃ</span>
   </div>
 
+  <!-- Previous Two-Country Map Callout (Kept intact) -->
   <div class="country-callout-stage" aria-hidden="true">
     <div class="country-callout" id="countryCallout">
       <svg viewBox="0 0 440 230" fill="none">
@@ -652,48 +810,36 @@
         <div class="iso-camera" data-camera><video class="iso-video-12x16" src="paki01.mp4" autoplay loop muted playsinline></video></div>
       </section>
 
-      <!-- SCENE 11: Transparent Background over Map (Cleaned) -->
+      <!-- SCENE 11: Transparent Background over Map -->
       <section class="iso-scene" id="scene11">
-        <!-- Slide 1 (0–4.35s) -->
         <div class="s11-slide s11-slide-1" id="s11Slide1">
           <svg class="s11-slide-svg" viewBox="0 0 1200 1600" fill="none">
-            <!-- Concentric grey circles on left -->
             <circle cx="95" cy="590" r="145" stroke="#9ca3af" stroke-width="2" />
             <circle cx="95" cy="590" r="88" stroke="#a1a1aa" stroke-width="2" />
             <circle cx="95" cy="590" r="10" fill="#7c3aed" />
-            <!-- Purple capsule -->
             <rect x="740" y="610" width="230" height="62" rx="31" fill="#9333ea" transform="rotate(-48 855 641)" />
-            <!-- Floating dots -->
             <circle cx="980" cy="240" r="22" fill="#9333ea" />
             <circle cx="240" cy="180" r="12" fill="#c084fc" />
             <circle cx="710" cy="910" r="10" fill="#7c3aed" />
           </svg>
-          <div class="s11-circle-frame">
-            <video src="video01.mp4" autoplay loop muted playsinline></video>
-          </div>
         </div>
-
-        <!-- Giant Deep-Purple Wipe Transition (3.9–4.7s) -->
         <div class="s11-purple-wipe" id="s11PurpleWipe"></div>
-
-        <!-- Slide 2 (4.35–8s) -->
         <div class="s11-slide s11-slide-2" id="s11Slide2">
           <svg class="s11-slide-svg" viewBox="0 0 1200 1600" fill="none">
-            <!-- Concentric grey circles bottom-right -->
             <circle cx="1105" cy="960" r="145" stroke="#9ca3af" stroke-width="2" />
             <circle cx="1105" cy="960" r="88" stroke="#a1a1aa" stroke-width="2" />
             <circle cx="1105" cy="960" r="10" fill="#7c3aed" />
-            <!-- Purple capsule bottom -->
             <rect x="330" y="980" width="220" height="60" rx="30" fill="#a855f7" transform="rotate(-48 440 1010)" />
-            <!-- Floating dots -->
             <circle cx="180" cy="1440" r="24" fill="#9333ea" />
             <circle cx="480" cy="140" r="16" fill="#9333ea" />
             <circle cx="1020" cy="860" r="12" fill="#c084fc" />
           </svg>
-          <div class="s11-circle-frame">
-            <video src="paki01.mp4" autoplay loop muted playsinline></video>
-          </div>
         </div>
+      </section>
+
+      <!-- SCENE 12: Flight to Tanguar Haor -> HTML Icon -> Video Icon -->
+      <section class="iso-scene" id="scene12">
+        <div class="transition-glow-overlay"></div>
       </section>
     </div>
 
@@ -710,13 +856,18 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 82.2s</div>
+      <div class="time-label" id="timeLabel">0.0s / 90.2s</div>
     </div>
   </div>
 
   <script>
     const CYPRUS_CENTER = [33.4299, 35.1856];
     const BD_CENTER = [90.3563, 23.6850];
+    const TANGUAR_HAOR = [91.0881287658387, 25.14534833854362];
+    const BD_SPOTS = [
+      { name: "টাঙ্গুয়ার হাওর", coords: [91.05, 25.18], video: "video01.mp4" },
+      { name: "সুন্দরবন", coords: [89.55, 21.95], video: "paki01.mp4" }
+    ];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const map = new maplibregl.Map({
@@ -741,6 +892,14 @@
       interactive: false,
       fadeDuration: 0
     });
+
+    // divIcon-style HTML Marker anchored at center [24, 24] of 48x48
+    const haorMarkerEl = document.createElement("div");
+    haorMarkerEl.className = "haor-html-marker";
+    haorMarkerEl.innerHTML = `<span class="pulse-ring"></span><div class="arrow"></div>`;
+    const haorMapMarker = new maplibregl.Marker({ element: haorMarkerEl, anchor: "center" })
+      .setLngLat(TANGUAR_HAOR)
+      .addTo(map);
 
     const fullArc = turf.greatCircle(turf.point(CYPRUS_CENTER), turf.point(BD_CENTER), { npoints: 360 });
     const arcCoords = fullArc.geometry.coordinates;
@@ -814,10 +973,10 @@
       return { playWhoosh, playTick, playNodePop, playMeterDrop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene9", "scene11"].map(id => document.getElementById(id));
-    const sceneNumbers = [1, 2, 4, 5, 6, 7, 9, 11];
+    const sceneEls = ["scene1", "scene2", "scene4", "scene5", "scene6", "scene7", "scene9", "scene11", "scene12"].map(id => document.getElementById(id));
+    const sceneNumbers = [1, 2, 4, 5, 6, 7, 9, 11, 12];
     const INTRO_DURATION = 7000;
-    const SCENE_DURATIONS = [3800, 10000, 6000, 3200, 10000, 15600, 15600, 8000];
+    const SCENE_DURATIONS = [3800, 10000, 6000, 3200, 10000, 15600, 15600, 8000, 8000];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
@@ -835,10 +994,16 @@
     const s2TitleTopEl = document.getElementById("s2TitleTop");
     const s2TitleBottomEl = document.getElementById("s2TitleBottom");
 
-    // Scene 11
+    // Scene 11, 12 & BD Spot Video Marker
     const s11Slide1El = document.getElementById("s11Slide1");
     const s11Slide2El = document.getElementById("s11Slide2");
     const s11PurpleWipeEl = document.getElementById("s11PurpleWipe");
+    const haorVideoIconCardEl = document.getElementById("haorVideoIconCard");
+    const haorVideoEl = document.getElementById("haorVideoEl");
+    const bdSpotMarkerEl = document.getElementById("bdSpotVideoMarker");
+    const bdSpotVideoEl = document.getElementById("bdSpotVideo");
+    const bdSpotLabelEl = document.getElementById("bdSpotLabel");
+    let activeBdSpotIndex = -1;
 
     const scene7SeamEl = document.getElementById("scene7Seam");
     const scene9RefOverlayEl = document.getElementById("scene9RefOverlay");
@@ -937,6 +1102,51 @@
       countryCalloutEl.classList.toggle("is-exiting", exiting);
     }
 
+    function updateBdSpotVideoMarker(elapsedMs, sceneMs) {
+      const arrivedBD = elapsedMs >= 5000;
+      const inScene11 = currentScene === 7;
+      if (!arrivedBD || !inScene11 || !bdSpotMarkerEl) {
+        activeBdSpotIndex = -1;
+        bdSpotMarkerEl?.classList.remove("is-visible");
+        return;
+      }
+      const spotIndex = sceneMs >= 4350 ? 1 : 0;
+      const spot = BD_SPOTS[spotIndex];
+      if (spotIndex !== activeBdSpotIndex) {
+        activeBdSpotIndex = spotIndex;
+        if (bdSpotLabelEl) bdSpotLabelEl.textContent = spot.name;
+        if (bdSpotVideoEl && bdSpotVideoEl.getAttribute("src") !== spot.video) {
+          bdSpotVideoEl.src = spot.video;
+          bdSpotVideoEl.muted = true;
+          bdSpotVideoEl.play().catch(() => {});
+        }
+      }
+      const projected = map.project(spot.coords);
+      bdSpotMarkerEl.style.left = `${projected.x.toFixed(1)}px`;
+      bdSpotMarkerEl.style.top = `${projected.y.toFixed(1)}px`;
+      bdSpotMarkerEl.classList.add("is-visible");
+    }
+
+    function updateScene12Haor(sceneMs) {
+      const inScene12 = currentScene === 8;
+      if (!inScene12) {
+        haorMarkerEl.classList.remove("is-visible");
+        haorVideoIconCardEl?.classList.remove("is-visible");
+        return;
+      }
+      // Step 1: HTML divIcon visible from start of Scene 12
+      const showHtmlIcon = sceneMs >= 400;
+      haorMarkerEl.classList.toggle("is-visible", showHtmlIcon);
+
+      // Step 2: Video Icon card reveals over Tanguar Haor after 2200ms
+      const showVideoIcon = sceneMs >= 2200 && sceneMs < 7600;
+      if (showVideoIcon && !haorVideoIconCardEl.classList.contains("is-visible")) {
+        haorVideoEl?.play().catch(() => {});
+        SoundFX.playTick(840, 0.08);
+      }
+      haorVideoIconCardEl?.classList.toggle("is-visible", showVideoIcon);
+    }
+
     function playVideosInContainer(el) {
       el?.querySelectorAll("video").forEach(v => { v.muted = true; v.play().catch(() => {}); });
     }
@@ -1014,14 +1224,11 @@
       if (s2TextBarEl) { const showText = t >= 1300; s2TextBarEl.style.opacity = showText ? "1" : "0"; s2TextBarEl.style.transform = showText ? "translateY(0)" : "translateY(22px)"; }
     }
 
-    /* Scene 11: Transparent over Map */
     function updateScene11Ref(sceneMs) {
       if (!s11Slide1El || !s11Slide2El || !s11PurpleWipeEl) return;
       const inSlide2 = sceneMs >= 4350;
       s11Slide1El.classList.toggle("is-shown", !inSlide2);
       s11Slide2El.classList.toggle("is-shown", inSlide2);
-
-      // Giant purple wipe circle (3900ms - 4700ms)
       if (sceneMs >= 3900 && sceneMs < 4700) {
         const p = (sceneMs - 3900) / 800;
         const scale = Math.sin(p * Math.PI) * 14.5;
@@ -1089,7 +1296,8 @@
         else if (currentScene === 5 && scene7WipeActive) dbgSourceEl.textContent = "SCENE 7 (60° TL WIPE)";
         else if (currentScene === 6 && scene9WigglyActive) dbgSourceEl.textContent = "SCENE 9 (WIGGLY RETURN)";
         else if (currentScene === 6 && scene9EffectActive) dbgSourceEl.textContent = "SCENE 9 (CIRCLE HOLE)";
-        else if (currentScene === 7) dbgSourceEl.textContent = elapsedInScene < 4000 ? "SCENE 11 (SLIDE 1)" : "SCENE 11 (SLIDE 2)";
+        else if (currentScene === 7) dbgSourceEl.textContent = elapsedInScene < 4350 ? "BD SPOT 1 (HAOR)" : "BD SPOT 2 (SUNDARBAN)";
+        else if (currentScene === 8) dbgSourceEl.textContent = elapsedInScene < 2200 ? "SCENE 12 (HTML ICON)" : "SCENE 12 (VIDEO ICON)";
         else dbgSourceEl.textContent = `ISO SCENE ${sceneNumbers[currentScene]}`;
         dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`; dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
         dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`; dbgRotEl.textContent = `${(-12 + p * 3).toFixed(1)}°`;
@@ -1099,6 +1307,10 @@
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
       currentScene = -1; elapsedInScene = 0; scene7WipeActive = false; scene9EffectActive = false; scene9WigglyActive = false;
+      activeBdSpotIndex = -1;
+      bdSpotMarkerEl?.classList.remove("is-visible");
+      haorMarkerEl.classList.remove("is-visible");
+      haorVideoIconCardEl?.classList.remove("is-visible");
       scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible");
       cameraEls[6]?.style.setProperty("--hole-r", "0px");
       resetScene6Timeline();
@@ -1111,6 +1323,8 @@
       currentScene = idx; elapsedInScene = 0;
       if (idx !== 5) scene7WipeActive = false;
       if (idx !== 6) { scene9EffectActive = false; scene9WigglyActive = false; scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible"); cameraEls[6]?.style.setProperty("--hole-r", "0px"); }
+      if (idx !== 7) { activeBdSpotIndex = -1; bdSpotMarkerEl?.classList.remove("is-visible"); }
+      if (idx !== 8) { haorMarkerEl.classList.remove("is-visible"); haorVideoIconCardEl?.classList.remove("is-visible"); }
       if (idx === 4) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
@@ -1126,6 +1340,7 @@
       if (idx === 5) updateScene7Wipe(0);
       if (idx === 6) updateScene9Effect(0);
       if (idx === 7) updateScene11Ref(0);
+      if (idx === 8) updateScene12Haor(0);
       applyIsometricCamera(idx, 0);
     }
 
@@ -1164,8 +1379,22 @@
         if (routeSrc) routeSrc.setData({ type: "Feature", geometry: { type: "LineString", coordinates: flightT === 0 ? [CYPRUS_CENTER, CYPRUS_CENTER] : arcCoords.slice(0, idx + 1) } });
       }
       const arrivedBD = flightT >= 0.99;
-      const targetCenter = flightT === 0 ? CYPRUS_CENTER : (arrivedBD ? BD_CENTER : arcCoords[idx]);
-      const targetZoom = arrivedBD ? 6.2 : (flightT === 0 ? 4.8 : (4.8 - Math.sin(flightT * Math.PI) * 0.45));
+      let targetCenter = flightT === 0 ? CYPRUS_CENTER : (arrivedBD ? BD_CENTER : arcCoords[idx]);
+      let targetZoom = arrivedBD ? 6.2 : (flightT === 0 ? 4.8 : (4.8 - Math.sin(flightT * Math.PI) * 0.45));
+
+      if (arrivedBD && currentScene === 7) {
+        const spot = BD_SPOTS[elapsedInScene >= 4350 ? 1 : 0];
+        targetCenter = spot.coords;
+        targetZoom = 6.9;
+      } else if (currentScene === 8) {
+        const flyP = Math.min(1, elapsedInScene / 1800);
+        targetCenter = [
+          lerp(BD_CENTER[0], TANGUAR_HAOR[0], smoothstep(flyP)),
+          lerp(BD_CENTER[1], TANGUAR_HAOR[1], smoothstep(flyP))
+        ];
+        targetZoom = lerp(6.9, 9.4, smoothstep(flyP));
+      }
+
       const targetPitch = arrivedBD ? 28 : (24 + Math.sin(flightT * Math.PI) * 3);
       const targetBearing = getSlowBearing(elapsedMs);
       const alpha = 1 - Math.exp(-dt * 0.005);
@@ -1195,6 +1424,7 @@
             if (currentScene === 5) updateScene7Wipe(elapsedInScene);
             if (currentScene === 6) updateScene9Effect(elapsedInScene);
             if (currentScene === 7) updateScene11Ref(elapsedInScene);
+            if (currentScene === 8) updateScene12Haor(elapsedInScene);
             applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
             updateSceneHud();
             if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) sceneEls[currentScene]?.classList.add("is-exiting");
@@ -1209,6 +1439,7 @@
         updateMapFlight(totalElapsed, dt);
         updateFlightDistanceHud(totalElapsed);
         updateCountryCallout(totalElapsed);
+        updateBdSpotVideoMarker(totalElapsed, elapsedInScene);
         updateCameraDebugHud(totalElapsed);
         progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
         timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
