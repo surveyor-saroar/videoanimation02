@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6, 11 & 12 (Rotating Video Icon)</title>
+  <title>Map + Scene 6, 11 & 12 (Tip-Locked Rotating Video Icon)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
-    /* 3-Layer Wave Ripple (Yellow -> Green -> Blue) */
+    /* 3-Layer Wave Ripple (50% smaller, Scene 12 only) */
     .haor-wave-overlay {
       position: fixed;
       left: 0;
@@ -49,52 +49,52 @@
       position: absolute;
       left: 0;
       top: 0;
-      width: 48px;
-      height: 48px;
-      margin-left: -24px;
-      margin-top: -24px;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
       border-radius: 50%;
       border-style: solid;
-      border-width: 3.5px;
+      border-width: 2.2px;
       opacity: 0;
       transform: scale(0.35);
     }
     .haor-wave-ring.wave-yellow {
       border-color: #facc15;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
       animation: haorWaveExpand 2.1s cubic-bezier(0.16, 0.84, 0.3, 1) 0s infinite;
     }
     .haor-wave-ring.wave-green {
       border-color: #22c55e;
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.55);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
       animation: haorWaveExpand 2.1s cubic-bezier(0.16, 0.84, 0.3, 1) 0.7s infinite;
     }
     .haor-wave-ring.wave-blue {
       border-color: #38bdf8;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
       animation: haorWaveExpand 2.1s cubic-bezier(0.16, 0.84, 0.3, 1) 1.4s infinite;
     }
     @keyframes haorWaveExpand {
-      0% { transform: scale(0.35); opacity: 0.96; border-width: 4px; }
-      70% { opacity: 0.42; border-width: 2px; }
-      100% { transform: scale(3.6); opacity: 0; border-width: 1px; }
+      0% { transform: scale(0.35); opacity: 0.96; border-width: 2.5px; }
+      70% { opacity: 0.42; border-width: 1.4px; }
+      100% { transform: scale(3.6); opacity: 0; border-width: 0.8px; }
     }
 
-    /* Scene 12: Video Icon Reveal + Reduced Gap Arrow + Rotation */
+    /* Scene 12: Tip-Locked Video Icon + Arrow (No yellow badge, counter-rotated video inside ring) */
     .haor-video-icon-card {
       position: fixed;
-      left: 50%;
-      top: 56%;
+      left: 0;
+      top: 0;
       z-index: 30;
       pointer-events: none;
       opacity: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      transform-origin: center center;
-      transform: translate3d(-50%, -44%, 0) scale(0.6) rotate(90deg);
-      transition: opacity 0.35s ease;
+      justify-content: flex-end;
+      transform-origin: 50% 100%;
+      transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
+      transition: opacity 0.3s ease;
       will-change: transform, opacity;
     }
     .haor-video-icon-card.is-visible {
@@ -109,36 +109,18 @@
       border: 5px solid #ffffff;
       box-shadow: 0 0 0 5px #9333ea, 0 16px 34px rgba(0, 0, 0, 0.6);
       background: #0b1120;
+      will-change: transform;
     }
     .haor-video-ring video {
       width: 100%;
       height: 100%;
       object-fit: cover;
-    }
-    .haor-video-badge {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #facc15;
-      color: #111317;
-      border: 3px solid #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-    }
-    .haor-video-badge svg {
-      width: 21px;
-      height: 21px;
-      fill: currentColor;
+      transform: scale(1.18);
     }
     .haor-video-arrow {
       width: 58px;
       height: 36px;
-      margin-top: 4px; /* বৃত্ত থেকে অ্যারোর দূরত্ব কমিয়ে দেওয়া হয়েছে */
+      margin-top: 4px;
       display: block;
       overflow: visible;
       filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
@@ -397,7 +379,7 @@
     .title-stages-wrap { position: relative; width: 100%; min-height: 68px; display: flex; align-items: flex-start; justify-content: center; }
     .title-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; opacity: 0; transform: translateY(10px); }
     .iso-scene.is-active .title-stage-1 { animation: titleStage1ThreeSec 4s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards; }
-    .iso-scene.is-active .title-stage-2 { animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 5.5s forwards; }
+    .iso-scene.is-active .title-stage-2 { animation: titleHoldUntilEnd 0.45s cubic-bezier(0.22, 1, 0.36, 1) 5.0s forwards; }
     @keyframes titleHoldUntilEnd { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
     @keyframes titleStage1ThreeSec { 0% { opacity: 0; transform: translateY(10px); } 10% { opacity: 1; transform: translateY(0); } 90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-8px); } }
     .title-para-main { font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 20px; font-weight: 800; line-height: 1.25; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95); }
@@ -406,8 +388,8 @@
     .yellow-sweep-word::before { content: ""; position: absolute; inset: 2px 0; background: #facc15; border-radius: 4px; z-index: -1; transform: scaleX(0); transform-origin: left center; }
     .iso-scene.is-active .title-stage-1 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.7s 1 forwards; }
     .iso-scene.is-active .title-stage-1 .yellow-sweep-word { animation: singleWordInkShift 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.7s 1 forwards; }
-    .iso-scene.is-active .title-stage-2 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) 5.7s 1 forwards; }
-    .iso-scene.is-active .title-stage-2 .yellow-sweep-word { animation: singleWordInkShift 0.8s cubic-bezier(0.22, 1, 0.36, 1) 5.7s 1 forwards; }
+    .iso-scene.is-active .title-stage-2 .yellow-sweep-word::before { animation: singleWordYellowSweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) 5.2s 1 forwards; }
+    .iso-scene.is-active .title-stage-2 .yellow-sweep-word { animation: singleWordInkShift 0.8s cubic-bezier(0.22, 1, 0.36, 1) 5.2s 1 forwards; }
     @keyframes singleWordYellowSweep { 0% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
     @keyframes singleWordInkShift { 0%, 35% { color: #ffffff; } 65%, 100% { color: #111317; text-shadow: none; } }
 
@@ -510,20 +492,17 @@
   <div id="map"></div>
   <div class="map-vignette"></div>
 
-  <!-- 3-Layer Wave Ripple (Yellow -> Green -> Blue) -->
+  <!-- 3-Layer Wave Ripple (50% smaller, Scene 12 only) -->
   <div class="haor-wave-overlay" id="haorWaveOverlay" aria-hidden="true">
     <span class="haor-wave-ring wave-yellow"></span>
     <span class="haor-wave-ring wave-green"></span>
     <span class="haor-wave-ring wave-blue"></span>
   </div>
 
-  <!-- Scene 12: Video Icon Reveal + Arrow (Close gap, rotates 90° -> -90° per place) -->
+  <!-- Scene 12: Tip-Locked Video Icon + Arrow (No yellow badge) -->
   <div class="haor-video-icon-card" id="haorVideoIconCard" aria-hidden="true">
-    <div class="haor-video-ring">
+    <div class="haor-video-ring" id="haorVideoRing">
       <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline></video>
-      <div class="haor-video-badge" title="Video Icon">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      </div>
     </div>
     <svg class="haor-video-arrow" viewBox="0 0 96 58" fill="none">
       <path d="M10 6 L86 6 L48 52 Z" fill="#9333ea" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" />
@@ -646,7 +625,7 @@
         </div>
       </section>
 
-      <!-- SCENE 12: 2 Places × 6s = 12s (2s at 90°, then 4s slow rotate to -90°) -->
+      <!-- SCENE 12: 2 Places × 5s = 10s (2s move from Dhaka -> lock tip -> 90° rotate) -->
       <section class="iso-scene" id="scene12">
         <div class="transition-glow-overlay"></div>
         <div class="normal-bg-title">
@@ -655,8 +634,8 @@
             <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
           </div>
           <div class="title-stages-wrap">
-            <div class="title-stage title-stage-1"><p class="title-para-main">বাংলাদেশের হাওরে উড়ে আসে <span class="yellow-sweep-word">পাখি</span></p><p class="title-para-sub">টাঙ্গুয়ার হাওরের আকাশে</p></div>
-            <div class="title-stage title-stage-2"><p class="title-para-main">শীতের আশ্রয়ে সুন্দরবন ও <span class="yellow-sweep-word">হাওর</span></p><p class="title-para-sub">বাংলাদেশ</p></div>
+            <div class="title-stage title-stage-1"><p class="title-para-main">ঢাকা থেকে টাঙ্গুয়ার <span class="yellow-sweep-word">হাওর</span></p><p class="title-para-sub">সুনামগঞ্জ, বাংলাদেশ</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">শীতের আশ্রয়ে <span class="yellow-sweep-word">সুন্দরবন</span></p><p class="title-para-sub">বাংলাদেশ</p></div>
           </div>
         </div>
       </section>
@@ -675,17 +654,19 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 37.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 35.0s</div>
     </div>
   </div>
 
   <script>
     const CYPRUS_CENTER = [33.4299, 35.1856];
+    const DHAKA_CENTER = [90.4125, 23.8103];
     const BD_CENTER = [90.3563, 23.6850];
     const TANGUAR_HAOR = [91.0881287658387, 25.14534833854362];
+    const SUNDARBAN_CENTER = [89.55, 21.95];
     const BD_SPOTS = [
       { name: "টাঙ্গুয়ার হাওর", coords: TANGUAR_HAOR, video: "video01.mp4" },
-      { name: "সুন্দরবন", coords: [89.55, 21.95], video: "paki01.mp4" }
+      { name: "সুন্দরবন", coords: SUNDARBAN_CENTER, video: "paki01.mp4" }
     ];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -784,11 +765,10 @@
       return { playWhoosh, playTick, playNodePop, playMeterDrop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    // শুধু সিন 6, সিন 11 এবং সিন 12 রাখা হয়েছে (সিন 1,2,3,4,5,7,8,9,10 মুছে ফেলা হয়েছে)
     const sceneEls = ["scene6", "scene11", "scene12"].map(id => document.getElementById(id));
     const sceneNumbers = [6, 11, 12];
     const INTRO_DURATION = 7000;
-    const SCENE_DURATIONS = [10000, 8000, 12000]; // Scene 12 = 12s (2 places × 6s)
+    const SCENE_DURATIONS = [10000, 8000, 10000]; // Scene 12 = 10s (2 places × 5s)
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
@@ -797,6 +777,7 @@
     const s11PurpleWipeEl = document.getElementById("s11PurpleWipe");
     const haorWaveOverlayEl = document.getElementById("haorWaveOverlay");
     const haorVideoIconCardEl = document.getElementById("haorVideoIconCard");
+    const haorVideoRingEl = document.getElementById("haorVideoRing");
     const haorVideoEl = document.getElementById("haorVideoEl");
     const bdSpotMarkerEl = document.getElementById("bdSpotVideoMarker");
     const bdSpotVideoEl = document.getElementById("bdSpotVideo");
@@ -924,30 +905,34 @@
       bdSpotMarkerEl.classList.add("is-visible");
     }
 
-    // Scene 12 is index 2: 2 places × 6000ms = 12000ms
-    // Each place: 0..2000ms fixed at 90deg, 2000..6000ms slowly rotate 90deg -> -90deg
+    // Scene 12 (index 2): 10s total = 2 places × 5s
+    // Place 1 (0..5000ms): 0..2000ms move Dhaka -> Tanguar Haor, 2000..5000ms tip locked & rotate 0 -> 90deg
+    // Place 2 (5000..10000ms): 0..2000ms move Tanguar Haor -> Sundarban, 2000..5000ms tip locked & rotate 0 -> 90deg
     function updateHaorWaveAndVideoIcon(elapsedMs, sceneMs) {
-      const flightStartedToBD = elapsedMs >= 5000;
-      if (!flightStartedToBD || !haorWaveOverlayEl) {
+      const inScene12 = currentScene === 2;
+      if (!inScene12 || !haorWaveOverlayEl || !haorVideoIconCardEl) {
         haorWaveOverlayEl?.classList.remove("is-active");
         haorVideoIconCardEl?.classList.remove("is-visible");
         activeS12SpotIndex = -1;
         return;
       }
 
-      const inScene12 = currentScene === 2;
-      const spotIndex = inScene12 ? (sceneMs >= 6000 ? 1 : 0) : 0;
+      const isSecondPlace = sceneMs >= 5000;
+      const spotIndex = isSecondPlace ? 1 : 0;
       const activeSpot = BD_SPOTS[spotIndex];
+      const fromCoords = isSecondPlace ? TANGUAR_HAOR : DHAKA_CENTER;
+      const localMs = isSecondPlace ? (sceneMs - 5000) : sceneMs;
 
-      const projected = map.project(activeSpot.coords);
+      const moveP = Math.min(1, localMs / 2000);
+      const moveEase = smoothstep(moveP);
+      const currentCoords = [
+        lerp(fromCoords[0], activeSpot.coords[0], moveEase),
+        lerp(fromCoords[1], activeSpot.coords[1], moveEase)
+      ];
+
+      const projected = map.project(currentCoords);
       haorWaveOverlayEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
       haorWaveOverlayEl.classList.add("is-active");
-
-      if (!inScene12 || !haorVideoIconCardEl) {
-        haorVideoIconCardEl?.classList.remove("is-visible");
-        activeS12SpotIndex = -1;
-        return;
-      }
 
       if (spotIndex !== activeS12SpotIndex) {
         activeS12SpotIndex = spotIndex;
@@ -959,15 +944,17 @@
         SoundFX.playTick(spotIndex === 0 ? 840 : 960, 0.08);
       }
 
-      const localMs = sceneMs % 6000;
-      let angleDeg = 90;
+      let angleDeg = 0;
       if (localMs >= 2000) {
-        const p = Math.min(1, (localMs - 2000) / 4000);
-        angleDeg = lerp(90, -90, smoothstep(p));
+        const rotP = Math.min(1, (localMs - 2000) / 3000);
+        angleDeg = lerp(0, 90, smoothstep(rotP));
       }
 
       haorVideoIconCardEl.classList.add("is-visible");
-      haorVideoIconCardEl.style.transform = `translate3d(-50%, -50%, 0) scale(1) rotate(${angleDeg.toFixed(2)}deg)`;
+      haorVideoIconCardEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0) translate(-50%, -100%) rotate(${angleDeg.toFixed(2)}deg)`;
+      if (haorVideoRingEl) {
+        haorVideoRingEl.style.transform = `rotate(${(-angleDeg).toFixed(2)}deg)`;
+      }
     }
 
     let currentScene = -1, elapsedInScene = 0, totalElapsed = 0, isPlaying = true, lastTime = null;
@@ -1048,10 +1035,10 @@
         dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
       } else {
-        const localMs = elapsedInScene % 6000;
-        const placeName = elapsedInScene < 6000 ? "PLACE 1 (HAOR)" : "PLACE 2 (SUNDARBAN)";
-        const ang = localMs < 2000 ? 90 : lerp(90, -90, smoothstep(Math.min(1, (localMs - 2000) / 4000)));
-        dbgSourceEl.textContent = `SCENE 12 - ${placeName}`;
+        const isSecond = elapsedInScene >= 5000;
+        const localMs = isSecond ? elapsedInScene - 5000 : elapsedInScene;
+        const ang = localMs < 2000 ? 0 : lerp(0, 90, smoothstep(Math.min(1, (localMs - 2000) / 3000)));
+        dbgSourceEl.textContent = `SCENE 12 - ${isSecond ? "SUNDARBAN" : "HAOR"}`;
         dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${ang.toFixed(1)}°`;
       }
@@ -1073,7 +1060,7 @@
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
       if (idx !== 1) { activeBdSpotIndex = -1; bdSpotMarkerEl?.classList.remove("is-visible"); }
-      if (idx !== 2) { activeS12SpotIndex = -1; haorVideoIconCardEl?.classList.remove("is-visible"); }
+      if (idx !== 2) { activeS12SpotIndex = -1; haorVideoIconCardEl?.classList.remove("is-visible"); haorWaveOverlayEl?.classList.remove("is-active"); }
       if (idx === 0) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
@@ -1131,9 +1118,15 @@
         targetCenter = spot.coords;
         targetZoom = 6.9;
       } else if (currentScene === 2) {
-        const spot = BD_SPOTS[elapsedInScene >= 6000 ? 1 : 0];
-        targetCenter = spot.coords;
-        targetZoom = 9.0;
+        const isSecond = elapsedInScene >= 5000;
+        const spot = BD_SPOTS[isSecond ? 1 : 0];
+        const fromCoords = isSecond ? TANGUAR_HAOR : DHAKA_CENTER;
+        const moveP = Math.min(1, (isSecond ? elapsedInScene - 5000 : elapsedInScene) / 2000);
+        targetCenter = [
+          lerp(fromCoords[0], spot.coords[0], smoothstep(moveP)),
+          lerp(fromCoords[1], spot.coords[1], smoothstep(moveP))
+        ];
+        targetZoom = 8.4;
       }
 
       const targetPitch = arrivedBD ? 28 : (24 + Math.sin(flightT * Math.PI) * 3);
