@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6, 11 & 12 (Updated Cyprus Card, Thermometer & Scene 12)</title>
+  <title>Map + Scene 6 & 12 (Direct Map Labels, Center Thermometer, Zoom Flight)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -78,44 +78,41 @@
       display: block;
     }
 
-    /* Cyprus Single Small Card (no bottom sub-card, text bursts left->right within 3s) */
-    .cyprus-only-card {
+    /* Direct Map Labels (No Card, 25% smaller: 18px, slide out from arrow left->right after 2s) */
+    .direct-map-label {
       position: fixed;
       left: 0;
       top: 0;
-      z-index: 29;
+      z-index: 25;
       pointer-events: none;
       opacity: 0;
       overflow: hidden;
-      padding: 6px 20px;
-      border-radius: 8px;
-      border: 2.5px solid rgba(255, 255, 255, 0.95);
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(6px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
-      transform: translate3d(-9999px, -9999px, 0) translate(-50%, -140%);
-      transition: opacity 0.25s ease;
+      padding: 0;
+      background: transparent;
+      border: none;
+      transform: translate3d(-9999px, -9999px, 0) translate(16px, -50%);
+      will-change: transform, opacity;
     }
-    .cyprus-only-card.is-visible {
+    .direct-map-label.is-visible {
       opacity: 1;
     }
-    .cyprus-only-text {
+    .direct-map-label-text {
       display: inline-block;
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 24px;
+      font-size: 18px;
       font-weight: 800;
       color: #facc15;
       line-height: 1.1;
       white-space: nowrap;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-      transform: translateX(-140%);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.8);
+      transform: translateX(-115%);
     }
-    .cyprus-only-card.is-visible .cyprus-only-text {
-      animation: cyprusTextBurst 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+    .direct-map-label.is-visible .direct-map-label-text {
+      animation: directLabelSlideOut 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes cyprusTextBurst {
-      0% { transform: translateX(-140%); opacity: 0; }
-      70% { transform: translateX(8%); opacity: 1; }
+    @keyframes directLabelSlideOut {
+      0% { transform: translateX(-115%); opacity: 0; }
+      70% { transform: translateX(6%); opacity: 1; }
       100% { transform: translateX(0); opacity: 1; }
     }
 
@@ -210,55 +207,6 @@
       display: block;
       overflow: visible;
       filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
-    }
-
-    /* Scene 11 Video Marker */
-    .bd-spot-video-marker {
-      position: fixed;
-      left: 0; top: 0;
-      z-index: 28;
-      pointer-events: none;
-      opacity: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
-      transform-origin: 50% 100%;
-      filter: drop-shadow(0 16px 32px rgba(76, 29, 149, 0.45));
-      transition: opacity 0.35s ease;
-      will-change: transform, opacity;
-    }
-    .bd-spot-video-marker.is-visible { opacity: 1; }
-    .bd-spot-circle {
-      width: 174px; height: 174px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 6px solid #ffffff;
-      box-shadow: 0 0 0 5px #9333ea, 0 10px 24px rgba(0, 0, 0, 0.45);
-      background: #0b1120;
-      will-change: transform;
-    }
-    .bd-spot-circle video {
-      width: 100%; height: 100%; object-fit: cover; object-position: center center;
-      transform: scale(1.18);
-    }
-    .bd-spot-arrow {
-      width: 64px; height: 42px;
-      margin-top: -8px;
-      display: block;
-      overflow: visible;
-    }
-    .bd-spot-label {
-      margin-top: 6px;
-      padding: 2px 12px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      color: #facc15;
-      white-space: nowrap;
     }
 
     /* Flight Distance Counter */
@@ -418,42 +366,42 @@
     #scene6.is-active .s6-label-3 { animation: s6LabelFade 0.38s ease 2.58s forwards; }
     @keyframes s6LabelFade { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
 
-    /* Thermometer: 25% smaller, bottom bars removed, tick marks added, BD/EU text 25% larger */
+    /* Thermometer: Centered in screen, BD/EU text 25% larger */
     .temp-meter-overlay {
-      position: absolute; top: 12px; left: 50%; width: 94%; max-width: 560px;
-      background: transparent; opacity: 0; visibility: hidden;
-      transform: translateX(-50%) translateY(14px) scale(0.42);
-      transform-origin: center top;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 94%;
+      max-width: 560px;
+      z-index: 28;
+      background: transparent;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -44%) scale(0.42);
+      transform-origin: center center;
       filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.85));
       transition: opacity 0.38s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
     }
     .temp-meter-overlay.is-meter-visible {
-      opacity: 1; visibility: visible;
-      transform: translateX(-50%) translateY(0) scale(0.42);
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(0.42);
     }
     .temp-compare-inline {
       display: flex; justify-content: space-between; gap: 18px; margin-bottom: 14px;
       font-family: 'Baloo Da 2', 'Mina', sans-serif; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
     .temp-inline-item { flex: 1; text-align: center; }
-    .temp-inline-title { font-size: 20px; color: #f8fafc; font-weight: 800; }
-    .temp-inline-val { font-size: 32px; font-weight: 800; line-height: 1.15; }
+    .temp-inline-title { font-size: 25px; color: #f8fafc; font-weight: 800; }
+    .temp-inline-val { font-size: 40px; font-weight: 800; line-height: 1.15; }
     .temp-inline-item.bd .temp-inline-val { color: #facc15; }
     .temp-inline-item.eu .temp-inline-val { color: #38bdf8; }
     .temp-meter-svg { width: 100%; height: auto; display: block; overflow: visible; }
     .meter-mercury-bar { transform-origin: 84px 44px; transform: scaleX(0); transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
     .temp-meter-overlay.is-meter-visible .meter-mercury-bar { transform: scaleX(1); }
 
-    /* SCENE 11 & SCENE 12 */
-    #scene11, #scene12 { background: transparent; justify-content: flex-start; align-items: center; }
-    .s11-slide { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; }
-    .s11-slide.is-shown { opacity: 1; }
-    .s11-slide-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 6; }
-    .s11-purple-wipe {
-      position: absolute; left: -40%; top: 10%; width: 140px; height: 140px; border-radius: 50%;
-      background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
-      z-index: 20; pointer-events: none; transform: scale(0); opacity: 0; will-change: transform, opacity;
-    }
+    /* SCENE 12 */
+    #scene12 { background: transparent; justify-content: flex-start; align-items: center; }
 
     .camera-debug-hud {
       position: fixed; bottom: 14px; left: 18px; z-index: 40; min-width: 158px; padding: 8px 11px;
@@ -491,9 +439,12 @@
     </div>
   </div>
 
-  <!-- Cyprus Single Small Card (no sub-card, text bursts left->right in 3s) -->
-  <div class="cyprus-only-card" id="cyprusOnlyCard" aria-hidden="true">
-    <span class="cyprus-only-text">সাইপ্রাস</span>
+  <!-- Direct Map Labels (no card, 25% smaller, slide out from arrow after 2s) -->
+  <div class="direct-map-label" id="cyprusDirectLabel" aria-hidden="true">
+    <span class="direct-map-label-text">সাইপ্রাস</span>
+  </div>
+  <div class="direct-map-label" id="bdDirectLabel" aria-hidden="true">
+    <span class="direct-map-label-text">বাংলাদেশ</span>
   </div>
 
   <!-- 3-Layer Wave Ripple (50% smaller, Scene 12 only) -->
@@ -511,17 +462,6 @@
     <svg class="haor-video-arrow" viewBox="0 0 96 58" fill="none">
       <path d="M10 6 L86 6 L48 52 Z" fill="#9333ea" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" />
     </svg>
-  </div>
-
-  <!-- Scene 11 Video Marker -->
-  <div class="bd-spot-video-marker" id="bdSpotVideoMarker" aria-hidden="true">
-    <div class="bd-spot-circle" id="bdSpotCircle">
-      <video id="bdSpotVideo" src="video01.mp4" autoplay loop muted playsinline></video>
-    </div>
-    <svg class="bd-spot-arrow" viewBox="0 0 100 62" fill="none">
-      <path d="M8 2 L92 2 L50 58 Z" fill="#9333ea" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
-    </svg>
-    <div class="bd-spot-label" id="bdSpotLabel">টাঙ্গুয়ার হাওর</div>
   </div>
 
   <div class="flight-distance-hud" id="flightDistanceHud" aria-hidden="true">
@@ -563,7 +503,7 @@
               <text class="s6-label s6-label-3" x="352" y="112">ডিসেম্বর</text>
             </svg>
           </div>
-          <!-- Thermometer: 25% smaller, tick marks on body, no bottom bars, BD/EU text 25% larger -->
+          <!-- Thermometer centered in screen -->
           <div class="temp-meter-overlay" id="scene6TempMeter">
             <div class="temp-compare-inline">
               <div class="temp-inline-item bd"><div class="temp-inline-title">বাংলাদেশ (শীতকাল)</div><div class="temp-inline-val">৫–১৫°C</div></div>
@@ -574,7 +514,6 @@
               <circle cx="64" cy="44" r="42" fill="#ffffff" />
               <circle cx="64" cy="44" r="26" fill="#dc2626" />
               <rect class="meter-mercury-bar" x="84" y="37" width="490" height="14" rx="7" fill="#dc2626" />
-              <!-- Small tick marks on thermometer body -->
               <g stroke="#1e293b" stroke-width="2.5" stroke-linecap="round">
                 <line x1="120" y1="16" x2="120" y2="30" />
                 <line x1="165" y1="16" x2="165" y2="25" />
@@ -590,33 +529,6 @@
               </g>
             </svg>
           </div>
-        </div>
-      </section>
-
-      <!-- SCENE 11 -->
-      <section class="iso-scene" id="scene11">
-        <div class="s11-slide s11-slide-1" id="s11Slide1">
-          <svg class="s11-slide-svg" viewBox="0 0 1200 1600" fill="none">
-            <circle cx="95" cy="590" r="145" stroke="#9ca3af" stroke-width="2" />
-            <circle cx="95" cy="590" r="88" stroke="#a1a1aa" stroke-width="2" />
-            <circle cx="95" cy="590" r="10" fill="#7c3aed" />
-            <rect x="740" y="610" width="230" height="62" rx="31" fill="#9333ea" transform="rotate(-48 855 641)" />
-            <circle cx="980" cy="240" r="22" fill="#9333ea" />
-            <circle cx="240" cy="180" r="12" fill="#c084fc" />
-            <circle cx="710" cy="910" r="10" fill="#7c3aed" />
-          </svg>
-        </div>
-        <div class="s11-purple-wipe" id="s11PurpleWipe"></div>
-        <div class="s11-slide s11-slide-2" id="s11Slide2">
-          <svg class="s11-slide-svg" viewBox="0 0 1200 1600" fill="none">
-            <circle cx="1105" cy="960" r="145" stroke="#9ca3af" stroke-width="2" />
-            <circle cx="1105" cy="960" r="88" stroke="#a1a1aa" stroke-width="2" />
-            <circle cx="1105" cy="960" r="10" fill="#7c3aed" />
-            <rect x="330" y="980" width="220" height="60" rx="30" fill="#a855f7" transform="rotate(-48 440 1010)" />
-            <circle cx="180" cy="1440" r="24" fill="#9333ea" />
-            <circle cx="480" cy="140" r="16" fill="#9333ea" />
-            <circle cx="1020" cy="860" r="12" fill="#c084fc" />
-          </svg>
         </div>
       </section>
 
@@ -649,7 +561,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 47.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 39.0s</div>
     </div>
   </div>
 
@@ -752,27 +664,21 @@
       return { playWhoosh, playTick, playNodePop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    const sceneEls = ["scene6", "scene11", "scene12"].map(id => document.getElementById(id));
-    const sceneNumbers = [6, 11, 12];
-    const INTRO_DURATION = 9000; // 0-3s Cyprus card, 3-6s Flight, 6-9s Bangladesh hold (dot line erased)
-    const SCENE_DURATIONS = [10000, 8000, 20000]; // Scene 12 = 20s (10s Haor + 10s Sundarban)
+    // Scene 11 removed: only Scene 6 and Scene 12 remain
+    const sceneEls = ["scene6", "scene12"].map(id => document.getElementById(id));
+    const sceneNumbers = [6, 12];
+    const INTRO_DURATION = 9000; // 0-3s Cyprus (label at 2s), 3-6s Flight, 6-9s Bangladesh (label at 8s)
+    const SCENE_DURATIONS = [10000, 20000]; // Scene 6 = 10s, Scene 12 = 20s (10s Haor + 10s Sundarban)
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
     const refArrowMarkerEl = document.getElementById("refArrowMarker");
-    const cyprusOnlyCardEl = document.getElementById("cyprusOnlyCard");
-    const s11Slide1El = document.getElementById("s11Slide1");
-    const s11Slide2El = document.getElementById("s11Slide2");
-    const s11PurpleWipeEl = document.getElementById("s11PurpleWipe");
+    const cyprusDirectLabelEl = document.getElementById("cyprusDirectLabel");
+    const bdDirectLabelEl = document.getElementById("bdDirectLabel");
     const haorWaveOverlayEl = document.getElementById("haorWaveOverlay");
     const haorVideoIconCardEl = document.getElementById("haorVideoIconCard");
     const haorVideoRingEl = document.getElementById("haorVideoRing");
     const haorVideoEl = document.getElementById("haorVideoEl");
-    const bdSpotMarkerEl = document.getElementById("bdSpotVideoMarker");
-    const bdSpotCircleEl = document.getElementById("bdSpotCircle");
-    const bdSpotVideoEl = document.getElementById("bdSpotVideo");
-    const bdSpotLabelEl = document.getElementById("bdSpotLabel");
-    let activeBdSpotIndex = -1;
     let activeS12SpotIndex = -1;
 
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
@@ -839,14 +745,25 @@
       }
     }
 
-    function updateCyprusOnlyCard(elapsedMs) {
-      if (!cyprusOnlyCardEl) return;
-      if (elapsedMs < 3000) {
-        const projected = map.project(CYPRUS_CENTER);
-        cyprusOnlyCardEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0) translate(-50%, -140%)`;
-        cyprusOnlyCardEl.classList.add("is-visible");
-      } else {
-        cyprusOnlyCardEl.classList.remove("is-visible");
+    // Direct map labels sliding out from arrow 2s after arrival/pulse
+    function updateDirectMapLabels(elapsedMs) {
+      if (cyprusDirectLabelEl) {
+        if (elapsedMs >= 2000 && elapsedMs < 3000) {
+          const p = map.project(CYPRUS_CENTER);
+          cyprusDirectLabelEl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(18px, -50%)`;
+          cyprusDirectLabelEl.classList.add("is-visible");
+        } else {
+          cyprusDirectLabelEl.classList.remove("is-visible");
+        }
+      }
+      if (bdDirectLabelEl) {
+        if (elapsedMs >= 8000 && elapsedMs < INTRO_DURATION) {
+          const p = map.project(BD_CENTER);
+          bdDirectLabelEl.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(18px, -50%)`;
+          bdDirectLabelEl.classList.add("is-visible");
+        } else {
+          bdDirectLabelEl.classList.remove("is-visible");
+        }
       }
     }
 
@@ -882,46 +799,9 @@
       refArrowMarkerEl.classList.add("is-visible");
     }
 
-    function updateBdSpotVideoMarker(elapsedMs, sceneMs) {
-      if (!bdSpotMarkerEl) return;
-      if (currentScene !== 1) {
-        activeBdSpotIndex = -1;
-        bdSpotMarkerEl.classList.remove("is-visible");
-        return;
-      }
-      const spotIndex = sceneMs >= 4000 ? 1 : 0;
-      const spot = BD_SPOTS[spotIndex];
-      if (spotIndex !== activeBdSpotIndex) {
-        activeBdSpotIndex = spotIndex;
-        if (bdSpotLabelEl) bdSpotLabelEl.textContent = spot.name;
-        if (bdSpotVideoEl && bdSpotVideoEl.getAttribute("src") !== spot.video) {
-          bdSpotVideoEl.src = spot.video;
-          bdSpotVideoEl.muted = true;
-          bdSpotVideoEl.play().catch(() => {});
-        }
-      }
-      const localMs = sceneMs >= 4000 ? (sceneMs - 4000) : sceneMs;
-      const rotP = Math.min(1, localMs / 3500);
-      const angleDeg = lerp(90, -90, smoothstep(rotP));
-      const projected = map.project(spot.coords);
-      bdSpotMarkerEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0) translate(-50%, -100%) rotate(${angleDeg.toFixed(2)}deg)`;
-      if (bdSpotCircleEl) bdSpotCircleEl.style.transform = `rotate(${(-angleDeg).toFixed(2)}deg)`;
-      bdSpotMarkerEl.classList.add("is-visible");
-    }
-
-    // Scene 12 (20s = 10s Tanguar Haor + 10s Sundarban)
-    // Wave & video do NOT float with the flight; they appear at the destination center point only after arrival
-    // Tanguar Haor (0..10000ms):
-    //   0..2000ms: flight travels to Haor (wave & video hidden)
-    //   2000..5000ms: wave starts + video locked at center point at 45°
-    //   5000..8000ms: video rotates 45° -> 90°
-    //   8000..10000ms: video fades out
-    // Sundarban (10000..20000ms):
-    //   0..2000ms: flight travels to Sundarban (wave starts on arrival, video hidden)
-    //   2000..5000ms: video locked at center point at 45°
-    //   5000..10000ms: video rotates 45° -> 90°
+    // Scene 12 (index 1, 20s = 10s Haor + 10s Sundarban)
     function updateHaorWaveAndVideoIcon(elapsedMs, sceneMs) {
-      if (currentScene !== 2 || !haorWaveOverlayEl || !haorVideoIconCardEl) {
+      if (currentScene !== 1 || !haorWaveOverlayEl || !haorVideoIconCardEl) {
         haorWaveOverlayEl?.classList.remove("is-active");
         haorVideoIconCardEl?.classList.remove("is-visible");
         activeS12SpotIndex = -1;
@@ -1015,22 +895,6 @@
       updateActiveSceneButton();
     }
 
-    function updateScene11Ref(sceneMs) {
-      if (!s11Slide1El || !s11Slide2El || !s11PurpleWipeEl) return;
-      const inSlide2 = sceneMs >= 4000;
-      s11Slide1El.classList.toggle("is-shown", !inSlide2);
-      s11Slide2El.classList.toggle("is-shown", inSlide2);
-      if (sceneMs >= 3600 && sceneMs < 4400) {
-        const p = (sceneMs - 3600) / 800;
-        const scale = Math.sin(p * Math.PI) * 14.5;
-        s11PurpleWipeEl.style.opacity = Math.min(1, Math.sin(p * Math.PI) * 1.6).toFixed(2);
-        s11PurpleWipeEl.style.transform = `scale(${scale.toFixed(2)})`;
-      } else {
-        s11PurpleWipeEl.style.opacity = "0";
-        s11PurpleWipeEl.style.transform = "scale(0)";
-      }
-    }
-
     function updateCameraDebugHud(elapsedMs) {
       if (!dbgSourceEl) return;
       if (currentScene === -1) {
@@ -1043,12 +907,6 @@
         dbgSourceEl.textContent = elapsedInScene < 5000 ? "SCENE 6 (NODES 1-3s)" : "SCENE 6 (METER)";
         dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
-      } else if (currentScene === 1) {
-        const localMs = elapsedInScene >= 4000 ? elapsedInScene - 4000 : elapsedInScene;
-        const ang = lerp(90, -90, smoothstep(Math.min(1, localMs / 3500)));
-        dbgSourceEl.textContent = elapsedInScene < 4000 ? "SCENE 11 (HAOR)" : "SCENE 11 (SUNDARBAN)";
-        dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
-        dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${ang.toFixed(1)}°`;
       } else {
         const isSecond = elapsedInScene >= 10000;
         const localMs = isSecond ? elapsedInScene - 10000 : elapsedInScene;
@@ -1061,9 +919,7 @@
 
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-      currentScene = -1; elapsedInScene = 0;
-      activeBdSpotIndex = -1; activeS12SpotIndex = -1;
-      bdSpotMarkerEl?.classList.remove("is-visible");
+      currentScene = -1; elapsedInScene = 0; activeS12SpotIndex = -1;
       haorWaveOverlayEl?.classList.remove("is-active");
       haorVideoIconCardEl?.classList.remove("is-visible");
       resetScene6Timeline();
@@ -1074,8 +930,7 @@
     function applyScene(idx, playSound = true) {
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
-      if (idx !== 1) { activeBdSpotIndex = -1; bdSpotMarkerEl?.classList.remove("is-visible"); }
-      if (idx !== 2) { activeS12SpotIndex = -1; haorVideoIconCardEl?.classList.remove("is-visible"); haorWaveOverlayEl?.classList.remove("is-active"); }
+      if (idx !== 1) { activeS12SpotIndex = -1; haorVideoIconCardEl?.classList.remove("is-visible"); haorWaveOverlayEl?.classList.remove("is-active"); }
       if (idx === 0) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
@@ -1086,8 +941,7 @@
       });
       if (playSound) SoundFX.playWhoosh(200, 440, 0.22);
       if (idx === 0) updateScene6Timeline(0);
-      if (idx === 1) updateScene11Ref(0);
-      if (idx === 2) updateHaorWaveAndVideoIcon(totalElapsed, 0);
+      if (idx === 1) updateHaorWaveAndVideoIcon(totalElapsed, 0);
     }
 
     function jumpToIntro() {
@@ -1137,11 +991,8 @@
       let targetCenter = flightT === 0 ? CYPRUS_CENTER : (arrivedBD ? BD_CENTER : arcCoords[idx]);
       let targetZoom = arrivedBD ? 6.2 : (flightT === 0 ? 4.8 : (4.8 - Math.sin(flightT * Math.PI) * 0.45));
 
-      if (arrivedBD && currentScene === 1) {
-        const spot = BD_SPOTS[elapsedInScene >= 4000 ? 1 : 0];
-        targetCenter = spot.coords;
-        targetZoom = 6.9;
-      } else if (currentScene === 2) {
+      // Scene 12: Zoom in 25% bigger on arrival (upper Tanguar Haor -> zoom out moving down -> zoom in at Sundarban)
+      if (currentScene === 1) {
         const isSecond = elapsedInScene >= 10000;
         const spot = BD_SPOTS[isSecond ? 1 : 0];
         const fromCoords = isSecond ? TANGUAR_HAOR : DHAKA_CENTER;
@@ -1151,7 +1002,10 @@
           lerp(fromCoords[0], spot.coords[0], smoothstep(moveP)),
           lerp(fromCoords[1], spot.coords[1], smoothstep(moveP))
         ];
-        targetZoom = 8.4;
+        // Flight lowers zoom (7.4), zooms in 25% bigger (10.5) upon reaching spot
+        targetZoom = localMs < 2000
+          ? lerp(8.4, 7.4, Math.sin(moveP * Math.PI))
+          : 10.5;
       }
 
       const targetPitch = arrivedBD ? 28 : (24 + Math.sin(flightT * Math.PI) * 3);
@@ -1179,7 +1033,6 @@
             elapsedInScene += dt;
             const dur = SCENE_DURATIONS[currentScene];
             if (currentScene === 0) updateScene6Timeline(elapsedInScene);
-            if (currentScene === 1) updateScene11Ref(elapsedInScene);
             updateSceneHud();
             if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) sceneEls[currentScene]?.classList.add("is-exiting");
             if (elapsedInScene >= dur) {
@@ -1191,10 +1044,9 @@
           }
         }
         updateMapFlight(totalElapsed, dt);
-        updateCyprusOnlyCard(totalElapsed);
+        updateDirectMapLabels(totalElapsed);
         updateRefArrowMarker(totalElapsed);
         updateFlightDistanceHud(totalElapsed);
-        updateBdSpotVideoMarker(totalElapsed, elapsedInScene);
         updateHaorWaveAndVideoIcon(totalElapsed, elapsedInScene);
         updateCameraDebugHud(totalElapsed);
         progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
