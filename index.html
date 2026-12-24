@@ -29,56 +29,68 @@
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
     }
 
-    /* Scene 12: HTML divIcon-style Map Marker (iconSize: 48x48, centered anchor) */
-    .haor-html-marker {
-      width: 48px;
-      height: 48px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transform: scale(0.4);
-      transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 3-Layer Wave Ripple at Tanguar Haor (Yellow -> Green -> Blue) */
+    .haor-wave-overlay {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      z-index: 24;
       pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0);
+      transition: opacity 0.25s ease;
     }
-    .haor-html-marker.is-visible {
+    .haor-wave-overlay.is-active {
       opacity: 1;
-      transform: scale(1);
     }
-    .haor-html-marker .pulse-ring {
+    .haor-wave-ring {
       position: absolute;
+      left: 0;
+      top: 0;
       width: 48px;
       height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
       border-radius: 50%;
-      border: 2.5px solid #facc15;
-      animation: haorPulse 1.6s ease-out infinite;
+      border-style: solid;
+      border-width: 3.5px;
+      opacity: 0;
+      transform: scale(0.35);
     }
-    .haor-html-marker .arrow {
-      width: 22px;
-      height: 22px;
-      background: #9333ea;
-      border: 2.5px solid #ffffff;
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-45deg);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    .haor-wave-ring.wave-yellow {
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+      animation: haorWaveExpand 2.1s cubic-bezier(0.16, 0.84, 0.3, 1) 0s infinite;
     }
-    @keyframes haorPulse {
-      0% { transform: scale(0.55); opacity: 0.95; }
-      100% { transform: scale(1.65); opacity: 0; }
+    .haor-wave-ring.wave-green {
+      border-color: #22c55e;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.55);
+      animation: haorWaveExpand 2.1s cubic-bezier(0.16, 0.84, 0.3, 1) 0.7s infinite;
+    }
+    .haor-wave-ring.wave-blue {
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      animation: haorWaveExpand 2.1s cubic-bezier(0.16, 0.84, 0.3, 1) 1.4s infinite;
+    }
+    @keyframes haorWaveExpand {
+      0% { transform: scale(0.35); opacity: 0.96; border-width: 4px; }
+      70% { opacity: 0.42; border-width: 2px; }
+      100% { transform: scale(3.6); opacity: 0; border-width: 1px; }
     }
 
-    /* Scene 12: Video Icon Reveal over Tanguar Haor */
+    /* Scene 12: Video Icon Reveal over Tanguar Haor (No text) */
     .haor-video-icon-card {
       position: fixed;
       left: 50%;
-      top: 50%;
+      top: 56%;
       z-index: 30;
       pointer-events: none;
       opacity: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
+      justify-content: center;
       transform: translate3d(-50%, -44%, 0) scale(0.6);
       transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -105,8 +117,8 @@
       position: absolute;
       right: 10px;
       bottom: 10px;
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: #facc15;
       color: #111317;
@@ -117,21 +129,9 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
     }
     .haor-video-badge svg {
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
       fill: currentColor;
-    }
-    .haor-caption {
-      margin-top: 12px;
-      padding: 4px 16px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1.5px solid #facc15;
-      font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
     }
 
     /* Bangladesh Specific Spot Video Marker (tip anchored at exact map location) */
@@ -533,7 +533,7 @@
     /* SCENE 11 & SCENE 12: Transparent over Map */
     #scene11, #scene12 {
       background: transparent;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
     }
     .s11-slide {
@@ -598,7 +598,14 @@
   <div id="map"></div>
   <div class="map-vignette"></div>
 
-  <!-- Scene 12: Video Icon Reveal over Tanguar Haor -->
+  <!-- 3-Layer Wave Ripple at Tanguar Haor (Yellow -> Green -> Blue) -->
+  <div class="haor-wave-overlay" id="haorWaveOverlay" aria-hidden="true">
+    <span class="haor-wave-ring wave-yellow"></span>
+    <span class="haor-wave-ring wave-green"></span>
+    <span class="haor-wave-ring wave-blue"></span>
+  </div>
+
+  <!-- Scene 12: Video Icon Reveal over Tanguar Haor (No text) -->
   <div class="haor-video-icon-card" id="haorVideoIconCard" aria-hidden="true">
     <div class="haor-video-ring">
       <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline></video>
@@ -606,7 +613,6 @@
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       </div>
     </div>
-    <div class="haor-caption">টাঙ্গুয়ার হাওর • সুনামগঞ্জ</div>
   </div>
 
   <!-- Bangladesh Specific Spot Video Marker (tip anchored at exact map location) -->
@@ -837,9 +843,19 @@
         </div>
       </section>
 
-      <!-- SCENE 12: Flight to Tanguar Haor -> HTML Icon -> Video Icon -->
+      <!-- SCENE 12: Flight to Tanguar Haor -> 3-Layer Wave -> Video Icon (with Title & Yellow Sweep) -->
       <section class="iso-scene" id="scene12">
         <div class="transition-glow-overlay"></div>
+        <div class="normal-bg-title">
+          <div class="guest-bird-block">
+            <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
+            <div class="guest-bird-underline"><svg viewBox="0 0 140 18" preserveAspectRatio="none"><path d="M6 12.5 C 44 6.2, 92 4.4, 134 6.2 C 136.8 6.4, 137.4 8.5, 134.8 9.2 C 92 7.8, 44 9.1, 7.2 13.8 C 5.2 14.1, 4.6 12.8, 6 12.5 Z" fill="#facc15" /><path d="M36 15.8 C 60 12.2, 84 11.4, 107 12.3 C 109.2 12.4, 109.6 14.1, 107.4 14.6 C 84 13.8, 60 14.4, 37 16.7 C 35.4 16.9, 34.8 16.0, 36 15.8 Z" fill="#ef4444" /></svg></div>
+          </div>
+          <div class="title-stages-wrap">
+            <div class="title-stage title-stage-1"><p class="title-para-main">বাংলাদেশের হাওরে উড়ে আসে <span class="yellow-sweep-word">পাখি</span></p><p class="title-para-sub">টাঙ্গুয়ার হাওরের আকাশে</p></div>
+            <div class="title-stage title-stage-2"><p class="title-para-main">শীতের আশ্রয়ে টাঙ্গুয়ার <span class="yellow-sweep-word">হাওর</span></p><p class="title-para-sub">সুনামগঞ্জ, বাংলাদেশ</p></div>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -892,14 +908,6 @@
       interactive: false,
       fadeDuration: 0
     });
-
-    // divIcon-style HTML Marker anchored at center [24, 24] of 48x48
-    const haorMarkerEl = document.createElement("div");
-    haorMarkerEl.className = "haor-html-marker";
-    haorMarkerEl.innerHTML = `<span class="pulse-ring"></span><div class="arrow"></div>`;
-    const haorMapMarker = new maplibregl.Marker({ element: haorMarkerEl, anchor: "center" })
-      .setLngLat(TANGUAR_HAOR)
-      .addTo(map);
 
     const fullArc = turf.greatCircle(turf.point(CYPRUS_CENTER), turf.point(BD_CENTER), { npoints: 360 });
     const arcCoords = fullArc.geometry.coordinates;
@@ -998,6 +1006,7 @@
     const s11Slide1El = document.getElementById("s11Slide1");
     const s11Slide2El = document.getElementById("s11Slide2");
     const s11PurpleWipeEl = document.getElementById("s11PurpleWipe");
+    const haorWaveOverlayEl = document.getElementById("haorWaveOverlay");
     const haorVideoIconCardEl = document.getElementById("haorVideoIconCard");
     const haorVideoEl = document.getElementById("haorVideoEl");
     const bdSpotMarkerEl = document.getElementById("bdSpotVideoMarker");
@@ -1127,20 +1136,21 @@
       bdSpotMarkerEl.classList.add("is-visible");
     }
 
-    function updateScene12Haor(sceneMs) {
-      const inScene12 = currentScene === 8;
-      if (!inScene12) {
-        haorMarkerEl.classList.remove("is-visible");
+    function updateHaorWaveAndVideoIcon(elapsedMs, sceneMs) {
+      // Start 3-layer wave (yellow -> green -> blue) as soon as flight to Bangladesh begins
+      const flightStartedToBD = elapsedMs >= 5000;
+      if (!flightStartedToBD || !haorWaveOverlayEl) {
+        haorWaveOverlayEl?.classList.remove("is-active");
         haorVideoIconCardEl?.classList.remove("is-visible");
         return;
       }
-      // Step 1: HTML divIcon visible from start of Scene 12
-      const showHtmlIcon = sceneMs >= 400;
-      haorMarkerEl.classList.toggle("is-visible", showHtmlIcon);
+      const projected = map.project(TANGUAR_HAOR);
+      haorWaveOverlayEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
+      haorWaveOverlayEl.classList.add("is-active");
 
-      // Step 2: Video Icon card reveals over Tanguar Haor after 2200ms
-      const showVideoIcon = sceneMs >= 2200 && sceneMs < 7600;
-      if (showVideoIcon && !haorVideoIconCardEl.classList.contains("is-visible")) {
+      const inScene12 = currentScene === 8;
+      const showVideoIcon = inScene12 && sceneMs >= 2200 && sceneMs < 7600;
+      if (showVideoIcon && !haorVideoIconCardEl?.classList.contains("is-visible")) {
         haorVideoEl?.play().catch(() => {});
         SoundFX.playTick(840, 0.08);
       }
@@ -1297,7 +1307,7 @@
         else if (currentScene === 6 && scene9WigglyActive) dbgSourceEl.textContent = "SCENE 9 (WIGGLY RETURN)";
         else if (currentScene === 6 && scene9EffectActive) dbgSourceEl.textContent = "SCENE 9 (CIRCLE HOLE)";
         else if (currentScene === 7) dbgSourceEl.textContent = elapsedInScene < 4350 ? "BD SPOT 1 (HAOR)" : "BD SPOT 2 (SUNDARBAN)";
-        else if (currentScene === 8) dbgSourceEl.textContent = elapsedInScene < 2200 ? "SCENE 12 (HTML ICON)" : "SCENE 12 (VIDEO ICON)";
+        else if (currentScene === 8) dbgSourceEl.textContent = elapsedInScene < 2200 ? "SCENE 12 (3-WAVE)" : "SCENE 12 (VIDEO ICON)";
         else dbgSourceEl.textContent = `ISO SCENE ${sceneNumbers[currentScene]}`;
         dbgZoomEl.textContent = `${(1.4 + wave * 0.03).toFixed(2)}x`; dbgZEl.textContent = `${(wave * 4).toFixed(1)}px`;
         dbgTiltEl.textContent = `${(24 + wave * 1.5).toFixed(1)}°`; dbgRotEl.textContent = `${(-12 + p * 3).toFixed(1)}°`;
@@ -1309,7 +1319,7 @@
       currentScene = -1; elapsedInScene = 0; scene7WipeActive = false; scene9EffectActive = false; scene9WigglyActive = false;
       activeBdSpotIndex = -1;
       bdSpotMarkerEl?.classList.remove("is-visible");
-      haorMarkerEl.classList.remove("is-visible");
+      haorWaveOverlayEl?.classList.remove("is-active");
       haorVideoIconCardEl?.classList.remove("is-visible");
       scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible");
       cameraEls[6]?.style.setProperty("--hole-r", "0px");
@@ -1324,7 +1334,7 @@
       if (idx !== 5) scene7WipeActive = false;
       if (idx !== 6) { scene9EffectActive = false; scene9WigglyActive = false; scene9RefOverlayEl?.classList.remove("is-visible"); scene9RimRingEl?.classList.remove("is-visible"); cameraEls[6]?.style.setProperty("--hole-r", "0px"); }
       if (idx !== 7) { activeBdSpotIndex = -1; bdSpotMarkerEl?.classList.remove("is-visible"); }
-      if (idx !== 8) { haorMarkerEl.classList.remove("is-visible"); haorVideoIconCardEl?.classList.remove("is-visible"); }
+      if (idx !== 8) { haorVideoIconCardEl?.classList.remove("is-visible"); }
       if (idx === 4) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
@@ -1340,7 +1350,7 @@
       if (idx === 5) updateScene7Wipe(0);
       if (idx === 6) updateScene9Effect(0);
       if (idx === 7) updateScene11Ref(0);
-      if (idx === 8) updateScene12Haor(0);
+      if (idx === 8) updateHaorWaveAndVideoIcon(totalElapsed, 0);
       applyIsometricCamera(idx, 0);
     }
 
@@ -1424,7 +1434,6 @@
             if (currentScene === 5) updateScene7Wipe(elapsedInScene);
             if (currentScene === 6) updateScene9Effect(elapsedInScene);
             if (currentScene === 7) updateScene11Ref(elapsedInScene);
-            if (currentScene === 8) updateScene12Haor(elapsedInScene);
             applyIsometricCamera(currentScene, Math.min(1, elapsedInScene / dur));
             updateSceneHud();
             if (elapsedInScene >= dur - 850 && elapsedInScene - dt < dur - 850) sceneEls[currentScene]?.classList.add("is-exiting");
@@ -1440,6 +1449,7 @@
         updateFlightDistanceHud(totalElapsed);
         updateCountryCallout(totalElapsed);
         updateBdSpotVideoMarker(totalElapsed, elapsedInScene);
+        updateHaorWaveAndVideoIcon(totalElapsed, elapsedInScene);
         updateCameraDebugHud(totalElapsed);
         progressBar.style.width = `${Math.min(100, (totalElapsed / TOTAL_DURATION) * 100)}%`;
         timeLabel.textContent = `${(Math.min(totalElapsed, TOTAL_DURATION) / 1000).toFixed(1)}s / ${(TOTAL_DURATION / 1000).toFixed(1)}s`;
