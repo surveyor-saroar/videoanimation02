@@ -89,6 +89,7 @@
       pointer-events: none;
       opacity: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       transform: translate3d(-50%, -44%, 0) scale(0.6);
@@ -132,6 +133,14 @@
       width: 21px;
       height: 21px;
       fill: currentColor;
+    }
+    .haor-video-arrow {
+      width: 58px;
+      height: 36px;
+      margin-top: 14px;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
     }
 
     /* Bangladesh Specific Spot Video Marker (tip anchored at exact map location) */
@@ -605,7 +614,7 @@
     <span class="haor-wave-ring wave-blue"></span>
   </div>
 
-  <!-- Scene 12: Video Icon Reveal over Tanguar Haor (No text) -->
+  <!-- Scene 12: Video Icon Reveal over Tanguar Haor (No text, arrow below ring with gap) -->
   <div class="haor-video-icon-card" id="haorVideoIconCard" aria-hidden="true">
     <div class="haor-video-ring">
       <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline></video>
@@ -613,6 +622,9 @@
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       </div>
     </div>
+    <svg class="haor-video-arrow" viewBox="0 0 96 58" fill="none">
+      <path d="M10 6 L86 6 L48 52 Z" fill="#9333ea" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" />
+    </svg>
   </div>
 
   <!-- Bangladesh Specific Spot Video Marker (tip anchored at exact map location) -->
@@ -1137,7 +1149,6 @@
     }
 
     function updateHaorWaveAndVideoIcon(elapsedMs, sceneMs) {
-      // Start 3-layer wave (yellow -> green -> blue) as soon as flight to Bangladesh begins
       const flightStartedToBD = elapsedMs >= 5000;
       if (!flightStartedToBD || !haorWaveOverlayEl) {
         haorWaveOverlayEl?.classList.remove("is-active");
