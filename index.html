@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6 & 12 (No Label Card, Map Sliding Tiles Transition)</title>
+  <title>Map + Scene 6 (10s) & 12 (Adjusted Total)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -682,7 +682,7 @@
         </div>
       </section>
 
-      <!-- SCENE 12: 5 spots × 7.8s = 39.0s (Total = 55.0s) -->
+      <!-- SCENE 12: 5 spots × 7.8s = 39.0s -->
       <section class="iso-scene" id="scene12">
         <div class="transition-glow-overlay"></div>
         <div class="normal-bg-title">
@@ -711,7 +711,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 55.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 57.5s</div>
     </div>
   </div>
 
@@ -825,7 +825,7 @@
     const sceneEls = ["scene6", "scene12"].map(id => document.getElementById(id));
     const sceneNumbers = [6, 12];
     const INTRO_DURATION = 8500;
-    const SCENE_DURATIONS = [7500, BD_SPOTS.length * SPOT_DURATION_MS];
+    const SCENE_DURATIONS = [10000, BD_SPOTS.length * SPOT_DURATION_MS]; // 10.0s + 39.0s = 49.0s; Intro 8.5s -> 57.5s
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
@@ -1091,7 +1091,7 @@
           s6NodeSoundMask |= (1 << idx); SoundFX.playNodePop(idx);
         }
       });
-      const NODES_HIDE_AT = 3400, METER_START_AT = 3700;
+      const NODES_HIDE_AT = 4200, METER_START_AT = 4600;
       if (sceneMs < METER_START_AT) {
         if (s6MeterShown) { s6MeterShown = false; scene6TempMeterEl?.classList.remove("is-meter-visible"); }
         scene6NodesWrapEl?.classList.toggle("is-nodes-hidden", sceneMs >= NODES_HIDE_AT);
@@ -1128,7 +1128,7 @@
         dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
       } else if (currentScene === 0) {
-        dbgSourceEl.textContent = elapsedInScene < 3700 ? "SCENE 6 (NODES)" : "SCENE 6 (METER)";
+        dbgSourceEl.textContent = elapsedInScene < 4600 ? "SCENE 6 (NODES)" : "SCENE 6 (METER)";
         dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
       } else {
