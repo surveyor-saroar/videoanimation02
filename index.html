@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6 & 12 (Direct Map Labels, Center Thermometer, Zoom Flight)</title>
+  <title>Map + Scene 6 & 12 (White Labels, Thin Stroke, Extended KM, Slide Labels)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
       display: block;
     }
 
-    /* Direct Map Labels (No Card, 25% smaller: 18px, slide out from arrow left->right after 2s) */
+    /* Direct Map Labels (No Card, White color, slide out from arrow left->right after 2s) */
     .direct-map-label {
       position: fixed;
       left: 0;
@@ -101,10 +101,10 @@
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
       font-size: 18px;
       font-weight: 800;
-      color: #facc15;
+      color: #ffffff;
       line-height: 1.1;
       white-space: nowrap;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.85);
       transform: translateX(-115%);
     }
     .direct-map-label.is-visible .direct-map-label-text {
@@ -165,7 +165,43 @@
       100% { transform: scale(3.6); opacity: 0; border-width: 0.8px; }
     }
 
-    /* Scene 12: Tip-Locked Video Icon + Arrow */
+    /* Scene 12: Sliding white text emerging from wave right->left */
+    .spot-wave-slide-label {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 29;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+      padding: 2px 6px;
+      transform: translate3d(-9999px, -9999px, 0) translate(-112%, -50%);
+      will-change: transform, opacity;
+    }
+    .spot-wave-slide-label.is-visible {
+      opacity: 1;
+    }
+    .spot-wave-slide-text {
+      display: inline-block;
+      font-family: 'Baloo Da 2', 'Mina', sans-serif;
+      font-size: 23px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(15, 23, 42, 0.85);
+      transform: translateX(120%);
+    }
+    .spot-wave-slide-label.is-visible .spot-wave-slide-text {
+      animation: spotSlideRightToLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes spotSlideRightToLeft {
+      0% { transform: translateX(120%); opacity: 0; }
+      65% { transform: translateX(-6%); opacity: 1; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Scene 12: Tip-Locked Video Icon + Arrow (thin white stroke) */
     .haor-video-icon-card {
       position: fixed;
       left: 0;
@@ -189,8 +225,8 @@
       height: 186px;
       border-radius: 50%;
       overflow: hidden;
-      border: 5px solid #ffffff;
-      box-shadow: 0 0 0 5px #9333ea, 0 16px 34px rgba(0, 0, 0, 0.6);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 3px #9333ea, 0 16px 34px rgba(0, 0, 0, 0.6);
       background: #0b1120;
       will-change: transform;
     }
@@ -439,7 +475,7 @@
     </div>
   </div>
 
-  <!-- Direct Map Labels (no card, 25% smaller, slide out from arrow after 2s) -->
+  <!-- Direct Map Labels (White, no card, slide out from arrow after 2s) -->
   <div class="direct-map-label" id="cyprusDirectLabel" aria-hidden="true">
     <span class="direct-map-label-text">সাইপ্রাস</span>
   </div>
@@ -452,6 +488,11 @@
     <span class="haor-wave-ring wave-yellow"></span>
     <span class="haor-wave-ring wave-green"></span>
     <span class="haor-wave-ring wave-blue"></span>
+  </div>
+
+  <!-- Scene 12: Sliding white label emerging from wave right->left -->
+  <div class="spot-wave-slide-label" id="spotWaveSlideLabel" aria-hidden="true">
+    <span class="spot-wave-slide-text" id="spotWaveSlideText">টাঙ্গুয়ার হাওর</span>
   </div>
 
   <!-- Scene 12: Tip-Locked Video Icon + Arrow -->
@@ -561,7 +602,7 @@
       <button id="soundBtn" class="secondary" type="button">SOUND ON</button>
       <button id="restartBtn" class="secondary" type="button">REPLAY</button>
       <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="time-label" id="timeLabel">0.0s / 39.0s</div>
+      <div class="time-label" id="timeLabel">0.0s / 42.0s</div>
     </div>
   </div>
 
@@ -572,8 +613,8 @@
     const TANGUAR_HAOR = [91.0881287658387, 25.14534833854362];
     const SUNDARBAN_CENTER = [89.55, 21.95];
     const BD_SPOTS = [
-      { name: "টাঙ্গুয়ার হাওর", coords: TANGUAR_HAOR, video: "video01.mp4" },
-      { name: "সুন্দরবন", coords: SUNDARBAN_CENTER, video: "paki01.mp4" }
+      { name: "টাঙ্গুয়ার হাওর", label: "টাঙ্গুয়ার হাওর", coords: TANGUAR_HAOR, video: "video01.mp4" },
+      { name: "সুন্দরবন", label: "সুন্দরবন", coords: SUNDARBAN_CENTER, video: "paki01.mp4" }
     ];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -664,11 +705,10 @@
       return { playWhoosh, playTick, playNodePop, playCounterTick, setEnabled: v => { enabled = v; if (v) ensureCtx(); }, isEnabled: () => enabled };
     })();
 
-    // Scene 11 removed: only Scene 6 and Scene 12 remain
     const sceneEls = ["scene6", "scene12"].map(id => document.getElementById(id));
     const sceneNumbers = [6, 12];
-    const INTRO_DURATION = 9000; // 0-3s Cyprus (label at 2s), 3-6s Flight, 6-9s Bangladesh (label at 8s)
-    const SCENE_DURATIONS = [10000, 20000]; // Scene 6 = 10s, Scene 12 = 20s (10s Haor + 10s Sundarban)
+    const INTRO_DURATION = 12000; // 0-3s Cyprus, 3-6s Flight, 6-12s BD hold (KM extended +3s after flight)
+    const SCENE_DURATIONS = [10000, 20000];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
@@ -676,10 +716,13 @@
     const cyprusDirectLabelEl = document.getElementById("cyprusDirectLabel");
     const bdDirectLabelEl = document.getElementById("bdDirectLabel");
     const haorWaveOverlayEl = document.getElementById("haorWaveOverlay");
+    const spotWaveSlideLabelEl = document.getElementById("spotWaveSlideLabel");
+    const spotWaveSlideTextEl = document.getElementById("spotWaveSlideText");
     const haorVideoIconCardEl = document.getElementById("haorVideoIconCard");
     const haorVideoRingEl = document.getElementById("haorVideoRing");
     const haorVideoEl = document.getElementById("haorVideoEl");
     let activeS12SpotIndex = -1;
+    let activeSlideLabelSpot = -1;
 
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
     const scene6TempMeterEl = document.getElementById("scene6TempMeter");
@@ -704,7 +747,7 @@
       const introBtn = document.createElement("button");
       introBtn.type = "button";
       introBtn.className = "scene-jump-btn";
-      introBtn.innerHTML = `<span>ইন্ট্রো ম্যাপ</span><span class="dur">9.0s</span>`;
+      introBtn.innerHTML = `<span>ইন্ট্রো ম্যাপ</span><span class="dur">12.0s</span>`;
       introBtn.addEventListener("click", () => jumpToIntro());
       sceneListEl.appendChild(introBtn);
       sceneJumpBtns.push(introBtn);
@@ -727,25 +770,25 @@
       });
     }
 
+    // KM counter stays visible +3s after flight ends (3000ms to 9000ms) and stops on Bangladesh screen
     function updateFlightDistanceHud(elapsedMs) {
-      const startMs = 3000, durationMs = 3000, endMs = startMs + durationMs;
+      const startMs = 3000, flightDurMs = 3000, holdExtraMs = 3000, endMs = startMs + flightDurMs + holdExtraMs;
       if (elapsedMs < startMs || elapsedMs >= endMs) {
         flightDistanceHudEl.classList.remove("is-visible");
         lastDisplayedKm = -1;
         return;
       }
-      const progress = Math.min(1, Math.max(0, (elapsedMs - startMs) / durationMs));
+      const progress = Math.min(1, Math.max(0, (elapsedMs - startMs) / flightDurMs));
       const eased = 1 - Math.pow(1 - progress, 2.2);
       const km = Math.max(1, Math.min(6500, Math.round(1 + eased * 6499)));
       flightDistanceHudEl.classList.add("is-visible");
       if (km !== lastDisplayedKm) {
         lastDisplayedKm = km;
         flightDistanceValueEl.textContent = km.toLocaleString("bn-BD");
-        SoundFX.playCounterTick(progress);
+        if (progress < 1) SoundFX.playCounterTick(progress);
       }
     }
 
-    // Direct map labels sliding out from arrow 2s after arrival/pulse
     function updateDirectMapLabels(elapsedMs) {
       if (cyprusDirectLabelEl) {
         if (elapsedMs >= 2000 && elapsedMs < 3000) {
@@ -799,12 +842,13 @@
       refArrowMarkerEl.classList.add("is-visible");
     }
 
-    // Scene 12 (index 1, 20s = 10s Haor + 10s Sundarban)
     function updateHaorWaveAndVideoIcon(elapsedMs, sceneMs) {
       if (currentScene !== 1 || !haorWaveOverlayEl || !haorVideoIconCardEl) {
         haorWaveOverlayEl?.classList.remove("is-active");
         haorVideoIconCardEl?.classList.remove("is-visible");
+        spotWaveSlideLabelEl?.classList.remove("is-visible");
         activeS12SpotIndex = -1;
+        activeSlideLabelSpot = -1;
         return;
       }
 
@@ -816,12 +860,31 @@
       if (localMs < 2000) {
         haorWaveOverlayEl.classList.remove("is-active");
         haorVideoIconCardEl.classList.remove("is-visible");
+        spotWaveSlideLabelEl?.classList.remove("is-visible");
+        activeSlideLabelSpot = -1;
         return;
       }
 
       const projected = map.project(activeSpot.coords);
       haorWaveOverlayEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
       haorWaveOverlayEl.classList.add("is-active");
+
+      // Sliding white label emerging from wave right->left when camera arrives
+      if (spotWaveSlideLabelEl && spotWaveSlideTextEl) {
+        const showLabel = isSecond ? true : (localMs < 8000);
+        if (showLabel) {
+          if (activeSlideLabelSpot !== spotIndex) {
+            activeSlideLabelSpot = spotIndex;
+            spotWaveSlideTextEl.textContent = activeSpot.label;
+            spotWaveSlideLabelEl.classList.remove("is-visible");
+            void spotWaveSlideLabelEl.offsetWidth;
+          }
+          spotWaveSlideLabelEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0) translate(-115%, -50%)`;
+          spotWaveSlideLabelEl.classList.add("is-visible");
+        } else {
+          spotWaveSlideLabelEl.classList.remove("is-visible");
+        }
+      }
 
       if (!isSecond && localMs >= 8000) {
         haorVideoIconCardEl.classList.remove("is-visible");
@@ -900,7 +963,7 @@
       if (currentScene === -1) {
         if (elapsedMs < 3000) dbgSourceEl.textContent = "INTRO: CYPRUS (0–3s)";
         else if (elapsedMs < 6000) dbgSourceEl.textContent = "INTRO: FLIGHT (3–6s)";
-        else dbgSourceEl.textContent = "INTRO: BD HOLD (6–9s)";
+        else dbgSourceEl.textContent = "INTRO: BD HOLD (6–12s)";
         dbgZoomEl.textContent = smoothZoom.toFixed(2); dbgZEl.textContent = "0.0px";
         dbgTiltEl.textContent = `${smoothPitch.toFixed(1)}°`; dbgRotEl.textContent = `${getSlowBearing(elapsedMs).toFixed(1)}°`;
       } else if (currentScene === 0) {
@@ -919,9 +982,10 @@
 
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-      currentScene = -1; elapsedInScene = 0; activeS12SpotIndex = -1;
+      currentScene = -1; elapsedInScene = 0; activeS12SpotIndex = -1; activeSlideLabelSpot = -1;
       haorWaveOverlayEl?.classList.remove("is-active");
       haorVideoIconCardEl?.classList.remove("is-visible");
+      spotWaveSlideLabelEl?.classList.remove("is-visible");
       resetScene6Timeline();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
@@ -930,7 +994,12 @@
     function applyScene(idx, playSound = true) {
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
-      if (idx !== 1) { activeS12SpotIndex = -1; haorVideoIconCardEl?.classList.remove("is-visible"); haorWaveOverlayEl?.classList.remove("is-active"); }
+      if (idx !== 1) {
+        activeS12SpotIndex = -1; activeSlideLabelSpot = -1;
+        haorVideoIconCardEl?.classList.remove("is-visible");
+        haorWaveOverlayEl?.classList.remove("is-active");
+        spotWaveSlideLabelEl?.classList.remove("is-visible");
+      }
       if (idx === 0) resetScene6Timeline();
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
@@ -991,7 +1060,6 @@
       let targetCenter = flightT === 0 ? CYPRUS_CENTER : (arrivedBD ? BD_CENTER : arcCoords[idx]);
       let targetZoom = arrivedBD ? 6.2 : (flightT === 0 ? 4.8 : (4.8 - Math.sin(flightT * Math.PI) * 0.45));
 
-      // Scene 12: Zoom in 25% bigger on arrival (upper Tanguar Haor -> zoom out moving down -> zoom in at Sundarban)
       if (currentScene === 1) {
         const isSecond = elapsedInScene >= 10000;
         const spot = BD_SPOTS[isSecond ? 1 : 0];
@@ -1002,7 +1070,6 @@
           lerp(fromCoords[0], spot.coords[0], smoothstep(moveP)),
           lerp(fromCoords[1], spot.coords[1], smoothstep(moveP))
         ];
-        // Flight lowers zoom (7.4), zooms in 25% bigger (10.5) upon reaching spot
         targetZoom = localMs < 2000
           ? lerp(8.4, 7.4, Math.sin(moveP * Math.PI))
           : 10.5;
