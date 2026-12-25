@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6 (10s) & 12 (Voice 100%, BGM 50%)</title>
+  <title>Map + Scene 6 (10s) & 12 (25% Icon, Fast Video Lock, Audio Loop Sync)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -22,6 +22,12 @@
     #map {
       position: fixed; inset: 0; width: 100%; height: 100%;
       z-index: 1; transform: translateZ(0);
+      background-color: #0d1b2a;
+      backface-visibility: hidden;
+    }
+    .maplibregl-canvas {
+      background-color: #0d1b2a !important;
+      will-change: transform;
     }
 
     .map-vignette {
@@ -114,7 +120,7 @@
       display: block;
     }
 
-    /* Direct Map Labels (No Card, White color, slide out from arrow left->right after 2s) */
+    /* Direct Map Labels */
     .direct-map-label {
       position: fixed;
       left: 0;
@@ -150,7 +156,7 @@
       100% { transform: translateX(0); opacity: 1; }
     }
 
-    /* 3-Layer Wave Ripple (White wave ring instead of blue) */
+    /* 3-Layer Wave Ripple */
     .haor-wave-overlay {
       position: fixed;
       left: 0;
@@ -199,7 +205,7 @@
       100% { transform: scale(3.6); opacity: 0; border-width: 0.8px; }
     }
 
-    /* Callout Transition Layer: Leader path draw (0.65s), anchor ring pop (0.4s), cardless label & badge reveal */
+    /* Callout Transition Layer */
     .spot-callout-layer {
       position: fixed;
       left: 0;
@@ -304,7 +310,7 @@
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.96), 0 0 16px rgba(0, 0, 0, 0.85);
     }
 
-    /* Scene 12: Tip-Locked Video Icon + Gap + Custom Curved SVG Pointer Arrow */
+    /* Scene 12: 25% Smaller Tip-Locked Video Icon + Curved SVG Pointer Arrow */
     .haor-video-icon-card {
       position: fixed;
       left: 0;
@@ -324,28 +330,37 @@
     .haor-video-icon-card.is-visible { opacity: 1; }
     .haor-video-ring {
       position: relative;
-      width: 186px;
-      height: 186px;
+      width: 140px;
+      height: 140px;
       border-radius: 50%;
       overflow: hidden;
-      border: 4.5px solid #ffffff;
-      box-shadow: 0 0 0 3px #9333ea, 0 12px 26px rgba(0, 0, 0, 0.42);
-      background: #0b1120;
+      border: 3.5px solid #ffffff;
+      box-shadow: 0 0 0 2.5px #9333ea, 0 10px 22px rgba(0, 0, 0, 0.42);
+      background: #1e1b4b;
       will-change: transform;
     }
     .haor-video-ring video {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       transform: scale(1.18);
+      opacity: 0;
+      transition: opacity 0.08s linear;
+      will-change: opacity, transform;
+    }
+    .haor-video-ring video.is-active-video {
+      opacity: 1;
+      z-index: 2;
     }
     .haor-video-arrow {
-      width: 66px;
-      height: 40px;
-      margin-top: 11px;
+      width: 50px;
+      height: 30px;
+      margin-top: 8px;
       display: block;
       overflow: visible;
-      filter: drop-shadow(0 0 10px rgba(147, 51, 234, 0.42));
+      filter: drop-shadow(0 0 8px rgba(147, 51, 234, 0.42));
     }
 
     /* Flight Distance Counter */
@@ -610,7 +625,8 @@
 
   <div class="haor-video-icon-card" id="haorVideoIconCard" aria-hidden="true">
     <div class="haor-video-ring" id="haorVideoRing">
-      <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline preload="auto"></video>
+      <video id="haorVideoHaor" class="is-active-video" src="video01.mp4" autoplay loop muted playsinline preload="auto"></video>
+      <video id="haorVideoSundarban" src="paki01.mp4" autoplay loop muted playsinline preload="auto"></video>
     </div>
     <svg class="haor-video-arrow" viewBox="0 0 96 58" fill="none">
       <path d="M 8 4 Q 48 16 88 4 L 48 53 Z" fill="#9333ea" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
@@ -751,7 +767,10 @@
             attribution: "Tiles &copy; Esri"
           }
         },
-        layers: [{ id: "esri-layer", type: "raster", source: "esri" }]
+        layers: [
+          { id: "esri-base", type: "background", paint: { "background-color": "#0d1b2a" } },
+          { id: "esri-layer", type: "raster", source: "esri", paint: { "raster-fade-duration": 0 } }
+        ]
       },
       center: CYPRUS_CENTER,
       zoom: 4.8,
@@ -813,6 +832,17 @@
           bgmAudioEl?.pause();
         }
       }
+      function restartCycleFromStart() {
+        if (voiceAudioEl) {
+          voiceAudioEl.pause();
+          voiceAudioEl.currentTime = 0;
+        }
+        if (bgmAudioEl) {
+          bgmAudioEl.pause();
+          bgmAudioEl.currentTime = 0;
+        }
+        syncPlay(true, true);
+      }
       function setEnabled(v) {
         enabled = v;
         applyVolumes();
@@ -821,9 +851,21 @@
           bgmAudioEl?.play().catch(() => {});
         }
       }
-      return { applyVolumes, syncPlay, setEnabled, isEnabled: () => enabled };
+      return { applyVolumes, syncPlay, restartCycleFromStart, setEnabled, isEnabled: () => enabled };
     })();
     MediaAudio.applyVolumes();
+
+    voiceAudioEl?.addEventListener("ended", () => {
+      if (isPlaying && totalElapsed >= TOTAL_DURATION - 1500) {
+        totalElapsed = 0;
+        lastDisplayedKm = -1;
+        lastRouteIdx = -1;
+        smoothCenter = [...CYPRUS_CENTER];
+        triggerMapTileTransition();
+        clearScenes();
+        MediaAudio.restartCycleFromStart();
+      }
+    });
 
     const SoundFX = (() => {
       let ctx = null, enabled = true, lastCounterSoundAt = 0;
@@ -873,7 +915,7 @@
     const INTRO_DURATION = 8500;
     const SCENE_DURATIONS = [10000, BD_SPOTS.length * SPOT_DURATION_MS];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
-    const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
+    const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL; // 57.5s
 
     const tilesMirrorOverlayEl = document.getElementById("tilesMirrorOverlay");
     const refArrowMarkerEl = document.getElementById("refArrowMarker");
@@ -884,10 +926,23 @@
     const spotWaveSlideTextEl = document.getElementById("spotWaveSlideText");
     const haorVideoIconCardEl = document.getElementById("haorVideoIconCard");
     const haorVideoRingEl = document.getElementById("haorVideoRing");
-    const haorVideoEl = document.getElementById("haorVideoEl");
+    const haorVideoHaorEl = document.getElementById("haorVideoHaor");
+    const haorVideoSundarbanEl = document.getElementById("haorVideoSundarban");
     let activeS12SpotIndex = -1;
     let activeSlideLabelKey = "";
     let tileTransitionTimer = null;
+
+    function primeSpotVideos(forcePlay = false) {
+      [haorVideoHaorEl, haorVideoSundarbanEl].forEach(v => {
+        if (!v) return;
+        v.muted = true;
+        if (v.readyState === 0) v.load();
+        if (forcePlay && isPlaying) {
+          v.play().catch(() => {});
+        }
+      });
+    }
+    primeSpotVideos(true);
 
     function triggerMapTileTransition() {
       if (!tilesMirrorOverlayEl) return;
@@ -1041,7 +1096,7 @@
       const isLastSpot = spotIndex === BD_SPOTS.length - 1;
       const activeSpot = BD_SPOTS[spotIndex];
       const localMs = sceneMs - spotIndex * SPOT_DURATION_MS;
-      const arriveMs = spotIndex === 0 ? 1400 : 1600;
+      const arriveMs = spotIndex === 0 ? 850 : 1250;
 
       if (localMs < arriveMs) {
         haorWaveOverlayEl.classList.remove("is-active");
@@ -1055,12 +1110,12 @@
       haorWaveOverlayEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
       haorWaveOverlayEl.classList.add("is-active");
 
-      const labelSwapMs = arriveMs + 1800;
-      const labelHideMs = SPOT_DURATION_MS - 1200;
+      const labelSwapMs = arriveMs + 1650;
+      const labelHideMs = SPOT_DURATION_MS - 1100;
 
       if (spotCalloutLayerEl && spotWaveSlideTextEl) {
         if (isLastSpot) {
-          if (localMs >= arriveMs + 1500) {
+          if (localMs >= arriveMs + 1200) {
             triggerCalloutText(activeSpot.label, `${spotIndex}-sundarban`);
             spotCalloutLayerEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
             spotCalloutLayerEl.classList.add("is-visible");
@@ -1090,21 +1145,23 @@
         return;
       }
 
+      const useSundarbanVideo = activeSpot.video === "paki01.mp4";
+      const activeVid = useSundarbanVideo ? haorVideoSundarbanEl : haorVideoHaorEl;
+      const inactiveVid = useSundarbanVideo ? haorVideoHaorEl : haorVideoSundarbanEl;
+
+      if (activeVid) {
+        activeVid.classList.add("is-active-video");
+        if (activeVid.paused && isPlaying) activeVid.play().catch(() => {});
+      }
+      if (inactiveVid) inactiveVid.classList.remove("is-active-video");
+
       if (spotIndex !== activeS12SpotIndex) {
         activeS12SpotIndex = spotIndex;
-        if (haorVideoEl) {
-          if (haorVideoEl.getAttribute("src") !== activeSpot.video) {
-            haorVideoEl.src = activeSpot.video;
-            haorVideoEl.load();
-          }
-          haorVideoEl.muted = true;
-          haorVideoEl.currentTime = 0;
-          const p = haorVideoEl.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
+        if (activeVid && spotIndex === 0) {
+          activeVid.currentTime = 0;
+          activeVid.play().catch(() => {});
         }
         SoundFX.playTick(820 + spotIndex * 45, 0.08);
-      } else if (haorVideoEl && haorVideoEl.paused && isPlaying) {
-        haorVideoEl.play().catch(() => {});
       }
 
       const rotStartMs = arriveMs + 2200;
@@ -1209,6 +1266,7 @@
         spotCalloutLayerEl?.classList.remove("is-visible", "is-exiting");
       }
       if (idx === 0) resetScene6Timeline();
+      if (idx === 1) primeSpotVideos(true);
       updateSceneHud();
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
       sceneEls.forEach((sec, i) => {
@@ -1228,7 +1286,7 @@
       clearScenes();
       isPlaying = true;
       togglePlayBtn.textContent = "PAUSE";
-      MediaAudio.syncPlay(true, true);
+      MediaAudio.restartCycleFromStart();
       lastTime = performance.now();
     }
 
@@ -1248,10 +1306,11 @@
       isPlaying = !isPlaying;
       togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY";
       MediaAudio.syncPlay(isPlaying, false);
-      if (isPlaying && haorVideoIconCardEl?.classList.contains("is-visible")) {
-        haorVideoEl?.play().catch(() => {});
-      } else if (!isPlaying) {
-        haorVideoEl?.pause();
+      if (isPlaying) {
+        primeSpotVideos(true);
+      } else {
+        haorVideoHaorEl?.pause();
+        haorVideoSundarbanEl?.pause();
       }
       lastTime = performance.now();
     }
@@ -1283,20 +1342,20 @@
         const spot = BD_SPOTS[spotIndex];
         const fromCoords = spotIndex === 0 ? DHAKA_CENTER : BD_SPOTS[spotIndex - 1].coords;
         const localMs = elapsedInScene - spotIndex * SPOT_DURATION_MS;
-        const moveDur = spotIndex === 0 ? 1400 : 1600;
+        const moveDur = spotIndex === 0 ? 850 : 1250;
         const moveP = Math.min(1, localMs / moveDur);
         targetCenter = [
           lerp(fromCoords[0], spot.coords[0], smoothstep(moveP)),
           lerp(fromCoords[1], spot.coords[1], smoothstep(moveP))
         ];
         targetZoom = localMs < moveDur
-          ? lerp(8.8, 7.6, Math.sin(moveP * Math.PI))
+          ? lerp(9.2, 8.6, Math.sin(moveP * Math.PI))
           : 10.6;
       }
 
       const targetPitch = arrivedBD ? 28 : (24 + Math.sin(flightT * Math.PI) * 3);
       const targetBearing = getSlowBearing(elapsedMs);
-      const alpha = 1 - Math.exp(-dt * 0.0065);
+      const alpha = 1 - Math.exp(-dt * 0.0085);
       smoothCenter[0] = lerp(smoothCenter[0], targetCenter[0], alpha);
       smoothCenter[1] = lerp(smoothCenter[1], targetCenter[1], alpha);
       smoothZoom = lerp(smoothZoom, targetZoom, alpha);
@@ -1324,8 +1383,13 @@
             if (elapsedInScene >= dur) {
               const next = currentScene + 1;
               if (next >= SCENE_DURATIONS.length) {
-                totalElapsed = 0; lastDisplayedKm = -1; lastRouteIdx = -1; smoothCenter = [...CYPRUS_CENTER]; triggerMapTileTransition(); clearScenes();
-                MediaAudio.syncPlay(true, true);
+                totalElapsed = 0;
+                lastDisplayedKm = -1;
+                lastRouteIdx = -1;
+                smoothCenter = [...CYPRUS_CENTER];
+                triggerMapTileTransition();
+                clearScenes();
+                MediaAudio.restartCycleFromStart();
               } else applyScene(next, true);
             }
           }
@@ -1348,6 +1412,7 @@
 
     function unlockAudioOnce() {
       MediaAudio.applyVolumes();
+      primeSpotVideos(true);
       if (isPlaying && MediaAudio.isEnabled()) {
         voiceAudioEl?.play().catch(() => {});
         bgmAudioEl?.play().catch(() => {});
