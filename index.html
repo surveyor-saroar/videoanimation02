@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6 (10s) & 12 (Adjusted Total)</title>
+  <title>Map + Scene 6 (10s) & 12 (Voice 100%, BGM 50%)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -564,6 +564,9 @@
   </style>
 </head>
 <body>
+  <audio id="voiceAudio" src="voice.mp4" preload="auto"></audio>
+  <audio id="bgmAudio" src="backgroundmusic.mp3" loop preload="auto"></audio>
+
   <div id="map"></div>
   <div class="map-vignette"></div>
 
@@ -779,6 +782,49 @@
       } catch (e) {}
     });
 
+    const voiceAudioEl = document.getElementById("voiceAudio");
+    const bgmAudioEl = document.getElementById("bgmAudio");
+    const VOICE_VOLUME = 1.0; // 100%
+    const BGM_VOLUME = 0.5;   // 50%
+
+    const MediaAudio = (() => {
+      let enabled = true;
+      function applyVolumes() {
+        if (voiceAudioEl) {
+          voiceAudioEl.volume = VOICE_VOLUME;
+          voiceAudioEl.muted = !enabled;
+        }
+        if (bgmAudioEl) {
+          bgmAudioEl.volume = BGM_VOLUME;
+          bgmAudioEl.muted = !enabled;
+        }
+      }
+      function syncPlay(playing, restart = false) {
+        applyVolumes();
+        if (restart) {
+          if (voiceAudioEl) voiceAudioEl.currentTime = 0;
+          if (bgmAudioEl) bgmAudioEl.currentTime = 0;
+        }
+        if (playing) {
+          voiceAudioEl?.play().catch(() => {});
+          bgmAudioEl?.play().catch(() => {});
+        } else {
+          voiceAudioEl?.pause();
+          bgmAudioEl?.pause();
+        }
+      }
+      function setEnabled(v) {
+        enabled = v;
+        applyVolumes();
+        if (v && isPlaying) {
+          voiceAudioEl?.play().catch(() => {});
+          bgmAudioEl?.play().catch(() => {});
+        }
+      }
+      return { applyVolumes, syncPlay, setEnabled, isEnabled: () => enabled };
+    })();
+    MediaAudio.applyVolumes();
+
     const SoundFX = (() => {
       let ctx = null, enabled = true, lastCounterSoundAt = 0;
       function ensureCtx() {
@@ -825,7 +871,7 @@
     const sceneEls = ["scene6", "scene12"].map(id => document.getElementById(id));
     const sceneNumbers = [6, 12];
     const INTRO_DURATION = 8500;
-    const SCENE_DURATIONS = [10000, BD_SPOTS.length * SPOT_DURATION_MS]; // 10.0s + 39.0s = 49.0s; Intro 8.5s -> 57.5s
+    const SCENE_DURATIONS = [10000, BD_SPOTS.length * SPOT_DURATION_MS];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
@@ -1182,6 +1228,7 @@
       clearScenes();
       isPlaying = true;
       togglePlayBtn.textContent = "PAUSE";
+      MediaAudio.syncPlay(true, true);
       lastTime = performance.now();
     }
 
@@ -1189,15 +1236,18 @@
       let acc = INTRO_DURATION;
       for (let i = 0; i < idx; i++) acc += SCENE_DURATIONS[i];
       totalElapsed = acc;
+      if (voiceAudioEl) voiceAudioEl.currentTime = Math.min(acc / 1000, voiceAudioEl.duration || acc / 1000);
       applyScene(idx, true);
       isPlaying = true;
       togglePlayBtn.textContent = "PAUSE";
+      MediaAudio.syncPlay(true, false);
       lastTime = performance.now();
     }
 
     function togglePlayPause() {
       isPlaying = !isPlaying;
       togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY";
+      MediaAudio.syncPlay(isPlaying, false);
       if (isPlaying && haorVideoIconCardEl?.classList.contains("is-visible")) {
         haorVideoEl?.play().catch(() => {});
       } else if (!isPlaying) {
@@ -1275,6 +1325,7 @@
               const next = currentScene + 1;
               if (next >= SCENE_DURATIONS.length) {
                 totalElapsed = 0; lastDisplayedKm = -1; lastRouteIdx = -1; smoothCenter = [...CYPRUS_CENTER]; triggerMapTileTransition(); clearScenes();
+                MediaAudio.syncPlay(true, true);
               } else applyScene(next, true);
             }
           }
@@ -1295,12 +1346,27 @@
     const soundBtn = document.getElementById("soundBtn");
     const restartBtn = document.getElementById("restartBtn");
 
+    function unlockAudioOnce() {
+      MediaAudio.applyVolumes();
+      if (isPlaying && MediaAudio.isEnabled()) {
+        voiceAudioEl?.play().catch(() => {});
+        bgmAudioEl?.play().catch(() => {});
+      }
+    }
+    document.addEventListener("pointerdown", unlockAudioOnce, { once: true });
+
     canvasStageEl.addEventListener("click", () => togglePlayPause());
     togglePlayBtn.addEventListener("click", () => togglePlayPause());
-    soundBtn.addEventListener("click", () => { const n = !SoundFX.isEnabled(); SoundFX.setEnabled(n); soundBtn.textContent = n ? "SOUND ON" : "MUTED"; });
+    soundBtn.addEventListener("click", () => {
+      const n = !SoundFX.isEnabled();
+      SoundFX.setEnabled(n);
+      MediaAudio.setEnabled(n);
+      soundBtn.textContent = n ? "SOUND ON" : "MUTED";
+    });
     restartBtn.addEventListener("click", () => jumpToIntro());
 
     clearScenes(); updateFlightDistanceHud(0); updateCameraDebugHud(0);
+    MediaAudio.syncPlay(true, true);
     requestAnimationFrame(loop);
   </script>
 </body>
