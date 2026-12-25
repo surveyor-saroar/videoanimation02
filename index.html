@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6 & 12 (Haor Sub-Labels, Instant Video, Soft Glow)</title>
+  <title>Map + Scene 6 & 12 (Custom SVG Video Pointer, Instant Video, Sundarban 2s Label)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -125,7 +125,7 @@
       pointer-events: none;
       opacity: 0;
       transform: translate3d(-9999px, -9999px, 0);
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
     .haor-wave-overlay.is-active { opacity: 1; }
     .haor-wave-ring {
@@ -204,7 +204,7 @@
       100% { transform: translateX(-125%); opacity: 0; }
     }
 
-    /* Scene 12: Tip-Locked Video Icon + Arrow (instant show, soft arrow glow) */
+    /* Scene 12: Tip-Locked Video Icon + Gap + Custom Curved SVG Pointer Arrow */
     .haor-video-icon-card {
       position: fixed;
       left: 0;
@@ -218,7 +218,7 @@
       justify-content: flex-end;
       transform-origin: 50% 100%;
       transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
-      transition: opacity 0.12s ease;
+      transition: none;
       will-change: transform, opacity;
     }
     .haor-video-icon-card.is-visible { opacity: 1; }
@@ -240,12 +240,12 @@
       transform: scale(1.18);
     }
     .haor-video-arrow {
-      width: 58px;
-      height: 36px;
-      margin-top: 4px;
+      width: 66px;
+      height: 40px;
+      margin-top: 11px;
       display: block;
       overflow: visible;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.2));
     }
 
     /* Flight Distance Counter */
@@ -496,8 +496,9 @@
     <div class="haor-video-ring" id="haorVideoRing">
       <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline preload="auto"></video>
     </div>
+    <!-- Custom SVG pointer matching Video Pointer.jpg: curved top edge, purple fill, gap below ring -->
     <svg class="haor-video-arrow" viewBox="0 0 96 58" fill="none">
-      <path d="M10 6 L86 6 L48 52 Z" fill="#9333ea" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+      <path d="M 8 4 Q 48 16 88 4 L 48 53 Z" fill="#9333ea" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
     </svg>
   </div>
 
@@ -726,7 +727,6 @@
     const haorVideoEl = document.getElementById("haorVideoEl");
     let activeS12SpotIndex = -1;
     let activeSlideLabelKey = "";
-    let slideOutTimer = null;
 
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
     const scene6TempMeterEl = document.getElementById("scene6TempMeter");
@@ -849,7 +849,6 @@
       if (!spotWaveSlideLabelEl || !spotWaveSlideTextEl) return;
       if (activeSlideLabelKey === key) return;
       activeSlideLabelKey = key;
-      if (slideOutTimer) { clearTimeout(slideOutTimer); slideOutTimer = null; }
       spotWaveSlideLabelEl.classList.remove("is-exiting", "is-visible");
       spotWaveSlideTextEl.textContent = text;
       void spotWaveSlideLabelEl.offsetWidth;
@@ -883,15 +882,24 @@
       haorWaveOverlayEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
       haorWaveOverlayEl.classList.add("is-active");
 
-      // Label logic: primary label for 2s (2000-4000ms), then secondary label after slide-out (for haors)
+      // Label logic:
+      // - Haors: primary label (2000-4000ms), then secondary label after slide-out (4000-8200ms)
+      // - Sundarban (last spot): animate 2s after arrow arrives (localMs >= 4000)
       if (spotWaveSlideLabelEl && spotWaveSlideTextEl) {
-        const showLabel = isLastSpot ? true : (localMs < 8200);
-        if (showLabel) {
-          const useSecondary = !isLastSpot && activeSpot.secondaryLabel && localMs >= 4000;
+        if (isLastSpot) {
+          if (localMs >= 4000) {
+            triggerSlideLabelText(activeSpot.label, `${spotIndex}-sundarban`);
+            spotWaveSlideLabelEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0) translate(-115%, -50%)`;
+            spotWaveSlideLabelEl.classList.add("is-visible");
+          } else {
+            spotWaveSlideLabelEl.classList.remove("is-visible", "is-exiting");
+          }
+        } else if (localMs < 8200) {
+          const useSecondary = activeSpot.secondaryLabel && localMs >= 4000;
           const desiredText = useSecondary ? activeSpot.secondaryLabel : activeSpot.label;
           const desiredKey = `${spotIndex}-${useSecondary ? "sec" : "pri"}`;
 
-          if (!isLastSpot && activeSpot.secondaryLabel && localMs >= 3600 && localMs < 4000) {
+          if (activeSpot.secondaryLabel && localMs >= 3600 && localMs < 4000) {
             spotWaveSlideLabelEl.classList.add("is-exiting");
           } else {
             triggerSlideLabelText(desiredText, desiredKey);
