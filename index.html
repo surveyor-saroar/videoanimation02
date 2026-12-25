@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6 & 12 (55s Adjusted, Purple Arrow Glow, Instant Haor Video)</title>
+  <title>Map + Scene 6 & 12 (White Wave Ring, 4x2 Tile Fade, Callout Reveal)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -114,7 +114,7 @@
       100% { transform: translateX(0); opacity: 1; }
     }
 
-    /* 3-Layer Wave Ripple (50% smaller, Scene 12 only) */
+    /* 3-Layer Wave Ripple (White wave ring instead of blue) */
     .haor-wave-overlay {
       position: fixed;
       left: 0;
@@ -152,9 +152,9 @@
       box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
       animation: haorWaveExpand 2.1s cubic-bezier(0.16, 0.84, 0.3, 1) 0.7s infinite;
     }
-    .haor-wave-ring.wave-blue {
-      border-color: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+    .haor-wave-ring.wave-white {
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
       animation: haorWaveExpand 2.1s cubic-bezier(0.16, 0.84, 0.3, 1) 1.4s infinite;
     }
     @keyframes haorWaveExpand {
@@ -163,45 +163,111 @@
       100% { transform: scale(3.6); opacity: 0; border-width: 0.8px; }
     }
 
-    /* Scene 12: Sliding white label emerging from wave right->left */
-    .spot-wave-slide-label {
+    /* Callout Transition Layer: Leader path draw (0.65s), anchor ring pop (0.4s), pill & badge reveal (scale(0.75) base) */
+    .spot-callout-layer {
       position: fixed;
       left: 0;
       top: 0;
+      width: 0;
+      height: 0;
       z-index: 29;
       pointer-events: none;
       opacity: 0;
-      overflow: hidden;
-      padding: 2px 6px;
-      transform: translate3d(-9999px, -9999px, 0) translate(-112%, -50%);
+      transform: translate3d(-9999px, -9999px, 0);
       will-change: transform, opacity;
     }
-    .spot-wave-slide-label.is-visible { opacity: 1; }
+    .spot-callout-layer.is-visible { opacity: 1; }
+    .callout-leader-svg {
+      position: absolute;
+      left: -175px;
+      top: -26px;
+      width: 175px;
+      height: 44px;
+      overflow: visible;
+    }
+    .callout-leader-path {
+      stroke: rgba(255, 255, 255, 0.88);
+      stroke-width: 2;
+      fill: none;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+    }
+    .spot-callout-layer.is-visible .callout-leader-path {
+      animation: calloutLeaderDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes calloutLeaderDraw {
+      0% { stroke-dashoffset: 220; opacity: 0.2; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    .callout-anchor-ring {
+      position: absolute;
+      left: -7px;
+      top: -7px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2.5px solid #facc15;
+      background: rgba(15, 23, 42, 0.72);
+      transform: scale(0);
+      opacity: 0;
+    }
+    .spot-callout-layer.is-visible .callout-anchor-ring {
+      animation: calloutAnchorPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+    }
+    @keyframes calloutAnchorPop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .spot-wave-slide-label {
+      position: absolute;
+      right: 18px;
+      top: -18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.75) translateX(24px);
+      transform-origin: right center;
+      will-change: transform, opacity;
+    }
+    .spot-callout-layer.is-visible .spot-wave-slide-label {
+      animation: calloutPillReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+    .spot-callout-layer.is-exiting .spot-wave-slide-label {
+      animation: calloutPillExit 0.36s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+    }
+    @keyframes calloutPillReveal {
+      0% { opacity: 0; transform: scale(0.75) translateX(24px); }
+      100% { opacity: 1; transform: scale(0.75) translateX(0); }
+    }
+    @keyframes calloutPillExit {
+      0% { opacity: 1; transform: scale(0.75) translateX(0); }
+      100% { opacity: 0; transform: scale(0.75) translateX(-28px); }
+    }
+    .spot-callout-badge {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #facc15;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+      flex-shrink: 0;
+    }
     .spot-wave-slide-text {
       display: inline-block;
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 23px;
+      font-size: 24px;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.15;
       white-space: nowrap;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(15, 23, 42, 0.85);
-      transform: translateX(120%);
-    }
-    .spot-wave-slide-label.is-visible .spot-wave-slide-text {
-      animation: spotSlideRightToLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .spot-wave-slide-label.is-exiting .spot-wave-slide-text {
-      animation: spotSlideOutLeft 0.38s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
-    }
-    @keyframes spotSlideRightToLeft {
-      0% { transform: translateX(120%); opacity: 0; }
-      65% { transform: translateX(-6%); opacity: 1; }
-      100% { transform: translateX(0); opacity: 1; }
-    }
-    @keyframes spotSlideOutLeft {
-      0% { transform: translateX(0); opacity: 1; }
-      100% { transform: translateX(-125%); opacity: 0; }
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
 
     /* Scene 12: Tip-Locked Video Icon + Gap + Custom Curved SVG Pointer Arrow */
@@ -316,6 +382,7 @@
     .scene-jump-btn .dur { font-size: 11px; opacity: 0.78; }
     .scene-click-hint { font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 11px; color: rgba(255, 255, 255, 0.76); text-align: center; padding-top: 2px; }
 
+    /* 12:16 Scene Cross-Fade (0.65s) + 4x2 Tiles Mirror Fade (1.2s) */
     .iso-scene {
       position: absolute; inset: 0; width: 100%; height: 100%;
       opacity: 0; visibility: hidden; pointer-events: none;
@@ -324,6 +391,32 @@
       transition: opacity 0.65s ease, visibility 0.65s ease;
     }
     .iso-scene.is-active { opacity: 1; visibility: visible; }
+
+    .tiles-mirror-overlay {
+      position: absolute; inset: 0; z-index: 11; pointer-events: none;
+      display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
+      opacity: 0;
+    }
+    .tiles-mirror-overlay .tile-cell {
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22), rgba(15, 23, 42, 0.42));
+      opacity: 0;
+    }
+    .iso-scene.is-active .tiles-mirror-overlay { opacity: 1; }
+    .iso-scene.is-active .tiles-mirror-overlay .tile-cell {
+      animation: tileFade4x2 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(2) { animation-delay: 0.06s; }
+    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(3) { animation-delay: 0.12s; }
+    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(4) { animation-delay: 0.18s; }
+    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(5) { animation-delay: 0.14s; }
+    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(6) { animation-delay: 0.20s; }
+    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(7) { animation-delay: 0.26s; }
+    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(8) { animation-delay: 0.32s; }
+    @keyframes tileFade4x2 {
+      0% { opacity: 0.85; transform: scale(1.04); }
+      55% { opacity: 0.35; transform: scale(1.01); }
+      100% { opacity: 0; transform: scale(1); }
+    }
 
     .transition-glow-overlay {
       position: absolute; inset: -12%; z-index: 12; pointer-events: none; opacity: 0;
@@ -485,11 +578,18 @@
   <div class="haor-wave-overlay" id="haorWaveOverlay" aria-hidden="true">
     <span class="haor-wave-ring wave-yellow"></span>
     <span class="haor-wave-ring wave-green"></span>
-    <span class="haor-wave-ring wave-blue"></span>
+    <span class="haor-wave-ring wave-white"></span>
   </div>
 
-  <div class="spot-wave-slide-label" id="spotWaveSlideLabel" aria-hidden="true">
-    <span class="spot-wave-slide-text" id="spotWaveSlideText">টাঙ্গুয়ার হাওর</span>
+  <div class="spot-callout-layer" id="spotCalloutLayer" aria-hidden="true">
+    <svg class="callout-leader-svg" viewBox="0 0 175 44">
+      <path class="callout-leader-path" d="M 172 22 L 118 22 L 94 12 L 8 12" />
+    </svg>
+    <span class="callout-anchor-ring"></span>
+    <div class="spot-wave-slide-label" id="spotWaveSlideLabel">
+      <span class="spot-callout-badge"></span>
+      <span class="spot-wave-slide-text" id="spotWaveSlideText">টাঙ্গুয়ার হাওর</span>
+    </div>
   </div>
 
   <div class="haor-video-icon-card" id="haorVideoIconCard" aria-hidden="true">
@@ -517,6 +617,11 @@
     <div class="canvas-9x16" id="canvasStage" title="ক্লিক করে পজ / প্লে করুন">
       <!-- SCENE 6 -->
       <section class="iso-scene" id="scene6">
+        <div class="tiles-mirror-overlay" aria-hidden="true">
+          <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
+          <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
+        </div>
+        <div class="transition-glow-overlay"></div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
             <div class="guest-bird-header"><span class="bird-icon-card"><svg viewBox="0 0 24 24"><path d="M21 5c-1.8.4-3.4 1.3-4.6 2.6-.7-1.9-2.5-3.1-4.6-3.1-2.7 0-4.9 2.2-4.9 4.9 0 .4.1.8.2 1.2-4-.2-7.5-2.1-9.9-5-.4.7-.7 1.5-.7 2.4 0 1.7.9 3.2 2.2 4.1-.8 0-1.6-.2-2.2-.6v.1c0 2.4 1.7 4.4 3.9 4.8-.4.1-.8.2-1.3.2-.3 0-.6 0-.9-.1.6 2 2.4 3.4 4.6 3.4-1.7 1.3-3.8 2.1-6.1 2.1-.4 0-.8 0-1.2-.1 2.2 1.4 4.8 2.2 7.5 2.2 9 0 14-7.5 14-14v-.6c1-.7 1.8-1.6 2.5-2.6z"/></svg></span><span class="guest-bird-label">অতিথি পাখি</span></div>
@@ -570,6 +675,10 @@
 
       <!-- SCENE 12: 5 spots × 7.8s = 39.0s (Total = 55.0s) -->
       <section class="iso-scene" id="scene12">
+        <div class="tiles-mirror-overlay" aria-hidden="true">
+          <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
+          <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
+        </div>
         <div class="transition-glow-overlay"></div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
@@ -618,7 +727,7 @@
       { name: "নলুয়ার হাওর", label: "নলুয়ার হাওর", secondaryLabel: "জগন্নাথপুর", coords: NALUA_HAOR, video: "video01.mp4" },
       { name: "সুন্দরবন", label: "সুন্দরবন", secondaryLabel: null, coords: SUNDARBAN_CENTER, video: "paki01.mp4" }
     ];
-    const SPOT_DURATION_MS = 7800; // 5 * 7800 = 39000ms
+    const SPOT_DURATION_MS = 7800;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const map = new maplibregl.Map({
@@ -711,15 +820,15 @@
     const sceneEls = ["scene6", "scene12"].map(id => document.getElementById(id));
     const sceneNumbers = [6, 12];
     const INTRO_DURATION = 8500;
-    const SCENE_DURATIONS = [7500, BD_SPOTS.length * SPOT_DURATION_MS]; // 7.5s + 39.0s = 46.5s; Total = 55.0s
+    const SCENE_DURATIONS = [7500, BD_SPOTS.length * SPOT_DURATION_MS];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
-    const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL; // 55000ms
+    const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
     const refArrowMarkerEl = document.getElementById("refArrowMarker");
     const cyprusDirectLabelEl = document.getElementById("cyprusDirectLabel");
     const bdDirectLabelEl = document.getElementById("bdDirectLabel");
     const haorWaveOverlayEl = document.getElementById("haorWaveOverlay");
-    const spotWaveSlideLabelEl = document.getElementById("spotWaveSlideLabel");
+    const spotCalloutLayerEl = document.getElementById("spotCalloutLayer");
     const spotWaveSlideTextEl = document.getElementById("spotWaveSlideText");
     const haorVideoIconCardEl = document.getElementById("haorVideoIconCard");
     const haorVideoRingEl = document.getElementById("haorVideoRing");
@@ -844,21 +953,21 @@
       refArrowMarkerEl.classList.add("is-visible");
     }
 
-    function triggerSlideLabelText(text, key) {
-      if (!spotWaveSlideLabelEl || !spotWaveSlideTextEl) return;
+    function triggerCalloutText(text, key) {
+      if (!spotCalloutLayerEl || !spotWaveSlideTextEl) return;
       if (activeSlideLabelKey === key) return;
       activeSlideLabelKey = key;
-      spotWaveSlideLabelEl.classList.remove("is-exiting", "is-visible");
+      spotCalloutLayerEl.classList.remove("is-exiting", "is-visible");
       spotWaveSlideTextEl.textContent = text;
-      void spotWaveSlideLabelEl.offsetWidth;
-      spotWaveSlideLabelEl.classList.add("is-visible");
+      void spotCalloutLayerEl.offsetWidth;
+      spotCalloutLayerEl.classList.add("is-visible");
     }
 
     function updateHaorWaveAndVideoIcon(elapsedMs, sceneMs) {
       if (currentScene !== 1 || !haorWaveOverlayEl || !haorVideoIconCardEl) {
         haorWaveOverlayEl?.classList.remove("is-active");
         haorVideoIconCardEl?.classList.remove("is-visible");
-        spotWaveSlideLabelEl?.classList.remove("is-visible", "is-exiting");
+        spotCalloutLayerEl?.classList.remove("is-visible", "is-exiting");
         activeS12SpotIndex = -1;
         activeSlideLabelKey = "";
         return;
@@ -873,7 +982,7 @@
       if (localMs < arriveMs) {
         haorWaveOverlayEl.classList.remove("is-active");
         haorVideoIconCardEl.classList.remove("is-visible");
-        spotWaveSlideLabelEl?.classList.remove("is-visible", "is-exiting");
+        spotCalloutLayerEl?.classList.remove("is-visible", "is-exiting");
         activeSlideLabelKey = "";
         return;
       }
@@ -885,14 +994,14 @@
       const labelSwapMs = arriveMs + 1800;
       const labelHideMs = SPOT_DURATION_MS - 1200;
 
-      if (spotWaveSlideLabelEl && spotWaveSlideTextEl) {
+      if (spotCalloutLayerEl && spotWaveSlideTextEl) {
         if (isLastSpot) {
           if (localMs >= arriveMs + 1500) {
-            triggerSlideLabelText(activeSpot.label, `${spotIndex}-sundarban`);
-            spotWaveSlideLabelEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0) translate(-115%, -50%)`;
-            spotWaveSlideLabelEl.classList.add("is-visible");
+            triggerCalloutText(activeSpot.label, `${spotIndex}-sundarban`);
+            spotCalloutLayerEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
+            spotCalloutLayerEl.classList.add("is-visible");
           } else {
-            spotWaveSlideLabelEl.classList.remove("is-visible", "is-exiting");
+            spotCalloutLayerEl.classList.remove("is-visible", "is-exiting");
           }
         } else if (localMs < labelHideMs) {
           const useSecondary = activeSpot.secondaryLabel && localMs >= labelSwapMs;
@@ -900,15 +1009,15 @@
           const desiredKey = `${spotIndex}-${useSecondary ? "sec" : "pri"}`;
 
           if (activeSpot.secondaryLabel && localMs >= labelSwapMs - 350 && localMs < labelSwapMs) {
-            spotWaveSlideLabelEl.classList.add("is-exiting");
+            spotCalloutLayerEl.classList.add("is-exiting");
           } else {
-            triggerSlideLabelText(desiredText, desiredKey);
+            triggerCalloutText(desiredText, desiredKey);
           }
 
-          spotWaveSlideLabelEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0) translate(-115%, -50%)`;
-          spotWaveSlideLabelEl.classList.add("is-visible");
+          spotCalloutLayerEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
+          spotCalloutLayerEl.classList.add("is-visible");
         } else {
-          spotWaveSlideLabelEl.classList.remove("is-visible", "is-exiting");
+          spotCalloutLayerEl.classList.remove("is-visible", "is-exiting");
         }
       }
 
@@ -1019,7 +1128,7 @@
       currentScene = -1; elapsedInScene = 0; activeS12SpotIndex = -1; activeSlideLabelKey = "";
       haorWaveOverlayEl?.classList.remove("is-active");
       haorVideoIconCardEl?.classList.remove("is-visible");
-      spotWaveSlideLabelEl?.classList.remove("is-visible", "is-exiting");
+      spotCalloutLayerEl?.classList.remove("is-visible", "is-exiting");
       resetScene6Timeline();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
@@ -1032,7 +1141,7 @@
         activeS12SpotIndex = -1; activeSlideLabelKey = "";
         haorVideoIconCardEl?.classList.remove("is-visible");
         haorWaveOverlayEl?.classList.remove("is-active");
-        spotWaveSlideLabelEl?.classList.remove("is-visible", "is-exiting");
+        spotCalloutLayerEl?.classList.remove("is-visible", "is-exiting");
       }
       if (idx === 0) resetScene6Timeline();
       updateSceneHud();
