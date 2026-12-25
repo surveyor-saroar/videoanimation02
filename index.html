@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6 & 12 (White Wave Ring, 4x2 Tile Fade, Callout Reveal)</title>
+  <title>Map + Scene 6 & 12 (No Label Card, Map Sliding Tiles Transition)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -27,6 +27,42 @@
     .map-vignette {
       position: fixed; inset: 0; z-index: 5; pointer-events: none;
       background: radial-gradient(circle at 50% 45%, rgba(11, 17, 32, 0.08) 0%, rgba(5, 8, 16, 0.52) 100%);
+    }
+
+    /* Map-level Scene Transition: 4x2 Sliding Mirror Tiles (1.2s) */
+    .tiles-mirror-overlay {
+      position: fixed; inset: 0; z-index: 14; pointer-events: none;
+      display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
+      opacity: 0;
+    }
+    .tiles-mirror-overlay .tile-cell {
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.16), rgba(147, 51, 234, 0.18) 55%, rgba(15, 23, 42, 0.32));
+      opacity: 0;
+      transform: translateX(0);
+    }
+    .tiles-mirror-overlay.is-active { opacity: 1; }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(odd) {
+      animation: tileSlideFadeLeft 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(even) {
+      animation: tileSlideFadeRight 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(2) { animation-delay: 0.05s; }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(3) { animation-delay: 0.10s; }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(4) { animation-delay: 0.15s; }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(5) { animation-delay: 0.12s; }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(6) { animation-delay: 0.17s; }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(7) { animation-delay: 0.22s; }
+    .tiles-mirror-overlay.is-active .tile-cell:nth-child(8) { animation-delay: 0.27s; }
+    @keyframes tileSlideFadeLeft {
+      0% { opacity: 0.78; transform: translateX(18%) scale(1.03); }
+      55% { opacity: 0.32; transform: translateX(-4%) scale(1.01); }
+      100% { opacity: 0; transform: translateX(-22%) scale(1); }
+    }
+    @keyframes tileSlideFadeRight {
+      0% { opacity: 0.78; transform: translateX(-18%) scale(1.03); }
+      55% { opacity: 0.32; transform: translateX(4%) scale(1.01); }
+      100% { opacity: 0; transform: translateX(22%) scale(1); }
     }
 
     /* Reference Arrow inside small white circle with pulse shade */
@@ -163,7 +199,7 @@
       100% { transform: scale(3.6); opacity: 0; border-width: 0.8px; }
     }
 
-    /* Callout Transition Layer: Leader path draw (0.65s), anchor ring pop (0.4s), pill & badge reveal (scale(0.75) base) */
+    /* Callout Transition Layer: Leader path draw (0.65s), anchor ring pop (0.4s), cardless label & badge reveal */
     .spot-callout-layer {
       position: fixed;
       left: 0;
@@ -226,30 +262,28 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 4px 12px 4px 8px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.74);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      backdrop-filter: blur(6px);
+      padding: 0;
+      background: transparent;
+      border: none;
       overflow: hidden;
       opacity: 0;
-      transform: scale(0.75) translateX(24px);
+      transform: scale(0.75) translateX(28px);
       transform-origin: right center;
       will-change: transform, opacity;
     }
     .spot-callout-layer.is-visible .spot-wave-slide-label {
-      animation: calloutPillReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+      animation: calloutLabelSlideIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
     }
     .spot-callout-layer.is-exiting .spot-wave-slide-label {
-      animation: calloutPillExit 0.36s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+      animation: calloutLabelSlideOut 0.36s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
     }
-    @keyframes calloutPillReveal {
-      0% { opacity: 0; transform: scale(0.75) translateX(24px); }
+    @keyframes calloutLabelSlideIn {
+      0% { opacity: 0; transform: scale(0.75) translateX(28px); }
       100% { opacity: 1; transform: scale(0.75) translateX(0); }
     }
-    @keyframes calloutPillExit {
+    @keyframes calloutLabelSlideOut {
       0% { opacity: 1; transform: scale(0.75) translateX(0); }
-      100% { opacity: 0; transform: scale(0.75) translateX(-28px); }
+      100% { opacity: 0; transform: scale(0.75) translateX(-32px); }
     }
     .spot-callout-badge {
       width: 10px;
@@ -262,12 +296,12 @@
     .spot-wave-slide-text {
       display: inline-block;
       font-family: 'Baloo Da 2', 'Mina', sans-serif;
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.15;
       white-space: nowrap;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.96), 0 0 16px rgba(0, 0, 0, 0.85);
     }
 
     /* Scene 12: Tip-Locked Video Icon + Gap + Custom Curved SVG Pointer Arrow */
@@ -382,7 +416,7 @@
     .scene-jump-btn .dur { font-size: 11px; opacity: 0.78; }
     .scene-click-hint { font-family: 'Baloo Da 2', 'Mina', sans-serif; font-size: 11px; color: rgba(255, 255, 255, 0.76); text-align: center; padding-top: 2px; }
 
-    /* 12:16 Scene Cross-Fade (0.65s) + 4x2 Tiles Mirror Fade (1.2s) */
+    /* 12:16 Scene Cross-Fade (0.65s) */
     .iso-scene {
       position: absolute; inset: 0; width: 100%; height: 100%;
       opacity: 0; visibility: hidden; pointer-events: none;
@@ -391,32 +425,6 @@
       transition: opacity 0.65s ease, visibility 0.65s ease;
     }
     .iso-scene.is-active { opacity: 1; visibility: visible; }
-
-    .tiles-mirror-overlay {
-      position: absolute; inset: 0; z-index: 11; pointer-events: none;
-      display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
-      opacity: 0;
-    }
-    .tiles-mirror-overlay .tile-cell {
-      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22), rgba(15, 23, 42, 0.42));
-      opacity: 0;
-    }
-    .iso-scene.is-active .tiles-mirror-overlay { opacity: 1; }
-    .iso-scene.is-active .tiles-mirror-overlay .tile-cell {
-      animation: tileFade4x2 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(2) { animation-delay: 0.06s; }
-    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(3) { animation-delay: 0.12s; }
-    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(4) { animation-delay: 0.18s; }
-    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(5) { animation-delay: 0.14s; }
-    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(6) { animation-delay: 0.20s; }
-    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(7) { animation-delay: 0.26s; }
-    .iso-scene.is-active .tiles-mirror-overlay .tile-cell:nth-child(8) { animation-delay: 0.32s; }
-    @keyframes tileFade4x2 {
-      0% { opacity: 0.85; transform: scale(1.04); }
-      55% { opacity: 0.35; transform: scale(1.01); }
-      100% { opacity: 0; transform: scale(1); }
-    }
 
     .transition-glow-overlay {
       position: absolute; inset: -12%; z-index: 12; pointer-events: none; opacity: 0;
@@ -559,6 +567,11 @@
   <div id="map"></div>
   <div class="map-vignette"></div>
 
+  <div class="tiles-mirror-overlay" id="tilesMirrorOverlay" aria-hidden="true">
+    <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
+    <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
+  </div>
+
   <div class="ref-arrow-marker" id="refArrowMarker" aria-hidden="true">
     <span class="ref-arrow-pulse-ring"></span>
     <div class="ref-arrow-circle">
@@ -617,10 +630,6 @@
     <div class="canvas-9x16" id="canvasStage" title="ক্লিক করে পজ / প্লে করুন">
       <!-- SCENE 6 -->
       <section class="iso-scene" id="scene6">
-        <div class="tiles-mirror-overlay" aria-hidden="true">
-          <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
-          <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
-        </div>
         <div class="transition-glow-overlay"></div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
@@ -675,10 +684,6 @@
 
       <!-- SCENE 12: 5 spots × 7.8s = 39.0s (Total = 55.0s) -->
       <section class="iso-scene" id="scene12">
-        <div class="tiles-mirror-overlay" aria-hidden="true">
-          <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
-          <div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div><div class="tile-cell"></div>
-        </div>
         <div class="transition-glow-overlay"></div>
         <div class="normal-bg-title">
           <div class="guest-bird-block">
@@ -824,6 +829,7 @@
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
+    const tilesMirrorOverlayEl = document.getElementById("tilesMirrorOverlay");
     const refArrowMarkerEl = document.getElementById("refArrowMarker");
     const cyprusDirectLabelEl = document.getElementById("cyprusDirectLabel");
     const bdDirectLabelEl = document.getElementById("bdDirectLabel");
@@ -835,6 +841,18 @@
     const haorVideoEl = document.getElementById("haorVideoEl");
     let activeS12SpotIndex = -1;
     let activeSlideLabelKey = "";
+    let tileTransitionTimer = null;
+
+    function triggerMapTileTransition() {
+      if (!tilesMirrorOverlayEl) return;
+      tilesMirrorOverlayEl.classList.remove("is-active");
+      void tilesMirrorOverlayEl.offsetWidth;
+      tilesMirrorOverlayEl.classList.add("is-active");
+      if (tileTransitionTimer) clearTimeout(tileTransitionTimer);
+      tileTransitionTimer = setTimeout(() => {
+        tilesMirrorOverlayEl.classList.remove("is-active");
+      }, 1250);
+    }
 
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
     const scene6TempMeterEl = document.getElementById("scene6TempMeter");
@@ -1137,6 +1155,7 @@
     function applyScene(idx, playSound = true) {
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
+      triggerMapTileTransition();
       if (idx !== 1) {
         activeS12SpotIndex = -1; activeSlideLabelKey = "";
         haorVideoIconCardEl?.classList.remove("is-visible");
@@ -1159,6 +1178,7 @@
     function jumpToIntro() {
       totalElapsed = 0; lastDisplayedKm = -1; lastRouteIdx = -1;
       smoothCenter = [...CYPRUS_CENTER];
+      triggerMapTileTransition();
       clearScenes();
       isPlaying = true;
       togglePlayBtn.textContent = "PAUSE";
@@ -1254,7 +1274,7 @@
             if (elapsedInScene >= dur) {
               const next = currentScene + 1;
               if (next >= SCENE_DURATIONS.length) {
-                totalElapsed = 0; lastDisplayedKm = -1; lastRouteIdx = -1; smoothCenter = [...CYPRUS_CENTER]; clearScenes();
+                totalElapsed = 0; lastDisplayedKm = -1; lastRouteIdx = -1; smoothCenter = [...CYPRUS_CENTER]; triggerMapTileTransition(); clearScenes();
               } else applyScene(next, true);
             }
           }
