@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Map + Scene 6 & 12 (All Haors + Sundarban, Thin Arrow Stroke, Thicker White Ring)</title>
+  <title>Map + Scene 6 & 12 (Haor Sub-Labels, Instant Video, Soft Glow)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&family=Mina:wght@400;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -189,15 +189,22 @@
       transform: translateX(120%);
     }
     .spot-wave-slide-label.is-visible .spot-wave-slide-text {
-      animation: spotSlideRightToLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: spotSlideRightToLeft 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .spot-wave-slide-label.is-exiting .spot-wave-slide-text {
+      animation: spotSlideOutLeft 0.42s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
     }
     @keyframes spotSlideRightToLeft {
       0% { transform: translateX(120%); opacity: 0; }
       65% { transform: translateX(-6%); opacity: 1; }
       100% { transform: translateX(0); opacity: 1; }
     }
+    @keyframes spotSlideOutLeft {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(-125%); opacity: 0; }
+    }
 
-    /* Scene 12: Tip-Locked Video Icon + Arrow (thinner arrow stroke, thicker white circle stroke, same purple outer ring) */
+    /* Scene 12: Tip-Locked Video Icon + Arrow (instant show, soft arrow glow) */
     .haor-video-icon-card {
       position: fixed;
       left: 0;
@@ -211,7 +218,7 @@
       justify-content: flex-end;
       transform-origin: 50% 100%;
       transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
-      transition: opacity 0.35s ease;
+      transition: opacity 0.12s ease;
       will-change: transform, opacity;
     }
     .haor-video-icon-card.is-visible { opacity: 1; }
@@ -222,7 +229,7 @@
       border-radius: 50%;
       overflow: hidden;
       border: 4.5px solid #ffffff;
-      box-shadow: 0 0 0 3px #9333ea, 0 16px 34px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 0 0 3px #9333ea, 0 12px 26px rgba(0, 0, 0, 0.42);
       background: #0b1120;
       will-change: transform;
     }
@@ -238,7 +245,7 @@
       margin-top: 4px;
       display: block;
       overflow: visible;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
     }
 
     /* Flight Distance Counter */
@@ -487,7 +494,7 @@
 
   <div class="haor-video-icon-card" id="haorVideoIconCard" aria-hidden="true">
     <div class="haor-video-ring" id="haorVideoRing">
-      <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline></video>
+      <video id="haorVideoEl" src="video01.mp4" autoplay loop muted playsinline preload="auto"></video>
     </div>
     <svg class="haor-video-arrow" viewBox="0 0 96 58" fill="none">
       <path d="M10 6 L86 6 L48 52 Z" fill="#9333ea" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
@@ -605,11 +612,11 @@
     const SUNDARBAN_CENTER = [89.55, 21.95];
 
     const BD_SPOTS = [
-      { name: "টাঙ্গুয়ার হাওর", label: "টাঙ্গুয়ার হাওর", coords: TANGUAR_HAOR, video: "video01.mp4" },
-      { name: "মাতিয়ান হাওর", label: "মাতিয়ান হাওর", coords: MATIAN_HAOR, video: "video01.mp4" },
-      { name: "নলুয়ার হাওর", label: "নলুয়ার হাওর", coords: NALUA_HAOR, video: "video01.mp4" },
-      { name: "হালির হাওর", label: "হালির হাওর", coords: HALIR_HAOR, video: "video01.mp4" },
-      { name: "সুন্দরবন", label: "সুন্দরবন", coords: SUNDARBAN_CENTER, video: "paki01.mp4" }
+      { name: "টাঙ্গুয়ার হাওর", label: "টাঙ্গুয়ার হাওর", secondaryLabel: "তাহিরপুর ও ধর্মপাশা", coords: TANGUAR_HAOR, video: "video01.mp4" },
+      { name: "মাতিয়ান হাওর", label: "মাতিয়ান হাওর", secondaryLabel: "তাহিরপুর", coords: MATIAN_HAOR, video: "video01.mp4" },
+      { name: "হালির হাওর", label: "হালির হাওর", secondaryLabel: "জামালগঞ্জ", coords: HALIR_HAOR, video: "video01.mp4" },
+      { name: "নলুয়ার হাওর", label: "নলুয়ার হাওর", secondaryLabel: "জগন্নাথপুর", coords: NALUA_HAOR, video: "video01.mp4" },
+      { name: "সুন্দরবন", label: "সুন্দরবন", secondaryLabel: null, coords: SUNDARBAN_CENTER, video: "paki01.mp4" }
     ];
     const SPOT_DURATION_MS = 10000;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -704,7 +711,7 @@
     const sceneEls = ["scene6", "scene12"].map(id => document.getElementById(id));
     const sceneNumbers = [6, 12];
     const INTRO_DURATION = 12000;
-    const SCENE_DURATIONS = [10000, BD_SPOTS.length * SPOT_DURATION_MS]; // 50s for Scene 12
+    const SCENE_DURATIONS = [10000, BD_SPOTS.length * SPOT_DURATION_MS];
     const SCENES_TOTAL = SCENE_DURATIONS.reduce((a, b) => a + b, 0);
     const TOTAL_DURATION = INTRO_DURATION + SCENES_TOTAL;
 
@@ -718,7 +725,8 @@
     const haorVideoRingEl = document.getElementById("haorVideoRing");
     const haorVideoEl = document.getElementById("haorVideoEl");
     let activeS12SpotIndex = -1;
-    let activeSlideLabelSpot = -1;
+    let activeSlideLabelKey = "";
+    let slideOutTimer = null;
 
     const scene6NodesWrapEl = document.getElementById("scene6NodesWrap");
     const scene6TempMeterEl = document.getElementById("scene6TempMeter");
@@ -837,13 +845,24 @@
       refArrowMarkerEl.classList.add("is-visible");
     }
 
+    function triggerSlideLabelText(text, key) {
+      if (!spotWaveSlideLabelEl || !spotWaveSlideTextEl) return;
+      if (activeSlideLabelKey === key) return;
+      activeSlideLabelKey = key;
+      if (slideOutTimer) { clearTimeout(slideOutTimer); slideOutTimer = null; }
+      spotWaveSlideLabelEl.classList.remove("is-exiting", "is-visible");
+      spotWaveSlideTextEl.textContent = text;
+      void spotWaveSlideLabelEl.offsetWidth;
+      spotWaveSlideLabelEl.classList.add("is-visible");
+    }
+
     function updateHaorWaveAndVideoIcon(elapsedMs, sceneMs) {
       if (currentScene !== 1 || !haorWaveOverlayEl || !haorVideoIconCardEl) {
         haorWaveOverlayEl?.classList.remove("is-active");
         haorVideoIconCardEl?.classList.remove("is-visible");
-        spotWaveSlideLabelEl?.classList.remove("is-visible");
+        spotWaveSlideLabelEl?.classList.remove("is-visible", "is-exiting");
         activeS12SpotIndex = -1;
-        activeSlideLabelSpot = -1;
+        activeSlideLabelKey = "";
         return;
       }
 
@@ -855,8 +874,8 @@
       if (localMs < 2000) {
         haorWaveOverlayEl.classList.remove("is-active");
         haorVideoIconCardEl.classList.remove("is-visible");
-        spotWaveSlideLabelEl?.classList.remove("is-visible");
-        activeSlideLabelSpot = -1;
+        spotWaveSlideLabelEl?.classList.remove("is-visible", "is-exiting");
+        activeSlideLabelKey = "";
         return;
       }
 
@@ -864,35 +883,47 @@
       haorWaveOverlayEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0)`;
       haorWaveOverlayEl.classList.add("is-active");
 
+      // Label logic: primary label for 2s (2000-4000ms), then secondary label after slide-out (for haors)
       if (spotWaveSlideLabelEl && spotWaveSlideTextEl) {
-        const showLabel = isLastSpot ? true : (localMs < 8000);
+        const showLabel = isLastSpot ? true : (localMs < 8200);
         if (showLabel) {
-          if (activeSlideLabelSpot !== spotIndex) {
-            activeSlideLabelSpot = spotIndex;
-            spotWaveSlideTextEl.textContent = activeSpot.label;
-            spotWaveSlideLabelEl.classList.remove("is-visible");
-            void spotWaveSlideLabelEl.offsetWidth;
+          const useSecondary = !isLastSpot && activeSpot.secondaryLabel && localMs >= 4000;
+          const desiredText = useSecondary ? activeSpot.secondaryLabel : activeSpot.label;
+          const desiredKey = `${spotIndex}-${useSecondary ? "sec" : "pri"}`;
+
+          if (!isLastSpot && activeSpot.secondaryLabel && localMs >= 3600 && localMs < 4000) {
+            spotWaveSlideLabelEl.classList.add("is-exiting");
+          } else {
+            triggerSlideLabelText(desiredText, desiredKey);
           }
+
           spotWaveSlideLabelEl.style.transform = `translate3d(${projected.x.toFixed(1)}px, ${projected.y.toFixed(1)}px, 0) translate(-115%, -50%)`;
           spotWaveSlideLabelEl.classList.add("is-visible");
         } else {
-          spotWaveSlideLabelEl.classList.remove("is-visible");
+          spotWaveSlideLabelEl.classList.remove("is-visible", "is-exiting");
         }
       }
 
-      if (!isLastSpot && localMs >= 8000) {
+      if (!isLastSpot && localMs >= 8200) {
         haorVideoIconCardEl.classList.remove("is-visible");
         return;
       }
 
       if (spotIndex !== activeS12SpotIndex) {
         activeS12SpotIndex = spotIndex;
-        if (haorVideoEl && haorVideoEl.getAttribute("src") !== activeSpot.video) {
-          haorVideoEl.src = activeSpot.video;
+        if (haorVideoEl) {
+          if (haorVideoEl.getAttribute("src") !== activeSpot.video) {
+            haorVideoEl.src = activeSpot.video;
+            haorVideoEl.load();
+          }
           haorVideoEl.muted = true;
+          haorVideoEl.currentTime = 0;
+          const p = haorVideoEl.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
         }
-        haorVideoEl?.play().catch(() => {});
         SoundFX.playTick(820 + spotIndex * 45, 0.08);
+      } else if (haorVideoEl && haorVideoEl.paused && isPlaying) {
+        haorVideoEl.play().catch(() => {});
       }
 
       let angleDeg = 45;
@@ -976,10 +1007,10 @@
 
     function clearScenes() {
       if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-      currentScene = -1; elapsedInScene = 0; activeS12SpotIndex = -1; activeSlideLabelSpot = -1;
+      currentScene = -1; elapsedInScene = 0; activeS12SpotIndex = -1; activeSlideLabelKey = "";
       haorWaveOverlayEl?.classList.remove("is-active");
       haorVideoIconCardEl?.classList.remove("is-visible");
-      spotWaveSlideLabelEl?.classList.remove("is-visible");
+      spotWaveSlideLabelEl?.classList.remove("is-visible", "is-exiting");
       resetScene6Timeline();
       sceneEls.forEach(sec => sec.classList.remove("is-active", "is-exiting"));
       updateSceneHud();
@@ -989,10 +1020,10 @@
       const prevIdx = currentScene;
       currentScene = idx; elapsedInScene = 0;
       if (idx !== 1) {
-        activeS12SpotIndex = -1; activeSlideLabelSpot = -1;
+        activeS12SpotIndex = -1; activeSlideLabelKey = "";
         haorVideoIconCardEl?.classList.remove("is-visible");
         haorWaveOverlayEl?.classList.remove("is-active");
-        spotWaveSlideLabelEl?.classList.remove("is-visible");
+        spotWaveSlideLabelEl?.classList.remove("is-visible", "is-exiting");
       }
       if (idx === 0) resetScene6Timeline();
       updateSceneHud();
@@ -1029,6 +1060,11 @@
     function togglePlayPause() {
       isPlaying = !isPlaying;
       togglePlayBtn.textContent = isPlaying ? "PAUSE" : "PLAY";
+      if (isPlaying && haorVideoIconCardEl?.classList.contains("is-visible")) {
+        haorVideoEl?.play().catch(() => {});
+      } else if (!isPlaying) {
+        haorVideoEl?.pause();
+      }
       lastTime = performance.now();
     }
 
